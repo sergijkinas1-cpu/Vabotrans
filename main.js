@@ -47,97 +47,75 @@
     if (e.target.closest('a')) { nav.classList.remove('is-open'); burger.setAttribute('aria-expanded', false); }
   });
 
-  /* ---------- Crane hook: pinned section, hook descends step by step ---------- */
+  /* ---------- Crane hook ----------
+     The crane column is sticky (pinned to the top of the viewport). While the
+     section scrolls, the rope pays out so the hook travels step by step from
+     card 01 to card 04. */
   const how = document.querySelector('.how');
-  const pin = document.querySelector('.how__pin');
-  const boom = document.querySelector('.crane__boom');
+  const sticky = document.querySelector('.crane__sticky');
   const rope = document.querySelector('.crane__rope');
   const hook = document.querySelector('.crane__hook');
   const steps = [...document.querySelectorAll('.step')];
   const mq = window.matchMedia('(max-width: 900px)');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // geometry of the placeholder boom image (fractions of its rendered box)
-  const PULLEY_X = 0.858;   // rope x
-  const PULLEY_Y = 0.985;   // rope starts at bottom of pulley block
-  const HOOK_X = 0.52;      // rope attach point on the hook image
-  const HOOK_GRIP = 0.62;   // part of the hook aligned with a step's centre
+  const PULLEY_Y = 320;   // rope start inside .crane__sticky (matches CSS)
+  const ROPE_X = 279;     // rope x inside .crane__sticky (matches CSS)
+  const HOOK_X = 0.493;   // rope attach point on the hook image (fraction of width)
+  const HOOK_GRIP = 0.62; // part of the hook aligned with a card's centre
+  const MIN_ROPE = 60;
+  const HOLD = 0.2;       // pause on each card
 
-  let geo = null, current = null, target = 0, raf = 0;
-
-  function measure() {
-    if (mq.matches) { geo = null; return; }
-    const pr = pin.getBoundingClientRect();
-    const br = boom.getBoundingClientRect();
-    const hw = hook.offsetWidth, hh = hook.offsetHeight;
-    const x = br.left - pr.left + br.width * PULLEY_X;
-    const y0 = br.top - pr.top + br.height * PULLEY_Y;
-    const minLen = br.height * 0.42; // rope length as drawn in the design
-    const stops = steps.map(s => {
-      const r = s.getBoundingClientRect();
-      const centre = r.top - pr.top + r.height / 2;
-      return Math.max(minLen, centre - y0 - hh * HOOK_GRIP);
-    });
-    for (let i = 1; i < stops.length; i++) stops[i] = Math.max(stops[i], stops[i - 1]);
-    geo = { x, y0, hw, hh, stops };
-    hook.style.left = (x - hw * HOOK_X) + 'px';
-    rope.style.left = (x - 1) + 'px';
-    rope.style.top = y0 + 'px';
-    hook.style.top = y0 + 'px';
-  }
-
+  let current = null, raf = 0;
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-  function progress() {
-    const r = how.getBoundingClientRect();
-    const total = how.offsetHeight - window.innerHeight;
-    return total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+  function layoutHook() {
+    hook.style.left = (ROPE_X - hook.offsetWidth * HOOK_X) + 'px';
   }
 
-  // progress -> rope length, with a short hold on each step ("step by step")
-  function lengthFor(p) {
-    const st = geo.stops, n = st.length - 1;
+  function targetLength() {
+    const vh = window.innerHeight;
+    const r = how.getBoundingClientRect();
+    const range = Math.max(1, how.offsetHeight - vh);
+    const p = Math.min(1, Math.max(0, -r.top / range));
+    const centres = steps.map(s => { const b = s.getBoundingClientRect(); return b.top + b.height / 2; });
+    const n = centres.length - 1;
     const t = p * n;
     const i = Math.min(n - 1, Math.floor(t));
-    let f = t - i;
-    const HOLD = 0.18;
-    f = Math.min(1, Math.max(0, (f - HOLD) / (1 - 2 * HOLD)));
-    return st[i] + (st[i + 1] - st[i]) * ease(f);
+    let f = Math.min(1, Math.max(0, (t - i - HOLD) / (1 - 2 * HOLD)));
+    const y = centres[i] + (centres[i + 1] - centres[i]) * ease(f);  // viewport y of the target
+    const pulley = sticky.getBoundingClientRect().top + PULLEY_Y;
+    return { len: Math.max(MIN_ROPE, y - pulley - hook.offsetHeight * HOOK_GRIP), centres, pulley };
   }
 
   function render() {
     raf = 0;
-    if (!geo) return;
-    if (current === null || reduce) current = target;
-    const delta = target - current;
-    current += delta * 0.14;
-    if (Math.abs(delta) < 0.1) current = target;
-    const sway = Math.max(-4, Math.min(4, -delta * 0.06));
-    rope.style.transform = `scaleY(${(current + 2) / 100})`;
+    if (mq.matches) return;
+    const { len, centres, pulley } = targetLength();
+    if (current === null || reduce) current = len;
+    const delta = len - current;
+    current += delta * 0.2;
+    if (Math.abs(delta) < 0.3) current = len;
+    const sway = Math.max(-3, Math.min(3, -delta * 0.04));
+    rope.style.transform = `scaleY(${(current + 6) / 100})`;
     hook.style.transform = `translate3d(0, ${current}px, 0) rotate(${sway}deg)`;
-    // active step = the one the hook is closest to
+    // highlight the card the hook is next to
+    const hy = pulley + current + hook.offsetHeight * HOOK_GRIP;
     let best = 0, bd = Infinity;
-    geo.stops.forEach((s, i) => { const d = Math.abs(s - current); if (d < bd) { bd = d; best = i; } });
+    centres.forEach((c, i) => { const d = Math.abs(c - hy); if (d < bd) { bd = d; best = i; } });
     steps.forEach((s, i) => s.classList.toggle('is-active', i === best));
-    if (current !== target) raf = requestAnimationFrame(render);
+    if (current !== len) raf = requestAnimationFrame(render);
   }
-
-  function onScroll() {
-    if (!geo) return;
-    target = lengthFor(progress());
-    if (!raf) raf = requestAnimationFrame(render);
-  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(render); };
   function onResize() {
-    measure();
     current = null;
-    if (geo) { target = lengthFor(progress()); render(); }
-    else { steps.forEach(s => s.classList.remove('is-active')); rope.style.transform = hook.style.transform = ''; }
+    if (mq.matches) { steps.forEach(s => s.classList.remove('is-active')); return; }
+    layoutHook(); kick();
   }
 
-  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('scroll', kick, { passive: true });
   window.addEventListener('resize', onResize);
   mq.addEventListener('change', onResize);
-  const ready = () => onResize();
-  if (boom.complete && hook.complete) ready(); else { boom.addEventListener('load', ready); hook.addEventListener('load', ready); }
-  document.fonts && document.fonts.ready.then(ready);
+  if (hook.complete) onResize(); else hook.addEventListener('load', onResize);
+  document.fonts && document.fonts.ready.then(onResize);
 })();
