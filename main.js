@@ -48,69 +48,71 @@
   });
 
   /* ---------- Crane hook ----------
-     The crane column is sticky (pinned to the top of the viewport). While the
-     section scrolls, the rope pays out so the hook travels step by step from
-     card 01 to card 04. */
-  const how = document.querySelector('.how');
-  const sticky = document.querySelector('.crane__sticky');
+     1. The hook hangs from the boom and scrolls with the page.
+     2. When the rope's top reaches the top of the screen, the rope "catches"
+        on it: from then on it runs from the screen edge down to the hook,
+        and the hook is lowered smoothly past the cards.
+     3. It reaches card 04 by the time 04 is in view, stops there and
+        scrolls away with it.
+     Only a very light sway is added, from scroll speed. */
+  const crane = document.querySelector('.crane');
   const rope = document.querySelector('.crane__rope');
   const hook = document.querySelector('.crane__hook');
   const steps = [...document.querySelectorAll('.step')];
   const mq = window.matchMedia('(max-width: 900px)');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const PULLEY_Y = 320;   // rope start inside .crane__sticky (matches CSS)
-  const ROPE_X = 279;     // rope x inside .crane__sticky (matches CSS)
+  const PULLEY_Y = 320;   // rope start under the boom, inside .crane (matches CSS)
+  const ROPE_X = 279;     // rope x inside .crane (matches CSS)
   const HOOK_X = 0.493;   // rope attach point on the hook image (fraction of width)
-  const HOOK_GRIP = 0.62; // part of the hook aligned with a card's centre
-  const MIN_ROPE = 60;
-  const HOLD = 0.2;       // pause on each card
+  const ROPE_LEN = 190;   // rope length as hung in the design
+  const HOOK_GRIP = 0.62; // part of the hook that stops next to card 04's centre
 
-  let current = null, raf = 0;
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let lastY = null, sway = 0, swayV = 0, raf = 0;
 
-  function layoutHook() {
-    hook.style.left = (ROPE_X - hook.offsetWidth * HOOK_X) + 'px';
-  }
-
-  function targetLength() {
-    const vh = window.innerHeight;
-    const r = how.getBoundingClientRect();
-    const range = Math.max(1, how.offsetHeight - vh);
-    const p = Math.min(1, Math.max(0, -r.top / range));
-    const centres = steps.map(s => { const b = s.getBoundingClientRect(); return b.top + b.height / 2; });
-    const n = centres.length - 1;
-    const t = p * n;
-    const i = Math.min(n - 1, Math.floor(t));
-    let f = Math.min(1, Math.max(0, (t - i - HOLD) / (1 - 2 * HOLD)));
-    const y = centres[i] + (centres[i + 1] - centres[i]) * ease(f);  // viewport y of the target
-    const pulley = sticky.getBoundingClientRect().top + PULLEY_Y;
-    return { len: Math.max(MIN_ROPE, y - pulley - hook.offsetHeight * HOOK_GRIP), centres, pulley };
-  }
-
-  function render() {
+  function frame() {
     raf = 0;
     if (mq.matches) return;
-    const { len, centres, pulley } = targetLength();
-    if (current === null || reduce) current = len;
-    const delta = len - current;
-    current += delta * 0.2;
-    if (Math.abs(delta) < 0.3) current = len;
-    const sway = Math.max(-3, Math.min(3, -delta * 0.04));
-    rope.style.transform = `scaleY(${(current + 6) / 100})`;
-    hook.style.transform = `translate3d(0, ${current}px, 0) rotate(${sway}deg)`;
-    // highlight the card the hook is next to
-    const hy = pulley + current + hook.offsetHeight * HOOK_GRIP;
+    const c = crane.getBoundingClientRect();          // c.top = crane top in viewport
+    const hh = hook.offsetHeight;
+    const S = window.scrollY, vh = window.innerHeight;
+    const top = c.top + S;                             // crane top in the document
+    const last = steps[steps.length - 1].getBoundingClientRect();
+    const lastCentre = last.top + S + last.height / 2; // card 04 centre in the document
+    const startDoc = top + PULLEY_Y + ROPE_LEN;        // hook top as hung from the boom
+    const endDoc = lastCentre - hh * HOOK_GRIP;        // hook top next to card 04
+    const maxS = document.documentElement.scrollHeight - vh;
+    const sPin = top + PULLEY_Y;                       // rope top reaches the screen edge
+    const sEnd = Math.max(sPin + 1, Math.min(maxS, lastCentre - vh * 0.55));
+    const p = Math.min(1, Math.max(0, (S - sPin) / (sEnd - sPin)));
+    const y = startDoc + (endDoc - startDoc) * p - top; // hook top, in .crane coordinates
+    const ropeTop = Math.max(PULLEY_Y, -c.top);
+    rope.style.transform = `translate3d(0, ${ropeTop}px, 0) scaleY(${(y - ropeTop + 8) / 100})`;
+
+    // light pendulum sway driven by how fast the hook moves
+    if (!reduce) {
+      const v = lastY === null ? 0 : y - lastY;
+      swayV += (-v * 0.012 - sway) * 0.08;   // spring toward a small lean
+      swayV *= 0.86;                          // damping
+      sway = Math.max(-1.2, Math.min(1.2, sway + swayV));
+    }
+    lastY = y;
+    hook.style.transform = `translate3d(0, ${y}px, 0) rotate(${sway.toFixed(3)}deg)`;
+
+    const hy = c.top + y + hh * HOOK_GRIP;
     let best = 0, bd = Infinity;
-    centres.forEach((c, i) => { const d = Math.abs(c - hy); if (d < bd) { bd = d; best = i; } });
+    steps.forEach((s, i) => { const b = s.getBoundingClientRect(); const d = Math.abs(b.top + b.height / 2 - hy); if (d < bd) { bd = d; best = i; } });
     steps.forEach((s, i) => s.classList.toggle('is-active', i === best));
-    if (current !== len) raf = requestAnimationFrame(render);
+
+    if (Math.abs(sway) > 0.005 || Math.abs(swayV) > 0.005) raf = requestAnimationFrame(frame);
   }
-  const kick = () => { if (!raf) raf = requestAnimationFrame(render); };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
   function onResize() {
-    current = null;
+    lastY = null;
     if (mq.matches) { steps.forEach(s => s.classList.remove('is-active')); return; }
-    layoutHook(); kick();
+    hook.style.left = (ROPE_X - hook.offsetWidth * HOOK_X) + 'px';
+    hook.style.transformOrigin = `${HOOK_X * 100}% 0`;
+    kick();
   }
 
   window.addEventListener('scroll', kick, { passive: true });
