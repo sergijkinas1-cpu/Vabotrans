@@ -155,7 +155,6 @@
 
   /* ---------- Text scramble on every button: only the letters change, colours stay ---------- */
   if (!reduce) {
-    const GLYPHS = 'ABCDEFGHKMNPRSTUVXYZ0123456789#%&*+=<>/';
     document.querySelectorAll('.btn').forEach(btn => {
       const host = btn.children.length === 0 ? btn : btn.querySelector(':scope > span');
       if (!host || host.children.length) return;
@@ -171,6 +170,8 @@
       host.textContent = ''; host.appendChild(t);
       const lock = () => cells.forEach(s => { s.style.width = ''; s.style.width = s.getBoundingClientRect().width + 'px'; });
       (document.fonts ? document.fonts.ready : Promise.resolve()).then(lock);
+      const own = [...text].filter(c => c.trim());          // only the label's own letters
+      const rev = [...text].reverse().filter(c => c.trim());
       let timer = 0, running = false;
       const run = () => {
         if (running) return; running = true;
@@ -182,7 +183,8 @@
             const s = cells[i]; if (s.dataset.c === '\u00a0') continue;
             const settleAt = 4 + i;                // letters lock in one by one, left to right
             if (frame >= settleAt) { if (s.textContent !== s.dataset.c) s.textContent = s.dataset.c; }
-            else if (frame >= i * 0.5) s.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+            else if (frame === 1) s.textContent = rev[i % rev.length];   // start: the word backwards
+            else s.textContent = own[(Math.random() * own.length) | 0];
           }
           if (frame >= total) { clearInterval(timer); running = false; }
         }, 34);
