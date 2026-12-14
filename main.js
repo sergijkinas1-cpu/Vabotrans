@@ -121,4 +121,17 @@
   if (hook.complete) onResize(); else hook.addEventListener('load', onResize);
   document.fonts && document.fonts.ready.then(onResize);
 
+
+  /* ---------- Hero: +105 counts up on load ---------- */
+  const heroCount = document.querySelector('[data-hero-count]');
+  if (heroCount && !reduce) {
+    const to = +heroCount.dataset.heroCount, t0 = performance.now() + 300;
+    heroCount.textContent = 0;
+    const step = t => {
+      const k = Math.max(0, Math.min(1, (t - t0) / 1600));
+      heroCount.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
 })();
