@@ -204,4 +204,9 @@
     if (!okName || !okPhone) return;
     lf.querySelector('.ff__ok').hidden = false; lf.reset();
   });
+  /* ---------- Footer: socials start under the «Екскаватори» nav item ---------- */
+  const ffNav = document.querySelector('.ff__nav'), ff = document.querySelector('.ff');
+  const alignSoc = () => { if (!ffNav || !ff) return; const a = ffNav.children[3];
+    ff.style.setProperty('--socx', (a.getBoundingClientRect().left - ffNav.getBoundingClientRect().left) + 'px'); };
+  alignSoc(); window.addEventListener('resize', alignSoc); document.fonts && document.fonts.ready.then(alignSoc);
 })();
