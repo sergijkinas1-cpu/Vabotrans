@@ -41,7 +41,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .btn--outline{--frame-stroke:#c9c9c9}
 .btn--outline:hover{--frame-fill:var(--lime);--frame-stroke:var(--lime)}
 .btn--lime{background:var(--lime);font-weight:500;clip-path:polygon(16px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 16px)}
-.btn--lime:hover{background:var(--lime-hover)}
+/* pixel hover (as on yard.education): small squares fill the button in random order */
+.btn--lime{position:relative;isolation:isolate;overflow:hidden}
+.btn__t{position:relative;z-index:1;transition:color .2s ease}
+.btn-px{position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);gap:2px;padding:1px;pointer-events:none}
+.btn-px i{border-radius:2px;background:#2b2b2b;opacity:0;transform:scale(.3);transition:opacity .16s ease,transform .22s ease;transition-delay:var(--d)}
+.btn--lime:hover .btn-px i,.btn--lime:focus-visible .btn-px i{opacity:1;transform:none}
+.btn-px::after{content:"";position:absolute;inset:0;background:#2b2b2b;opacity:0;transition:opacity .15s ease}
+.btn--lime:hover .btn-px::after,.btn--lime:focus-visible .btn-px::after{opacity:1;transition:opacity .2s ease .34s}
+.btn--lime:hover .btn__t,.btn--lime:focus-visible .btn__t{color:var(--lime);transition-delay:.15s}
 
 /* ===== Header ===== */
 .header{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding-top:26px}
@@ -55,8 +63,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ===== Hero ===== */
 .hero__top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}
-.pill{display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 14px 0 8px;background:#fff;border-radius:8px;box-shadow:0 2px 14px rgba(0,0,0,.08);font-size:12px;color:#3a3a3a}
-.pill__icon{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:#f1f1f1}
+.pill{display:inline-flex;align-items:center;gap:12px;height:54px;padding:0 18px 0 8px;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.03);font-size:14px;color:#575757}
+.pill__icon{display:grid;place-items:center;width:38px;height:38px;border-radius:7px;background:#f4f4f4}
+.pill__icon svg{width:16px;height:20px}
 .hero .h1{margin-top:22px}
 .hero__sub{margin-top:12px;font-size:16px;line-height:1.2;color:#575757}
 .hero__right{display:flex;flex-direction:column;align-items:stretch;gap:30px;width:222px}
@@ -68,7 +77,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero__right .btn--lime{height:50px}
 
 .hero__media{position:relative;margin-top:34px}
-.hero__lineart{position:absolute;bottom:100%;left:41.7%;width:37.4%;max-width:540px;height:auto;z-index:0;pointer-events:none;opacity:.9}
+/* background cranes (from the design's mask groups): front #C7C7C7 80%, back #E4E4E4 mirrored */
+.hero__cranes{position:absolute;left:45.8%;bottom:100%;width:33.4%;aspect-ratio:478/319;transform:translateY(16.6%);z-index:0;pointer-events:none}
+.hero__crane{position:absolute;inset:0;-webkit-mask:url(/assets/img/crane-mask.webp) center/100% 100% no-repeat;mask:url(/assets/img/crane-mask.webp) center/100% 100% no-repeat}
+.hero__crane--front{background:rgba(199,199,199,.8);z-index:1}
+.hero__crane--back{background:#e4e4e4;left:-14.9%;right:14.9%;top:34.8%;bottom:-34.8%;transform:scaleX(-1)}
+.hero__photo{position:relative;z-index:1}
 .hero__photo img{width:100%;height:auto}
 
 /* ===== Equipment ===== */
@@ -144,16 +158,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ico--people i:nth-child(3){z-index:3;transition-delay:.12s}
 .ico--people i:nth-child(4){z-index:4;transition-delay:0s}
 .about-b.is-in .ico--people i{transform:translate3d(0,0,0)}
-/* equipment: lime tile with a truck crane whose boom rises */
-.ico--tile{width:44px;justify-content:center;background:var(--lime);clip-path:polygon(10px 0,100% 0,100% 100%,0 100%,0 10px)}
-.ico--tile svg{width:32px;height:32px;fill:none;stroke:#1f2a0a;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.ico--tile .boom{transform-origin:6px 12.5px;transform:rotate(28deg);transition:transform 1s cubic-bezier(.3,1.3,.5,1) .3s}
-.about-b.is-in .ico--tile .boom{transform:none}
-/* rating: five stars light up one by one */
-.ico--stars{gap:4px}
-.ico--stars svg{width:22px;height:22px;fill:#e8e8e8;transform:scale(.6);transition:fill .3s ease,transform .45s cubic-bezier(.3,1.6,.5,1)}
-.ico--stars svg:nth-child(2){transition-delay:.12s}.ico--stars svg:nth-child(3){transition-delay:.24s}.ico--stars svg:nth-child(4){transition-delay:.36s}.ico--stars svg:nth-child(5){transition-delay:.48s}
-.about-b.is-in .ico--stars svg{fill:#c4ec4c;transform:none}
+/* equipment + quality: flat lime plate with a duotone icon */
+.ico--plate{width:46px;justify-content:center;background:var(--lime);clip-path:polygon(10px 0,100% 0,100% 100%,0 100%,0 10px);
+  transform:scale(.6);opacity:0;transition:transform .6s cubic-bezier(.3,1.5,.5,1) .15s,opacity .3s ease .15s}
+.ico--plate svg{width:28px;height:28px;color:#1f2a0a;transform:translateY(6px);opacity:0;transition:transform .5s ease .45s,opacity .5s ease .45s}
+.about-b.is-in .ico--plate,.about-b.is-in .ico--plate svg{transform:none;opacity:1}
 /* 24/7: blinking online badge */
 .ico--live em{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:30px;font-style:normal;font-size:13px;color:#3d4a12;background:#eef9cf}
 .ico--live em i{width:8px;height:8px;border-radius:50%;background:#58b847;animation:live 1.8s infinite}
@@ -206,7 +215,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .hero__right .btn--lime{flex:1}
   .clients{flex:none}
   .hero__media{margin-top:28px}
-  .hero__lineart{display:none}
+  .hero__cranes{display:none}
   .hero__sub br{display:none}
 
   /* how: no crane on mobile */
@@ -223,6 +232,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .how__sub br{display:none}
 }
 @media (max-width:640px){
+  .pill{height:50px;gap:10px;padding-right:14px;font-size:12.5px;white-space:nowrap}
+  .pill__icon{width:34px;height:34px}
   .cards{grid-template-columns:1fr}
   .sec-head__right{flex-direction:column;align-items:flex-start}
   .sec-head__text{font-size:17px;line-height:1.2}

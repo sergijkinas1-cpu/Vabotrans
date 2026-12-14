@@ -152,4 +152,24 @@
     }), { threshold: 0.25 });
     io.observe(about);
   }
+
+  /* ---------- Pixel hover on lime buttons ---------- */
+  if (!reduce && matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll('.btn--lime').forEach(btn => {
+      const t = document.createElement('span'); t.className = 'btn__t';
+      while (btn.firstChild) t.appendChild(btn.firstChild);
+      btn.appendChild(t);
+      const px = document.createElement('span'); px.className = 'btn-px'; px.setAttribute('aria-hidden', 'true');
+      btn.prepend(px);
+      const build = () => {
+        const c = Math.max(4, Math.round(btn.offsetWidth / 11)), r = Math.max(2, Math.round(btn.offsetHeight / 11));
+        px.style.setProperty('--c', c); px.style.setProperty('--r', r);
+        let html = '';
+        for (let i = 0; i < c * r; i++) html += `<i style="--d:${(Math.random() * 0.32).toFixed(3)}s"></i>`;
+        px.innerHTML = html;
+      };
+      build();
+      new ResizeObserver(build).observe(btn);
+    });
+  }
 })();
