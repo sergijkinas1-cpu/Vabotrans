@@ -153,23 +153,19 @@
     io.observe(about);
   }
 
-  /* ---------- Pixel hover on lime buttons ---------- */
-  if (!reduce && matchMedia('(hover: hover)').matches) {
+  /* ---------- Text roll on lime buttons ---------- */
+  if (!reduce) {
     document.querySelectorAll('.btn--lime').forEach(btn => {
-      const t = document.createElement('span'); t.className = 'btn__t';
-      while (btn.firstChild) t.appendChild(btn.firstChild);
-      btn.appendChild(t);
-      const px = document.createElement('span'); px.className = 'btn-px'; px.setAttribute('aria-hidden', 'true');
-      btn.prepend(px);
-      const build = () => {
-        const c = Math.max(4, Math.round(btn.offsetWidth / 11)), r = Math.max(2, Math.round(btn.offsetHeight / 11));
-        px.style.setProperty('--c', c); px.style.setProperty('--r', r);
-        let html = '';
-        for (let i = 0; i < c * r; i++) html += `<i style="--d:${(Math.random() * 0.32).toFixed(3)}s"></i>`;
-        px.innerHTML = html;
-      };
-      build();
-      new ResizeObserver(build).observe(btn);
+      const text = btn.textContent.trim();
+      btn.setAttribute('aria-label', text);
+      const t = document.createElement('span'); t.className = 'btn__t'; t.setAttribute('aria-hidden', 'true');
+      [...text].forEach((ch, i) => {
+        const c = ch === ' ' ? '\u00a0' : ch;
+        const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i);
+        s.innerHTML = `<span><span>${c}</span><span>${c}</span></span>`;
+        t.appendChild(s);
+      });
+      btn.textContent = ''; btn.appendChild(t);
     });
   }
 })();
