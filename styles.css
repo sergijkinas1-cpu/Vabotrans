@@ -42,9 +42,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .btn--lime{background:var(--lime);font-weight:500;clip-path:polygon(16px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 16px)}
 /* text hover (as on yard.education): letters roll up one after another, the background stays as it is */
 .btn__t{display:inline-flex;white-space:pre}
-.btn__t .ch{display:inline-block;overflow:hidden;height:1.25em;line-height:1.25em;vertical-align:top}
-.btn__t .ch>span{display:flex;flex-direction:column;transform:translate3d(0,0,0);transition:transform .5s cubic-bezier(.65,0,.25,1);transition-delay:calc(var(--i) * 16ms);will-change:transform}
-.btn:hover .btn__t .ch>span,.btn:focus-visible .btn__t .ch>span,.card:hover .btn--card .btn__t .ch>span{transform:translate3d(0,-50%,0)}
+.btn__t .ch{display:inline-block;text-align:center;overflow:hidden;white-space:pre}
 
 /* ===== Header ===== */
 .header{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding-top:26px}

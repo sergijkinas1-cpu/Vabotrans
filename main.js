@@ -153,21 +153,43 @@
     io.observe(about);
   }
 
-  /* ---------- Text roll on buttons: only the letters move, colours stay ---------- */
+  /* ---------- Text scramble on every button: only the letters change, colours stay ---------- */
   if (!reduce) {
+    const GLYPHS = 'ABCDEFGHKMNPRSTUVXYZ0123456789#%&*+=<>/';
     document.querySelectorAll('.btn').forEach(btn => {
       const host = btn.children.length === 0 ? btn : btn.querySelector(':scope > span');
       if (!host || host.children.length) return;
       const text = host.textContent.trim();
       if (host === btn) btn.setAttribute('aria-label', text);
-      const t = document.createElement('span'); t.className = 'btn__t'; t.setAttribute('aria-hidden', host === btn ? 'true' : 'false');
-      [...text].forEach((ch, i) => {
-        const c = ch === ' ' ? '\u00a0' : ch;
-        const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i);
-        s.innerHTML = `<span><span>${c}</span><span>${c}</span></span>`;
-        t.appendChild(s);
+      const t = document.createElement('span'); t.className = 'btn__t';
+      if (host === btn) t.setAttribute('aria-hidden', 'true');
+      const cells = [...text].map(ch => {
+        const s = document.createElement('span'); s.className = 'ch';
+        s.textContent = ch === ' ' ? '\u00a0' : ch; s.dataset.c = s.textContent;
+        t.appendChild(s); return s;
       });
       host.textContent = ''; host.appendChild(t);
+      const lock = () => cells.forEach(s => { s.style.width = ''; s.style.width = s.getBoundingClientRect().width + 'px'; });
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(lock);
+      let timer = 0, running = false;
+      const run = () => {
+        if (running) return; running = true;
+        let frame = 0; const n = cells.length, total = n + 8;
+        clearInterval(timer);
+        timer = setInterval(() => {
+          frame++;
+          for (let i = 0; i < n; i++) {
+            const s = cells[i]; if (s.dataset.c === '\u00a0') continue;
+            const settleAt = 4 + i;                // letters lock in one by one, left to right
+            if (frame >= settleAt) { if (s.textContent !== s.dataset.c) s.textContent = s.dataset.c; }
+            else if (frame >= i * 0.5) s.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+          }
+          if (frame >= total) { clearInterval(timer); running = false; }
+        }, 34);
+      };
+      const hoverRoot = btn.classList.contains('btn--card') ? (btn.closest('.card') || btn) : btn;
+      hoverRoot.addEventListener('mouseenter', run);
+      btn.addEventListener('focus', run);
     });
   }
 })();
