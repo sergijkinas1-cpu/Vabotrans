@@ -194,4 +194,14 @@
       btn.addEventListener('focus', run);
     });
   }
+  /* ---------- Lead form: simple validation + thank-you (no backend yet) ---------- */
+  const lf = document.getElementById('lead-form');
+  if (lf) lf.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const name = lf.elements.name, phone = lf.elements.phone;
+    const okName = name.value.trim().length > 1, okPhone = phone.value.replace(/\D/g, '').length >= 10;
+    name.classList.toggle('is-err', !okName); phone.classList.toggle('is-err', !okPhone);
+    if (!okName || !okPhone) return;
+    lf.querySelector('.ff__ok').hidden = false; lf.reset();
+  });
 })();
