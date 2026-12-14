@@ -153,19 +153,41 @@
     io.observe(about);
   }
 
-  /* ---------- Text roll on lime buttons ---------- */
+  /* ---------- Pixel text scramble on lime buttons (text only, background untouched) ---------- */
   if (!reduce) {
+    const GLYPHS = '█▓▒░▚▞▙▟АБВГДЕЖКЛМНПРСТ0123456789#%';
     document.querySelectorAll('.btn--lime').forEach(btn => {
       const text = btn.textContent.trim();
       btn.setAttribute('aria-label', text);
       const t = document.createElement('span'); t.className = 'btn__t'; t.setAttribute('aria-hidden', 'true');
-      [...text].forEach((ch, i) => {
-        const c = ch === ' ' ? '\u00a0' : ch;
-        const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i);
-        s.innerHTML = `<span><span>${c}</span><span>${c}</span></span>`;
-        t.appendChild(s);
+      const cells = [...text].map(ch => {
+        const s = document.createElement('span'); s.className = 'ch';
+        s.textContent = ch === ' ' ? '\u00a0' : ch; s.dataset.c = s.textContent;
+        t.appendChild(s); return s;
       });
       btn.textContent = ''; btn.appendChild(t);
+      // lock each cell to its real glyph width so the label never jitters
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => cells.forEach(s => { s.style.width = s.getBoundingClientRect().width + "px"; }));
+      let raf = 0;
+      const run = () => {
+        cancelAnimationFrame(raf);
+        const t0 = performance.now(), DUR = 520, STEP = 22;
+        const tick = now => {
+          const el = now - t0; let done = true;
+          cells.forEach((s, i) => {
+            if (s.dataset.c === '\u00a0') return;
+            const settle = i * STEP + DUR * 0.45;
+            if (el < settle) {
+              done = false;
+              if (el > i * STEP * 0.4) { s.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0]; s.classList.add('is-px'); }
+            } else { s.textContent = s.dataset.c; s.classList.remove('is-px'); }
+          });
+          if (!done) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      };
+      btn.addEventListener('mouseenter', run);
+      btn.addEventListener('focus', run);
     });
   }
 })();
