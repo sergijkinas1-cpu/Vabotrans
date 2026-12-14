@@ -267,7 +267,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ff__nav{display:flex;flex-wrap:wrap;gap:12px 32px;font-size:16px;font-weight:500;color:#e6e6e6;padding-top:9px}
 .ff__nav a:hover,.ff__bot a:hover{color:var(--lime)}
 .ff__info{margin-top:69px}
-.ff__pair{display:flex;justify-content:space-between;gap:24px;width:var(--navw,100%);align-items:flex-start}
+.ff__pair{display:flex;justify-content:space-between;gap:24px;width:742px;max-width:100%;align-items:flex-start}
 .ff__socs{flex-wrap:nowrap}
 .ff__lbl{font-size:14px;font-weight:500;color:#7d7d7d;margin-bottom:16px}
 .ff__pair .ff__lbl{margin-bottom:14px}
@@ -292,6 +292,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes ffmq{to{transform:translateX(-33.333%)}}
 .ff__bot{display:flex;justify-content:space-between;gap:20px;padding-block:24px 30px;font-size:14px;color:#757575}
 @media (prefers-reduced-motion:reduce){.ff__mq-in{animation:none}}
+@media (max-width:1380px){.ff__nav{gap:12px 20px}}
 @media (max-width:1000px){
   .ff__form{grid-template-columns:1fr 1fr}.ff__go{grid-column:1/-1}
   .ff__row{grid-template-columns:1fr}.ff__nav{margin-top:24px}.ff__info{row-gap:40px}
