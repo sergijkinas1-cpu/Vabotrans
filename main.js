@@ -134,4 +134,22 @@
     };
     requestAnimationFrame(step);
   }
+
+  /* ---------- About: reveal + counters when the block scrolls into view ---------- */
+  const about = document.querySelector('.about-b');
+  if (about) {
+    const counters = [...about.querySelectorAll('[data-count]')];
+    if (!reduce) counters.forEach(el => el.textContent = 0);
+    const countUp = el => {
+      const to = +el.dataset.count, t0 = performance.now();
+      const step = t => { const k = Math.min(1, (t - t0) / 1500); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      about.classList.add('is-in'); io.disconnect();
+      if (!reduce) setTimeout(() => counters.forEach(countUp), 250);
+    }), { threshold: 0.25 });
+    io.observe(about);
+  }
 })();
