@@ -264,10 +264,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* left column ends exactly where the "Телефон" line starts */
 .ff__row{display:grid;grid-template-columns:calc((100% - var(--btnw) - 2*var(--fg))*.94/1.94 + var(--fg)) 1fr;align-items:start}
 .ff__logo{display:block;width:72px;height:40px;background:#eee;-webkit-mask:url(/assets/img/logo.svg) left/contain no-repeat;mask:url(/assets/img/logo.svg) left/contain no-repeat}
-.ff__nav{display:flex;flex-wrap:wrap;gap:12px 34px;font-size:16px;font-weight:500;color:#e6e6e6;padding-top:9px}
+.ff__nav{display:flex;flex-wrap:wrap;gap:12px 32px;font-size:16px;font-weight:500;color:#e6e6e6;padding-top:9px}
 .ff__nav a:hover,.ff__bot a:hover{color:var(--lime)}
 .ff__info{margin-top:69px}
-.ff__pair{display:flex;justify-content:space-between;gap:24px;width:100%;align-items:flex-start}
+.ff__pair{display:flex;justify-content:space-between;gap:24px;width:var(--navw,100%);align-items:flex-start}
 .ff__socs{flex-wrap:nowrap}
 .ff__lbl{font-size:14px;font-weight:500;color:#7d7d7d;margin-bottom:16px}
 .ff__phone{display:inline-flex;align-items:flex-start;gap:12px;transition:color .45s ease;font:500 clamp(36px,3.35vw,48px)/1 'Roboto',var(--font);letter-spacing:-.02em;color:#fff;white-space:nowrap;padding-bottom:4px;background:linear-gradient(#fff,#fff) left bottom/100% 3px no-repeat}

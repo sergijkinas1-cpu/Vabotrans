@@ -204,4 +204,10 @@
     if (!okName || !okPhone) return;
     lf.querySelector('.ff__ok').hidden = false; lf.reset();
   });
+  /* ---------- Footer: contacts row spans exactly the nav («Головна» … «Контакти») ---------- */
+  const ffNav = document.querySelector('.ff__nav'), ff = document.querySelector('.ff');
+  const alignRow = () => { if (!ffNav || !ff) return;
+    const a = ffNav.firstElementChild.getBoundingClientRect(), b = ffNav.lastElementChild.getBoundingClientRect();
+    ff.style.setProperty('--navw', (Math.abs(b.top - a.top) < 2 ? b.right - a.left : ffNav.getBoundingClientRect().width) + 'px'); };
+  alignRow(); window.addEventListener('resize', alignRow); document.fonts && document.fonts.ready.then(alignRow);
 })();
