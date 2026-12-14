@@ -209,5 +209,11 @@
   const alignRow = () => { if (!ffNav || !ff) return;
     const a = ffNav.firstElementChild.getBoundingClientRect(), b = ffNav.lastElementChild.getBoundingClientRect();
     ff.style.setProperty('--navw', (Math.abs(b.top - a.top) < 2 ? b.right - a.left : ffNav.getBoundingClientRect().width) + 'px'); };
-  alignRow(); window.addEventListener('resize', alignRow); document.fonts && document.fonts.ready.then(alignRow);
+  const ffPh = document.querySelector('.ff__phone'), ffName = document.querySelector('#lead-form input');
+  const fitPhone = () => { if (!ffPh || !ffName) return; ffPh.style.fontSize = '';
+    if (innerWidth <= 1000) return;
+    const fs = parseFloat(getComputedStyle(ffPh).fontSize), r = ffPh.getBoundingClientRect(), t = ffName.getBoundingClientRect().right - r.left;
+    if (r.width > 0) ffPh.style.fontSize = (fs * t / r.width).toFixed(2) + 'px'; };
+  const alignAll = () => { alignRow(); fitPhone(); };
+  alignAll(); window.addEventListener('resize', alignAll); document.fonts && document.fonts.ready.then(alignAll);
 })();

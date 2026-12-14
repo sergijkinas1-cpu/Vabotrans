@@ -291,6 +291,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes ffmq{to{transform:translateX(-33.333%)}}
 .ff__bot{display:flex;justify-content:space-between;gap:20px;padding-block:24px 30px;font-size:14px;color:#757575}
 @media (prefers-reduced-motion:reduce){.ff__mq-in{animation:none}}
+@media (max-width:1380px){.ff__nav{gap:12px 20px}}
 @media (max-width:1000px){
   .ff__form{grid-template-columns:1fr 1fr}.ff__go{grid-column:1/-1}
   .ff__row{grid-template-columns:1fr}.ff__nav{margin-top:24px}.ff__info{row-gap:40px}
