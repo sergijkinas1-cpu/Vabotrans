@@ -155,7 +155,7 @@
 
   /* ---------- Text scramble on every button: only the letters change, colours stay ---------- */
   if (!reduce) {
-    document.querySelectorAll('.btn').forEach(btn => {
+    document.querySelectorAll('.btn, .nav a, .ff__nav a').forEach(btn => {
       const host = btn.children.length === 0 ? btn : btn.querySelector(':scope > span');
       if (!host || host.children.length) return;
       const text = host.textContent.trim();
@@ -204,9 +204,10 @@
     if (!okName || !okPhone) return;
     lf.querySelector('.ff__ok').hidden = false; lf.reset();
   });
-  /* ---------- Footer: socials start under the «Екскаватори» nav item ---------- */
+  /* ---------- Footer: bottom row spans exactly the nav width («Головна» … «Контакти») ---------- */
   const ffNav = document.querySelector('.ff__nav'), ff = document.querySelector('.ff');
-  const alignSoc = () => { if (!ffNav || !ff) return; const a = ffNav.children[3];
-    ff.style.setProperty('--socx', (a.getBoundingClientRect().left - ffNav.getBoundingClientRect().left) + 'px'); };
-  alignSoc(); window.addEventListener('resize', alignSoc); document.fonts && document.fonts.ready.then(alignSoc);
+  const alignRow = () => { if (!ffNav || !ff) return;
+    const a = ffNav.firstElementChild.getBoundingClientRect(), b = ffNav.lastElementChild.getBoundingClientRect();
+    ff.style.setProperty('--navw', (b.top === a.top ? b.right - a.left : ffNav.getBoundingClientRect().width) + 'px'); };
+  alignRow(); window.addEventListener('resize', alignRow); document.fonts && document.fonts.ready.then(alignRow);
 })();
