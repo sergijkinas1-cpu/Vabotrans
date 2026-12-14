@@ -126,7 +126,7 @@
   const about = document.querySelector('.about-b');
   if (about) {
     const f = new URLSearchParams(location.search).get('facts');
-    const show = /^[1-4]$/.test(f || '') ? f : '1';
+    const show = /^[1-4]$/.test(f || '') ? f : '3';
     about.dataset.factsShow = show;
     about.querySelectorAll('[data-facts]').forEach(el => { if (el.dataset.facts !== show) el.remove(); });
     about.querySelectorAll('[data-frame]').forEach(el => { draw(el); ro.observe(el); });
