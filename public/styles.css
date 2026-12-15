@@ -470,14 +470,13 @@ br.m-br,.equipment__cta{display:none}
 
 /* ===== Сторінка техніки: характеристики (фото на всю плашку, біла плашка зі значенням) ===== */
 .sx__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:60px}
-.sx__item{position:relative;aspect-ratio:1240/1054;overflow:hidden;background:#e6e6e6;clip-path:polygon(0 0,calc(100% - 36px) 0,100% 36px,100% 100%,36px 100%,0 calc(100% - 36px))}
+.sx__item{position:relative;aspect-ratio:1240/1054;overflow:hidden;background:#e6e6e6;clip-path:polygon(0 0,100% 0,100% calc(100% - 40px),calc(100% - 40px) 100%,0 100%)}
 .sx__item>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
 .sx__item:hover>img{transform:scale(1.03)}
 .sx__item::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.35));pointer-events:none}
-.sx__plate{position:absolute;left:16px;right:16px;bottom:16px;z-index:1;padding:18px 20px;background:#fff;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+.sx__plate{position:absolute;left:20px;right:20px;bottom:20px;z-index:1;padding:18px 20px;background:#fff;clip-path:polygon(0 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%)}
 .sx__k{font-size:16px;color:var(--muted)}
-.sx__k::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;background:var(--lime);vertical-align:1px}
 .sx__v{margin-top:6px;font-family:'Roboto',var(--font);font-weight:500;font-size:clamp(28px,2.6vw,40px);line-height:1.05;color:var(--text);white-space:nowrap}
-@media (max-width:1024px){.sx__grid{gap:14px}.sx__plate{left:12px;right:12px;bottom:12px;padding:14px 16px}}
+@media (max-width:1024px){.sx__grid{gap:14px}.sx__plate{left:14px;right:14px;bottom:14px;padding:14px 16px}}
 @media (max-width:900px){.sx__grid{grid-template-columns:1fr;gap:16px;margin-top:32px}}
 @media (max-width:640px){.sx__grid{gap:12px;margin-top:24px}.sx .sec-head__title{font-size:34px}.sx__v{font-size:30px}}
