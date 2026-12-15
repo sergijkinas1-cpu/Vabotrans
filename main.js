@@ -68,7 +68,7 @@
 
   let raf = 0;
   function layout() {
-    if (mq.matches) { steps.forEach(s => s.classList.remove('is-active')); pin.style.height = ''; return; }
+    if (mq.matches) { steps.forEach((s, i) => s.classList.toggle('is-active', i === 0)); pin.style.height = ''; return; }
     hook.style.left = (ROPE_X - hook.offsetWidth * HOOK_X) + 'px';
     rope.style.transform = `scaleY(${(ROPE_LEN + 8) / 100})`;
     hook.style.transform = `translate3d(0, ${ROPE_LEN}px, 0)`;
@@ -84,9 +84,10 @@
   function highlight() {
     raf = 0;
     if (mq.matches) return;
+    // card 01 is lit from the start; each next card lights up once the hook reaches it
     const hy = hook.getBoundingClientRect().top + hook.offsetHeight * HOOK_GRIP;
-    let best = 0, bd = Infinity;
-    steps.forEach((s, i) => { const b = s.getBoundingClientRect(); const d = Math.abs(b.top + b.height / 2 - hy); if (d < bd) { bd = d; best = i; } });
+    let best = 0;
+    steps.forEach((s, i) => { if (s.getBoundingClientRect().top + 40 <= hy) best = i; });
     steps.forEach((s, i) => s.classList.toggle('is-active', i === best));
   }
   window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(highlight); }, { passive: true });

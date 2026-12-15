@@ -35,16 +35,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ===== Buttons ===== */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 24px;font-size:16px;font-weight:400;white-space:nowrap;transition:background-color .25s ease,color .25s ease}
-.chev{width:10px;height:10px;position:relative;flex:none}
-.chev::before,.chev::after{content:"";position:absolute;top:2px;width:5px;height:5px;border-right:1.2px solid currentColor;border-top:1.2px solid currentColor;transform:rotate(45deg)}
-.chev::before{left:0}.chev::after{left:4px}
+.chev{display:inline-flex;gap:1.5px;align-items:center;flex:none;overflow:hidden}
+.chev svg{width:5px;height:8px;fill:currentColor;flex:none}
 .btn--outline{--frame-stroke:#c9c9c9}
 .btn--lime{background:var(--lime);font-weight:500;clip-path:polygon(16px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 16px)}
 /* hovers: filled lime gets a touch darker; outline buttons send their » chevrons out to the right and back in from the left */
 .btn--lime:hover{background:#c2ea4d}
-.btn--outline .chev{overflow:hidden;width:11px}
-.btn--outline:hover .chev::before,.btn--outline:hover .chev::after,.card:hover .btn--card .chev::before,.card:hover .btn--card .chev::after{animation:chevgo .6s cubic-bezier(.6,0,.3,1)}
-.btn--outline:hover .chev::after,.card:hover .btn--card .chev::after{animation-delay:.06s}
+.btn--outline:hover .chev svg,.card:hover .btn--card .chev svg{animation:chevgo .6s cubic-bezier(.6,0,.3,1)}
+.btn--outline:hover .chev svg+svg,.card:hover .btn--card .chev svg+svg{animation-delay:.06s}
 @keyframes chevgo{0%{translate:0}45%{translate:12px;opacity:0}46%{translate:-12px;opacity:0}100%{translate:0;opacity:1}}
 
 /* ===== Header ===== */
@@ -100,12 +98,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .btn--card{height:39px;padding:0 20px;font-size:14px;color:#444}
 
 /* ===== How we work ===== */
-.how{position:relative;display:grid;grid-template-columns:50.35% 1fr;padding-bottom:40px}
+.how{position:relative;display:grid;grid-template-columns:50.35% 1fr;padding-bottom:90px;margin-top:calc(var(--gap-section) + 50px)}
 .crane{position:relative;overflow-x:clip;overflow-y:visible}
 /* sizes measured from the design at 1440: pulley bottom sits right under the subheading (320px) */
-.crane__boom{position:absolute;z-index:1;left:-8px;top:-188px;width:415px;height:auto;max-width:none}
+.crane__boom{position:absolute;z-index:1;left:-8px;top:-238px;width:415px;height:auto;max-width:none}
 /* the pin starts at the pulley and sticks to the top of the screen: the rope is a plain line from there to the hook */
-.crane__pin{position:sticky;top:0;margin-top:270px;height:100vh}
+.crane__pin{position:sticky;top:0;margin-top:220px;height:100vh}
 .crane__rope{position:absolute;top:0;left:278px;width:2px;height:100px;background:#2f2f2f;transform-origin:top center;will-change:transform}
 .crane__hook{position:absolute;top:0;left:0;width:174px;height:auto;max-width:none;will-change:transform}
 .how__content{padding:70px var(--pad) 0 0}
@@ -116,7 +114,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .step h3{font-size:28px;font-weight:500;line-height:1.2}
 .step p{margin-top:15px;max-width:360px;font-size:16px;line-height:1.2;color:#666}
 .step__num{position:absolute;right:24px;bottom:12px;font-size:38px;font-weight:500;line-height:1.2;color:#d0d0d0;transition:color .35s ease}
-.step.is-active{--frame-stroke:#b9b9b9}
+.step.is-active{--frame-stroke:#9a9a9a}
 .step.is-active .step__num{color:#333}
 
 
@@ -147,8 +145,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ico--people i{position:absolute;left:0;top:0;width:78px;height:44px;background:0 0/78px 44px no-repeat;
   clip-path:circle(16.5px at var(--cx) 22px);transform:translate3d(calc(-1 * var(--x)),0,0);will-change:transform;
   transition:transform .8s cubic-bezier(.25,.8,.3,1)}
-.ico--people i:nth-child(1){z-index:1;background-image:url(/assets/img/avatar-1.png)}
-.ico--people i:nth-child(2){background-image:url(/assets/img/avatar-2.png)}.ico--people i:nth-child(3){background-image:url(/assets/img/avatar-3.png)}.ico--people i:nth-child(4){background-image:url(/assets/img/avatar-4.png)}
+.ico--people i:nth-child(1){z-index:1;background-image:url(/assets/img/avatar-1.png?v=3)}
+.ico--people i:nth-child(2){background-image:url(/assets/img/avatar-2.png?v=3)}.ico--people i:nth-child(3){background-image:url(/assets/img/avatar-3.png?v=3)}.ico--people i:nth-child(4){background-image:url(/assets/img/avatar-4.png?v=3)}
 .ico--people i:nth-child(2){z-index:2;transition-delay:.24s}
 .ico--people i:nth-child(3){z-index:3;transition-delay:.12s}
 .ico--people i:nth-child(4){z-index:4;transition-delay:0s}
@@ -274,7 +272,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ff__pair{display:flex;justify-content:space-between;gap:24px;width:742px;max-width:100%;align-items:flex-start}
 .ff__socs{flex-wrap:nowrap}
 .ff__lbl{font-size:14px;font-weight:500;color:#7d7d7d;margin-bottom:16px}
-.ff__pair .ff__lbl{margin-bottom:14px}
+.ff__pair .ff__lbl{margin-bottom:12px}
 .ff__phone{display:inline-flex;align-items:flex-start;gap:12px;transition:color .45s ease;font:500 clamp(36px,3.35vw,48px)/1 'Roboto',var(--font);letter-spacing:-.02em;color:#fff;white-space:nowrap;padding-bottom:4px;background:linear-gradient(#fff,#fff) left bottom/100% 3px no-repeat}
 .ff__arrw{display:block;width:.72em;height:.72em;margin-top:.13em;overflow:hidden;flex:none}
 .ff__arr{display:block;width:100%;height:100%;fill:currentColor}
@@ -311,4 +309,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .ff__phone{font-size:30px}
   .ff__mq span{font-size:12vw}.ff__mq i{width:4vw;height:4vw}
   .ff__bot{flex-direction:column;gap:10px}
+}
+
+/* ===== Mobile polish: big tap targets, full-width buttons ===== */
+.nav__cta{display:none}
+@media (max-width:900px){
+  .nav a.nav__cta{display:flex;margin-top:20px;height:54px;padding:0;border-bottom:0;font-size:17px}
+  .nav a.nav__cta:hover{color:var(--text)}
+}
+@media (max-width:640px){
+  .btn{height:54px;font-size:16px}
+  .btn--card{align-self:stretch;width:100%;height:50px;font-size:15px}
+  .card__bottom .btn--card{width:100%}
+  .ff__nav{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;font-size:17px}
+  .ff__socs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%}
+  .ff__soc{width:auto;height:auto;aspect-ratio:1}
+  .ff__pair>div{width:100%}
+  .ff__go{width:100%;height:56px}
+  .ff__bot{gap:14px;padding-block:24px 36px}
+  .ff__bot a{padding:2px 0}
 }
