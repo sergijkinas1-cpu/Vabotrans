@@ -144,10 +144,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ico{position:relative;height:44px;display:flex;align-items:center}
 /* people: one avatar, the others slide out to the right from behind it (top one first) */
 .ico--people{width:80px}
-.ico--people i{position:absolute;left:0;top:0;width:78px;height:44px;background:url(/assets/img/avatars.png) 0 0/78px 44px no-repeat;
+.ico--people i{position:absolute;left:0;top:0;width:78px;height:44px;background:0 0/78px 44px no-repeat;
   clip-path:circle(16.5px at var(--cx) 22px);transform:translate3d(calc(-1 * var(--x)),0,0);will-change:transform;
   transition:transform .8s cubic-bezier(.25,.8,.3,1)}
-.ico--people i:nth-child(1){z-index:1}
+.ico--people i:nth-child(1){z-index:1;background-image:url(/assets/img/avatar-1.png)}
+.ico--people i:nth-child(2){background-image:url(/assets/img/avatar-2.png)}.ico--people i:nth-child(3){background-image:url(/assets/img/avatar-3.png)}.ico--people i:nth-child(4){background-image:url(/assets/img/avatar-4.png)}
 .ico--people i:nth-child(2){z-index:2;transition-delay:.24s}
 .ico--people i:nth-child(3){z-index:3;transition-delay:.12s}
 .ico--people i:nth-child(4){z-index:4;transition-delay:0s}
