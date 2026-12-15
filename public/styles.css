@@ -464,3 +464,6 @@ br.m-br,.equipment__cta{display:none}
   .geo__list{grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
   .geo__list a{min-height:50px;padding:0 14px;font-size:15px}
 }
+
+/* сторінки техніки: передній кран на фоні на 10px нижче, ніж на головній */
+.hero--eq .hero__crane--front{transform:translateY(calc(-.5% + 5px))}

@@ -147,7 +147,7 @@ ${ld}
   const navHtml = doc.header.nav.map(n => `      <a href="${esc(navHref(n))}">${esc(n.label)}</a>\n`).join('');
   const hero = `
 <!-- ============ HERO ============ -->
-<section class="hero container" id="${sec('home')}">
+<section class="hero container${eqPage ? ' hero--eq' : ''}" id="${sec('home')}">
   <header class="header">
     <a class="logo" href="${home ? '#home' : '/'}" aria-label="${esc(S.name)} — на головну"><img src="/assets/img/logo.svg?v=2" alt="${esc(S.brand)}" width="1248" height="684"></a>
     <nav class="nav" id="nav">
