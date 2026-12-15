@@ -7,7 +7,7 @@ export const ANCHORS = [
   ['#about-us', 'Блок «Про нас»'], ['#contacts', 'Форма заявки і контакти']
 ];
 const BR = 'Enter — новий рядок. [к] — перенос лише на комп’ютері, [т] — лише на телефоні.';
-const TPL = 'Замість {у місті} підставиться, наприклад, «у Стрию», замість {місто} — «Стрий».';
+const TPL = 'Замість {у місті} підставиться, наприклад, «у Стрию», {місто} — «Стрий», {область} — «Львівська область», {в області} — «у Львівській області».';
 
 // type: text | area | link | image | toggle | list | select
 export const SECTIONS = [
@@ -116,7 +116,8 @@ export const SECTIONS = [
     { k: 'pill', type: 'text', label: 'Плашка з локацією', max: 70, hint: TPL },
     { k: 'title', type: 'area', label: 'Заголовок', max: 70, rows: 2, hint: TPL + ' ' + BR },
     { k: 'sub', type: 'area', label: 'Текст під заголовком', max: 160, rows: 3, hint: TPL },
-    { k: 'about', type: 'area', label: 'Перший абзац у блоці «Про нас»', max: 340, rows: 4, hint: TPL }
+    { k: 'about', type: 'area', label: 'Перший абзац у блоці «Про нас»', max: 340, rows: 4, hint: TPL },
+    { k: 'address', type: 'area', label: 'Адреса внизу сайту', max: 70, rows: 2, hint: 'Замість {місто} підставиться «Стрий», замість {область} — «Львівська область».' }
   ] }
 ];
 

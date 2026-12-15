@@ -90,7 +90,7 @@ export function render(doc, route, o = {}) {
     : home ? `Оренда спецтехніки у Львові та по Україні | ${S.name}`
     : `Оренда спецтехніки ${where}: автокрани, екскаватори | ${S.name}`;
   const kinds = doc.equipment.cards.map(c => plain(c.title).toLowerCase()).filter(Boolean);
-  const desc = home ? `Оренда ${list(kinds.map(gen))} та іншої спецтехніки з доставкою на об’єкт. Львів, Львівська область, вся Україна. ☎ ${phone}`
+  const desc = home ? `Оренда ${kinds.map(gen).join(', ')} та іншої спецтехніки з доставкою на об’єкт. Львів, Львівська область, вся Україна. ☎ ${phone}`
     : `Оренда ${list(kinds.map(gen))} ${where} з доставкою на об’єкт. Техніка з оператором, погодинна оплата, заявки 24/7. ☎ ${phone}`;
   const base = (o.siteUrl || '').replace(/\/$/, '');
   const canonical = base + route.path;
@@ -289,7 +289,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
       </div>
       <div class="ff__row ff__info">
         <div><div class="ff__lbl">${esc(Ft.phoneLabel)}</div><a class="ff__phone" href="${esc(telHref(phone))}"><span>${esc(phone)}</span><span class="ff__arrw" aria-hidden="true"><svg class="ff__arr"><use href="#i-arr"/></svg></span></a></div>
-        <div class="ff__pair"><div><div class="ff__lbl">${esc(Ft.contactsLabel)}</div><p class="ff__txt">${fmt(S.address)}</p></div><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(S.schedule)}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
+        <div class="ff__pair"><div><div class="ff__lbl">${esc(Ft.contactsLabel)}</div><p class="ff__txt">${fmt(route.type === "city" && T.address ? tpl(T.address, ctx) : S.address)}</p></div><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(S.schedule)}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
       </div>
     </div>
   </div>
