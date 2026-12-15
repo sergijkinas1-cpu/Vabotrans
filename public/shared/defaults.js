@@ -63,10 +63,13 @@ export const DEFAULTS = deep({
     btnHref: '#contacts',
     cards: [
       { photo: '/assets/img/card-1.jpg', title: 'Автокрани', sub: 'Для підйому та&nbsp;монтажу вантажів', btn: 'Переглянути', href: '#contacts',
+        slug: 'orenda-avtokraniv', pageTitle: 'Оренда автокранів \nпо всій Україні', pageSub: 'Автокрани від 30 до 100&nbsp;т з&nbsp;досвідченим \nкранівником, доставка [т]прямо на об’єкт', pagePhoto: '/assets/img/hero-avtokrany.webp',
         specs: [{ k: 'Автом', v: 'від 30 до 100т' }, { k: 'Стріла', v: 'від 3 до 10м' }, { k: 'Вартість', v: 'від 1400/год' }] },
       { photo: '/assets/img/card-2.jpg', title: 'Екскаватори', sub: 'Для земляних робіт і&nbsp;демонтажу', btn: 'Переглянути', href: '#contacts',
+        slug: 'orenda-ekskavatoriv', pageTitle: 'Оренда екскаваторів \nпо всій Україні', pageSub: 'Екскаватори для котлованів, траншей \nі&nbsp;демонтажу з&nbsp;оператором [т]прямо на об’єкт', pagePhoto: '/assets/img/hero-ekskavatory.webp',
         specs: [{ k: 'Автом', v: 'від 30 до 100т' }, { k: 'Стріла', v: 'від 3 до 10м' }, { k: 'Вартість', v: 'від 1800/год' }] },
       { photo: '/assets/img/card-3.jpg', title: 'Підйомники', sub: 'Для робіт на висоті', btn: 'Переглянути', href: '#contacts',
+        slug: 'orenda-pidiomnykiv', pageTitle: 'Оренда підйомників \nпо всій Україні', pageSub: 'Автовишки та&nbsp;підйомники для робіт \nна&nbsp;висоті з&nbsp;оператором [т]прямо на об’єкт', pagePhoto: '/assets/img/hero-pidiomnyky.webp',
         specs: [{ k: 'Автом', v: 'від 30 до 100т' }, { k: 'Стріла', v: 'від 3 до 10м' }, { k: 'Вартість', v: 'від 2500/год' }] }
     ]
   },

@@ -520,6 +520,7 @@ async function adminsView(ed) {
 function pvPages() {
   const sel = $('#pvpage'); if (!sel) return;
   const opts = [['home', 'Головна сторінка']];
+  if (S.view === 'equipment') S.doc.equipment.cards.forEach((c, i) => { if (c.slug) opts.push(['eq:' + i, 'Сторінка: ' + (c.title || 'техніка')]); });
   const vis = S.doc.cities;
   if (S.view === 'cityTpl' || S.view === 'cities' || S.view === 'geo') {
     if (vis.length) vis.slice(0, 200).forEach(c => opts.push(['city:' + c.id, 'Місто: ' + (c.name || 'нове')]));
@@ -532,6 +533,7 @@ function pvPages() {
 function routeFor(doc) {
   const r = S.pvRoute || 'home';
   if (r === 'hub') return resolve(doc, '/' + HUB) || { type: 'home', path: '/' };
+  if (r.startsWith('eq:')) { const i = +r.slice(3), c = doc.equipment.cards[i]; if (c && c.slug) return { type: 'equipment', path: '/' + c.slug, card: i }; }
   if (r.startsWith('city:')) {
     const id = r.slice(5);
     const c = id === '_sample' ? SAMPLE : doc.cities.find(x => x.id === id);

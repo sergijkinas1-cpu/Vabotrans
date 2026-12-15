@@ -37,7 +37,11 @@ export const SECTIONS = [
         { k: 'v', type: 'text', label: 'Значення', max: 18 }
       ] },
       { k: 'btn', type: 'text', label: 'Кнопка', max: 16 },
-      { k: 'href', type: 'link', label: 'Куди веде кнопка' }
+      { k: 'href', type: 'link', label: 'Куди веде кнопка', hint: 'Якщо в картки є своя сторінка (адреса нижче), кнопка веде на неї.' },
+      { k: 'slug', type: 'text', label: 'Адреса сторінки техніки', max: 60, hint: 'Латиницею, наприклад orenda-avtokraniv. Порожньо — сторінки немає. Пункти меню з такою самою назвою теж ведуть на неї.' },
+      { k: 'pageTitle', type: 'area', label: 'Сторінка: заголовок', max: 60, rows: 2, hint: BR },
+      { k: 'pageSub', type: 'area', label: 'Сторінка: текст під заголовком', max: 140, rows: 3, hint: BR },
+      { k: 'pagePhoto', type: 'image', label: 'Сторінка: фото на головному екрані', crop: [2800, 1048], hint: 'На телефоні показується середина фото.' }
     ] }
   ] },
   { id: 'how', title: 'З нами ви можете бути спокійні', anchor: '#about', toggle: true, fields: [
@@ -200,6 +204,13 @@ export function clean(doc) {
   out.site.brand = str(doc.site?.brand ?? DEFAULTS.site.brand, 40);
   out.site.city = DEFAULTS.site.city; out.site.region = DEFAULTS.site.region;
   out.site.socials = out.site.socials.map((s, i) => ({ ...s, k: DEFAULTS.site.socials[i].k }));
+  // сторінки техніки: адреса латиницею, унікальна, не збігається з розділом міст
+  const used = new Set(['orenda-spetstekhniky', 'admin', 'api', 'assets', 'shared', 'media']);
+  out.equipment.cards.forEach(c => {
+    let sl = slugify(c.slug);
+    if (sl) { let k = sl, n = 2; while (used.has(k)) k = sl + '-' + n++; sl = k; used.add(sl); }
+    c.slug = sl;
+  });
   const seen = new Set();
   out.cities = (Array.isArray(doc.cities) ? doc.cities : []).slice(0, CITY_MAX).map(cleanCity).filter(c => {
     if (!c.name) return false;

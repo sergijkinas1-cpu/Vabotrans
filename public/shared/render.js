@@ -52,6 +52,10 @@ export function resolve(doc, path) {
   path = ('/' + String(path || '/').split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')).replace(/^\/$/, '/');
   if (path === '/') return { type: 'home', path: '/' };
   const p = path.slice(1).split('/');
+  if (p.length === 1) {
+    const i = (doc.equipment?.cards || []).findIndex(c => c.slug && c.slug === p[0]);
+    if (i >= 0) return { type: 'equipment', path, card: i };
+  }
   if (p[0] !== HUB || p.length > 3) return null;
   const vis = visibleCities(doc);
   if (p.length === 1) return vis.length ? { type: 'hub', path } : null;
@@ -65,8 +69,12 @@ export function resolve(doc, path) {
 /* ---------- сторінка ---------- */
 export function render(doc, route, o = {}) {
   route = route || { type: 'home', path: '/' };
-  const S = doc.site, H = doc.hero, home = route.type === 'home';
+  const S = doc.site, home = route.type === 'home';
   const is404 = route.type === '404';
+  const eqPage = route.type === 'equipment';
+  const EC = eqPage ? doc.equipment.cards[route.card] : null;
+  // сторінка техніки: головний екран як на головній, свої заголовок, текст і фото
+  const H = EC ? { ...doc.hero, title: EC.pageTitle || doc.hero.title, sub: EC.pageSub || doc.hero.sub, photo: EC.pagePhoto || doc.hero.photo, btn: doc.header.cta, btnHref: doc.header.ctaHref } : doc.hero;
   const nameNoun = route.city ? route.city.name : route.oblast ? route.oblast.name : S.city;
   const ctx = route.city ? { name: route.city.name, loc: route.city.loc || route.city.name, oblName: route.oblast.name, oblLoc: route.oblast.loc }
     : route.oblast ? { name: route.oblast.name, loc: route.oblast.loc, oblName: route.oblast.name, oblLoc: route.oblast.loc }
@@ -79,7 +87,11 @@ export function render(doc, route, o = {}) {
   const paragraphs = doc.about.paragraphs.map(p => p.text);
   if (geoPage) paragraphs[0] = tpl(T.about, ctx);
   if (route.type === 'city' && route.city.text) paragraphs.splice(1, 0, route.city.text);
-  const link = h => { h = safeUrl(h); return !home && h === '#home' ? '/' : h; };
+  const link = h => { h = safeUrl(h); if (!home && h === '#home') return '/'; if (eqPage && h.startsWith('#') && h !== '#contacts' && h.length > 1) return '/' + h; return h; };
+  // картка з власною сторінкою веде на неї; пункт меню з назвою картки — теж
+  const pageOf = c => c && c.slug ? '/' + c.slug : '';
+  const cardHref = c => pageOf(c) || link(c.href);
+  const navHref = n => { const c = /^#(equipment)?$/.test(String(n.href || '').trim()) && doc.equipment.cards.find(x => x.slug && plain(x.title).toLowerCase() === plain(n.label).toLowerCase()); return c ? pageOf(c) : link(n.href); };
   const sec = id => id; // ідентифікатори блоків для якорів і для перегляду в адмінці
 
   /* ----- SEO ----- */
@@ -88,9 +100,11 @@ export function render(doc, route, o = {}) {
   const title = is404 ? `Сторінку не знайдено | ${S.name}`
     : route.type === 'hub' ? `Оренда спецтехніки у містах України | ${S.name}`
     : home ? `Оренда спецтехніки у Львові та по Україні | ${S.name}`
+    : eqPage ? `Оренда ${gen(plain(EC.title).toLowerCase())} у Львові та по Україні | ${S.name}`
     : `Оренда спецтехніки ${where}: автокрани, екскаватори | ${S.name}`;
   const kinds = doc.equipment.cards.map(c => plain(c.title).toLowerCase()).filter(Boolean);
-  const desc = home ? `Оренда ${kinds.map(gen).join(', ')} та іншої спецтехніки з доставкою на об’єкт. Львів, Львівська область, вся Україна. ☎ ${phone}`
+  const desc = eqPage ? `${plain(EC.pageSub || EC.sub)}. Львів, Львівська область, вся Україна. ☎ ${phone}`
+    : home ? `Оренда ${kinds.map(gen).join(', ')} та іншої спецтехніки з доставкою на об’єкт. Львів, Львівська область, вся Україна. ☎ ${phone}`
     : `Оренда ${list(kinds.map(gen))} ${where} з доставкою на об’єкт. Техніка з оператором, погодинна оплата, заявки 24/7. ☎ ${phone}`;
   const base = (o.siteUrl || '').replace(/\/$/, '');
   const canonical = base + route.path;
@@ -130,7 +144,7 @@ ${ld}
 `;
 
   /* ----- HERO ----- */
-  const navHtml = doc.header.nav.map(n => `      <a href="${esc(link(n.href))}">${esc(n.label)}</a>\n`).join('');
+  const navHtml = doc.header.nav.map(n => `      <a href="${esc(navHref(n))}">${esc(n.label)}</a>\n`).join('');
   const hero = `
 <!-- ============ HERO ============ -->
 <section class="hero container" id="${sec('home')}">
@@ -166,7 +180,7 @@ ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.heade
   <div class="hero__media">
     <div class="hero__cranes" aria-hidden="true"><i class="hero__crane hero__crane--back"></i><i class="hero__crane hero__crane--front"></i></div>
     <div class="hero__photo">
-      ${img(H.photo, o, { alt: `Оренда спецтехніки ${ctx.loc === 'у містах України' ? 'у Львові' : ctx.loc}`, w: 2800, h: 1048, sizes: heroSizes, lazy: false, hi: true })}
+      ${img(H.photo, o, { alt: eqPage ? plain(EC.pageTitle || EC.title) : `Оренда спецтехніки ${ctx.loc === 'у містах України' ? 'у Львові' : ctx.loc}`, w: 2800, h: 1048, sizes: heroSizes, lazy: false, hi: true })}
     </div>
   </div>
 </section>
@@ -185,10 +199,10 @@ ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.heade
         <dl class="specs">
 ${c.specs.map(s => `          <dt>${esc(s.k)}</dt><dd>${esc(s.v)}</dd>`).join('\n')}
         </dl>
-        <a class="btn btn--outline btn--card" href="${esc(link(c.href))}" data-frame="btn" data-cut="9"><span>${esc(c.btn)}</span>${CHEV}</a>
+        <a class="btn btn--outline btn--card" href="${esc(cardHref(c))}" data-frame="btn" data-cut="9"><span>${esc(c.btn)}</span>${CHEV}</a>
       </div>
     </article>`).join('');
-  const equipment = !E.show || is404 ? '' : `
+  const equipment = !E.show || is404 || eqPage ? '' : `
 <!-- ============ EQUIPMENT ============ -->
 <section class="equipment container section" id="${sec('equipment')}">
   <div class="sec-head">
@@ -207,7 +221,7 @@ ${c.specs.map(s => `          <dt>${esc(s.k)}</dt><dd>${esc(s.v)}</dd>`).join('\
 
   /* ----- ЕТАПИ ----- */
   const W = doc.how;
-  const how = !W.show || is404 ? '' : `
+  const how = !W.show || is404 || eqPage ? '' : `
 <!-- ============ HOW WE WORK (pinned + crane hook) ============ -->
 <section class="how section" id="${sec('about')}">
   <div class="crane" aria-hidden="true">
@@ -242,7 +256,7 @@ ${W.steps.map((s, i) => `        <li class="step" data-frame="tab" data-s="24" d
         <b>${val}</b><span class="fact3__label">${fmt(f.label)}</span>
       </div>`;
   }).join('');
-  const about = !A.show || is404 ? '' : `
+  const about = !A.show || is404 || eqPage ? '' : `
 <!-- ============ ABOUT + FACTS ============ -->
 <section class="about-b container section" id="${sec('about-us')}">
   <div class="about-b__photo">
@@ -262,7 +276,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
 `;
 
   /* ----- МІСТА (перелінковка) ----- */
-  const geo = is404 ? '' : geoBlock(doc, route, ctx);
+  const geo = is404 || eqPage ? '' : geoBlock(doc, route, ctx);
 
   /* ----- ФОРМА + НИЗ ----- */
   const F = doc.form, Ft = doc.footer;
@@ -285,7 +299,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
     <div class="ff__mid">
       <div class="ff__row">
         <a class="ff__logo" href="${home ? '#home' : '/'}" aria-label="${esc(S.brand)}"></a>
-        <nav class="ff__nav">${Ft.nav.map(n => `<a href="${esc(link(n.href))}">${esc(n.label)}</a>`).join('')}</nav>
+        <nav class="ff__nav">${Ft.nav.map(n => `<a href="${esc(navHref(n))}">${esc(n.label)}</a>`).join('')}</nav>
       </div>
       <div class="ff__row ff__info">
         <div><div class="ff__lbl">${esc(Ft.phoneLabel)}</div><a class="ff__phone" href="${esc(telHref(phone))}"><span>${esc(phone)}</span><span class="ff__arrw" aria-hidden="true"><svg class="ff__arr"><use href="#i-arr"/></svg></span></a></div>
@@ -382,7 +396,10 @@ function jsonld(doc, route, { base, canonical, title, desc, ctx }) {
   };
   const graph = [org, { '@type': 'WebSite', '@id': base + '/#site', url: base + '/', name: S.name, inLanguage: 'uk' },
     { '@type': 'WebPage', '@id': canonical + '#page', url: canonical, name: title, description: desc, inLanguage: 'uk', isPartOf: { '@id': base + '/#site' }, about: { '@id': base + '/#org' } }];
-  if (route.type !== 'home') {
+  if (route.type === 'equipment') {
+    const c = doc.equipment.cards[route.card];
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Головна', base + '/'], [plain(c.title), canonical]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
+  } else if (route.type !== 'home') {
     const items = [['Головна', base + '/'], ['Оренда спецтехніки', `${base}/${HUB}`]];
     if (route.oblast) items.push([route.oblast.name, base + oblastPath(route.oblast)]);
     if (route.city) items.push([route.city.name, base + cityPath(route.city)]);

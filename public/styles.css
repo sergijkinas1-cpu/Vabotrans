@@ -48,7 +48,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ===== Header ===== */
 .header{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding-top:26px}
 .logo{display:block;justify-self:start;width:max-content;line-height:0}
-.logo img{height:30px;width:auto}
+.logo img{height:42px;width:auto}
 .nav{display:flex;gap:21px;font-size:16px;line-height:1.2;color:#363636}
 .nav a{transition:color .2s}
 .nav a{transition:color .3s ease}.nav a:hover{color:#8f8f8f}
@@ -195,7 +195,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   :root{--gap-section:80px}
   .header{grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding-top:16px}
   .header__cta{display:none}
-  .logo img{height:30px}
+  .logo img{height:36px}
   .burger{display:flex;flex-direction:column;justify-content:center;gap:6px;width:44px;height:44px;margin-right:-10px;padding:0 10px}
   .burger span{display:block;height:1.5px;background:var(--text);transition:transform .25s}
   .burger[aria-expanded="true"] span:first-child{transform:translateY(3.75px) rotate(45deg)}

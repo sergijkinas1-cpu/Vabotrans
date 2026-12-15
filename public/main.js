@@ -98,11 +98,13 @@
     steps.forEach((s, i) => { if (s.getBoundingClientRect().top + 40 <= hy) best = i; });
     steps.forEach((s, i) => s.classList.toggle('is-active', i === best));
   }
-  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(highlight); }, { passive: true });
-  window.addEventListener('resize', layout);
-  mq.addEventListener('change', layout);
-  if (hook.complete) layout(); else hook.addEventListener('load', layout);
-  document.fonts && document.fonts.ready.then(layout);
+  if (crane && hook && pin && rope && steps.length) { // на сторінках техніки блоку з краном немає
+    window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(highlight); }, { passive: true });
+    window.addEventListener('resize', layout);
+    mq.addEventListener('change', layout);
+    if (hook.complete) layout(); else hook.addEventListener('load', layout);
+    document.fonts && document.fonts.ready.then(layout);
+  }
 
 
 

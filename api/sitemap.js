@@ -11,6 +11,7 @@ export default {
     const d = new Date(at || Date.now()).toISOString().slice(0, 10);
     const vis = visibleCities(doc);
     const urls = [['/', '1.0']];
+    doc.equipment.cards.filter(c => c.slug).forEach(c => urls.push(['/' + c.slug, '0.9']));
     if (vis.length) {
       urls.push(['/' + HUB, '0.8']);
       OBLASTS.filter(o => vis.some(c => c.oblast === o.slug)).forEach(o => urls.push([oblastPath(o), '0.7']));
