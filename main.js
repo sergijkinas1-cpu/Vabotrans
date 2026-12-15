@@ -48,11 +48,11 @@
   });
 
   /* ---------- Crane hook ----------
-     .crane__pin starts right under the boom's pulley and is position:sticky, so once
-     it reaches the top of the screen the rope's top end stays there with no script
-     involved. The script only moves the hook inside the pin (and stretches the rope
-     to it), easing towards the scroll position, so it lowers smoothly past the
-     cards and stops next to card 04. */
+     The pin (rope + hook, hung exactly as drawn) is position:sticky: once it reaches
+     the top of the screen it simply stays there and rides down with the scroll, with
+     the rope at a fixed length. Pure CSS, so it is as smooth as the page itself.
+     The script only sizes the pin so it lets go when the hook is next to card 04,
+     and highlights the card the hook is passing. */
   const crane = document.querySelector('.crane');
   const pin = document.querySelector('.crane__pin');
   const rope = document.querySelector('.crane__rope');
@@ -61,64 +61,39 @@
   const mq = window.matchMedia('(max-width: 900px)');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const ROPE_X = 279;     // rope x inside .crane (matches CSS)
-  const HOOK_X = 0.493;   // rope attach point on the hook image (fraction of width)
+  const ROPE_X = 279;     // rope centre inside .crane (matches CSS)
+  const HOOK_X = 0.554;   // centre of the sheave between the hook plates (fraction of image width)
   const ROPE_LEN = 190;   // rope length as hung in the design
   const HOOK_GRIP = 0.62; // part of the hook that stops next to card 04's centre
-  const TAU = 0.12;       // easing time constant, s
 
-  let curY = null, lastT = 0, raf = 0;
-
-  function target() {
-    const S = window.scrollY, vh = window.innerHeight;
-    const pr = pin.getBoundingClientRect();
-    const pinNatural = crane.getBoundingClientRect().top + S + parseFloat(getComputedStyle(pin).marginTop); // pin top before sticking (offsetTop moves while sticky)
-    const hh = hook.offsetHeight;
+  let raf = 0;
+  function layout() {
+    if (mq.matches) { steps.forEach(s => s.classList.remove('is-active')); pin.style.height = ''; return; }
+    hook.style.left = (ROPE_X - hook.offsetWidth * HOOK_X) + 'px';
+    rope.style.transform = `scaleY(${(ROPE_LEN + 8) / 100})`;
+    hook.style.transform = `translate3d(0, ${ROPE_LEN}px, 0)`;
+    pin.style.height = '';
+    const S = window.scrollY, hh = hook.offsetHeight;
+    const cr = crane.getBoundingClientRect();
+    const craneBottom = cr.bottom + S;
     const last = steps[steps.length - 1].getBoundingClientRect();
-    const lastCentre = last.top + S + last.height / 2;
-    const startDoc = pinNatural + ROPE_LEN;
-    const endDoc = lastCentre - hh * HOOK_GRIP;
-    const maxS = document.documentElement.scrollHeight - vh;
-    const sEnd = Math.max(pinNatural + 1, Math.min(maxS, lastCentre - vh * 0.55));
-    const p = Math.min(1, Math.max(0, (S - pinNatural) / (sEnd - pinNatural)));
-    const doc = startDoc + (endDoc - startDoc) * (p + p * p - p * p * p);   // tied to the scroll, slows to a soft stop: no lag, no bounce
-    return { v: doc - S, pinTop: pr.top, hh, moving: p > 0 && p < 1 };          // v = hook top in screen coords
+    const pinTopAtEnd = last.top + S + last.height / 2 - hh * HOOK_GRIP - ROPE_LEN;
+    pin.style.height = Math.max(ROPE_LEN + hh, craneBottom - pinTopAtEnd) + 'px';
+    highlight();
   }
-
-  let curV = null;
-  function frame(t) {
+  function highlight() {
     raf = 0;
     if (mq.matches) return;
-    const { v: tv, pinTop, hh, moving } = target();
-    const dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0.016;
-    lastT = t;
-    curV = tv;   // follows the scroll directly, so it moves exactly as smoothly as the page
-    const y = curV - pinTop;
-
-    rope.style.transform = `scaleY(${(y + 8) / 100})`;
-    hook.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
-
-    const hy = curV + hh * HOOK_GRIP;
+    const hy = hook.getBoundingClientRect().top + hook.offsetHeight * HOOK_GRIP;
     let best = 0, bd = Infinity;
     steps.forEach((s, i) => { const b = s.getBoundingClientRect(); const d = Math.abs(b.top + b.height / 2 - hy); if (d < bd) { bd = d; best = i; } });
     steps.forEach((s, i) => s.classList.toggle('is-active', i === best));
-
-    if (curV !== tv) raf = requestAnimationFrame(frame);
-    else lastT = 0;
   }
-  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  function onResize() {
-    curV = null;
-    if (mq.matches) { steps.forEach(s => s.classList.remove('is-active')); return; }
-    hook.style.left = (ROPE_X - hook.offsetWidth * HOOK_X) + 'px';
-    kick();
-  }
-
-  window.addEventListener('scroll', kick, { passive: true });
-  window.addEventListener('resize', onResize);
-  mq.addEventListener('change', onResize);
-  if (hook.complete) onResize(); else hook.addEventListener('load', onResize);
-  document.fonts && document.fonts.ready.then(onResize);
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(highlight); }, { passive: true });
+  window.addEventListener('resize', layout);
+  mq.addEventListener('change', layout);
+  if (hook.complete) layout(); else hook.addEventListener('load', layout);
+  document.fonts && document.fonts.ready.then(layout);
 
 
   /* ---------- Hero: +105 counts up on load ---------- */
