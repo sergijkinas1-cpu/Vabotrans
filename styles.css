@@ -123,7 +123,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ===== About + facts ===== */
 .about-b{display:grid;grid-template-columns:1fr 1fr;gap:0 60px;align-items:stretch}
 .about-b__photo{position:relative;min-height:560px;overflow:hidden;clip-path:polygon(0 0,calc(100% - 48px) 0,100% 48px,100% 100%,48px 100%,0 calc(100% - 48px))}
-.about-b__photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%;transform:scale(1.08);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.about-b__photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;transform:scale(1.08);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
 .about-b.is-in .about-b__photo>img{transform:scale(1)}
 .about-b__body{display:flex;flex-direction:column;padding-top:12px}
 .about-b__title{font-family:'Roboto',var(--font);font-weight:500;font-size:clamp(34px,3.2vw,46px);line-height:1.05;color:var(--text)}
