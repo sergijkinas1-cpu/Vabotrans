@@ -154,9 +154,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ico--people i:nth-child(4){z-index:4;transition-delay:0s}
 .about-b.is-in .ico--people i{transform:translate3d(0,0,0)}
 /* equipment + quality: flat lime plate with a duotone icon */
-.ico--plate{width:46px;height:46px;justify-content:center;background:#fff;border-radius:13px;box-shadow:0 6px 18px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+.ico--plate{width:52px;height:52px;justify-content:center;background:#fff;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
   transform:scale(.6);opacity:0;transition:transform .6s cubic-bezier(.3,1.5,.5,1) .15s,opacity .3s ease .15s}
-.ico--plate svg{width:30px;height:30px;color:#2b2b2b;transform:translateY(6px);opacity:0;transition:transform .5s ease .45s,opacity .5s ease .45s}
+.ico--plate svg{width:34px;height:34px;color:#2b2b2b;transform:translateY(6px);opacity:0;transition:transform .5s ease .45s,opacity .5s ease .45s}
 .ico--plate svg [opacity]{opacity:1;fill:var(--lime)}
 .about-b.is-in .ico--plate,.about-b.is-in .ico--plate svg{transform:none;opacity:1}
 /* 24/7: blinking online badge */
