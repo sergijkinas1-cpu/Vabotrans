@@ -329,3 +329,53 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .ff__bot{gap:14px;padding-block:24px 36px}
   .ff__bot a{padding:2px 0}
 }
+
+/* ===== Mobile round 17 (client's mobile-only feedback; desktop untouched) ===== */
+br.m-br,.equipment__cta{display:none}
+@media (max-width:640px){
+  br.d-br{display:none!important}
+  br.m-br{display:inline!important}
+  /* hero: pill, clients card, title, text, button */
+  .hero__left,.hero__right{display:contents}
+  .hero__top{display:flex;flex-direction:column;align-items:stretch}
+  .hero__top .pill{order:1;align-self:flex-start}
+  .hero__top .clients{order:2;align-self:flex-start;margin-top:22px}
+  .hero__top .h1{order:3;margin-top:20px}
+  .hero__top .hero__sub{order:4;margin-top:12px;font-size:16.5px}
+  .hero__sub br{display:inline}
+  .hero__top .btn--lime{order:5;margin-top:24px}
+  .btn,.hero__right .btn--lime,.btn--card,.ff__go,.nav a.nav__cta{height:56px}
+  .hero__media{margin-top:24px}
+  .hero__photo{height:300px;overflow:hidden;clip-path:polygon(0 0,calc(100% - 36px) 0,100% 36px,100% 100%,36px 100%,0 calc(100% - 36px))}
+  .hero__photo img{height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.03)}
+  /* equipment */
+  .sec-head{gap:12px}
+  .sec-head__title{font-size:34px}
+  .sec-head__right{gap:0}
+  .sec-head .btn--sm{display:none}
+  .cards{margin-top:28px;gap:12px}
+  .card__title{margin-top:20px}
+  .equipment__cta{display:flex;width:100%;margin-top:20px}
+  /* steps: compact cards */
+  .how{margin-top:var(--gap-section);padding-bottom:0}
+  .how__title{font-size:34px}
+  .steps{margin-top:28px;gap:12px}
+  .step{min-height:0;padding:26px 18px 40px}
+  .step h3{font-size:20px}
+  .step p{margin-top:10px;font-size:14px;max-width:none}
+  .step__num{font-size:26px;right:18px;bottom:8px}
+  /* about title: «Беремо на себе техніку,» on one line */
+  .about-b__title{font-size:min(31px,7.9vw)}
+  /* footer */
+  .ff__nav{grid-template-rows:repeat(4,auto);grid-auto-flow:column}
+  .ff__nav a:nth-child(-n+3){order:1}
+  .ff__nav a:nth-child(7){order:2}
+  .ff__nav a:nth-child(4){order:3}
+  .ff__nav a:nth-child(6){order:4}
+  .ff__nav a:nth-child(5){order:5}
+  .ff__info{margin-top:39px;row-gap:32px}
+  .ff__lbl{margin-bottom:13px}
+  .ff__pair .ff__lbl{margin-bottom:9px}
+  .ff__pair{gap:27px}
+  .ff__soc svg{width:30px;height:30px}
+}
