@@ -73,11 +73,21 @@ export const DEFAULTS = deep({
         specs: [{ k: 'Автом', v: 'від 30 до 100т' }, { k: 'Стріла', v: 'від 3 до 10м' }, { k: 'Вартість', v: 'від 1400/год' }] },
       { photo: '/assets/img/card-2.jpg', title: 'Екскаватори', sub: 'Для земляних робіт і&nbsp;демонтажу', btn: 'Переглянути', href: '#contacts',
         slug: 'orenda-ekskavatoriv', pageTitle: 'Оренда екскаваторів \nпо всій Україні', pageSub: 'Екскаватори для котлованів, траншей \nі&nbsp;демонтажу з&nbsp;оператором [т]прямо на об’єкт', pagePhoto: '/assets/img/hero-ekskavatory.webp',
-        specsTitle: '', specsText: '', specsItems: [],
+        specsTitle: 'Характеристики [к]екскаваторів', specsText: 'Підберемо екскаватор під об’єм робіт, [к]ґрунт і&nbsp;глибину котловану',
+        specsItems: [
+          { photo: '/assets/img/spec-ex-weight.jpg', label: 'Робоча маса', value: 'від 5 до 40 т' },
+          { photo: '/assets/img/spec-ex-depth.jpg', label: 'Глибина копання', value: 'до 7 м' },
+          { photo: '/assets/img/spec-ex-bucket.jpg', label: 'Об’єм ковша', value: 'до 2 м³' }
+        ],
         specs: [{ k: 'Автом', v: 'від 30 до 100т' }, { k: 'Стріла', v: 'від 3 до 10м' }, { k: 'Вартість', v: 'від 1800/год' }] },
       { photo: '/assets/img/card-3.jpg', title: 'Підйомники', sub: 'Для робіт на висоті', btn: 'Переглянути', href: '#contacts',
         slug: 'orenda-pidiomnykiv', pageTitle: 'Оренда підйомників \nпо всій Україні', pageSub: 'Автовишки та&nbsp;підйомники для робіт \nна&nbsp;висоті з&nbsp;оператором [т]прямо на об’єкт', pagePhoto: '/assets/img/hero-pidiomnyky.webp',
-        specsTitle: '', specsText: '', specsItems: [],
+        specsTitle: 'Характеристики [к]підйомників', specsText: 'Підберемо підйомник під висоту, [к]вагу в&nbsp;кошику й&nbsp;доступ до&nbsp;об’єкта',
+        specsItems: [
+          { photo: '/assets/img/spec-lift-height.jpg', label: 'Робоча висота', value: 'до 45 м' },
+          { photo: '/assets/img/spec-lift-basket.jpg', label: 'Вантаж у кошику', value: 'до 300 кг' },
+          { photo: '/assets/img/spec-lift-reach.jpg', label: 'Виліт стріли', value: 'до 20 м' }
+        ],
         specs: [{ k: 'Автом', v: 'від 30 до 100т' }, { k: 'Стріла', v: 'від 3 до 10м' }, { k: 'Вартість', v: 'від 2500/год' }] }
     ]
   },
