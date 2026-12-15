@@ -72,7 +72,7 @@
   function target() {
     const S = window.scrollY, vh = window.innerHeight;
     const pr = pin.getBoundingClientRect();
-    const pinNatural = crane.getBoundingClientRect().top + S + pin.offsetTop; // pin top before sticking
+    const pinNatural = crane.getBoundingClientRect().top + S + parseFloat(getComputedStyle(pin).marginTop); // pin top before sticking (offsetTop moves while sticky)
     const hh = hook.offsetHeight;
     const last = steps[steps.length - 1].getBoundingClientRect();
     const lastCentre = last.top + S + last.height / 2;
@@ -80,36 +80,35 @@
     const endDoc = lastCentre - hh * HOOK_GRIP;
     const maxS = document.documentElement.scrollHeight - vh;
     const sEnd = Math.max(pinNatural + 1, Math.min(maxS, lastCentre - vh * 0.55));
-    let p = Math.min(1, Math.max(0, (S - pinNatural) / (sEnd - pinNatural)));
-    p = p * p * (3 - 2 * p);
-    const doc = startDoc + (endDoc - startDoc) * p;
-    return { y: doc - (pr.top + S), pinTop: pr.top, hh };
+    const p = Math.min(1, Math.max(0, (S - pinNatural) / (sEnd - pinNatural)));
+    const doc = startDoc + (endDoc - startDoc) * (p + p * p - p * p * p);   // tied to the scroll, slows to a soft stop: no lag, no bounce
+    return { v: doc - S, pinTop: pr.top, hh, moving: p > 0 && p < 1 };          // v = hook top in screen coords
   }
 
+  let curV = null;
   function frame(t) {
     raf = 0;
     if (mq.matches) return;
-    const { y: ty, pinTop, hh } = target();
+    const { v: tv, pinTop, hh, moving } = target();
     const dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0.016;
     lastT = t;
-    if (curY === null || reduce) curY = ty;
-    curY += (ty - curY) * (1 - Math.exp(-dt / TAU));
-    if (Math.abs(ty - curY) < 0.05) curY = ty;
+    curV = tv;   // follows the scroll directly, so it moves exactly as smoothly as the page
+    const y = curV - pinTop;
 
-    rope.style.transform = `scaleY(${(curY + 8) / 100})`;
-    hook.style.transform = `translate3d(0, ${curY.toFixed(2)}px, 0)`;
+    rope.style.transform = `scaleY(${(y + 8) / 100})`;
+    hook.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
 
-    const hy = pinTop + curY + hh * HOOK_GRIP;
+    const hy = curV + hh * HOOK_GRIP;
     let best = 0, bd = Infinity;
     steps.forEach((s, i) => { const b = s.getBoundingClientRect(); const d = Math.abs(b.top + b.height / 2 - hy); if (d < bd) { bd = d; best = i; } });
     steps.forEach((s, i) => s.classList.toggle('is-active', i === best));
 
-    if (curY !== ty) raf = requestAnimationFrame(frame);
+    if (curV !== tv) raf = requestAnimationFrame(frame);
     else lastT = 0;
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
   function onResize() {
-    curY = null;
+    curV = null;
     if (mq.matches) { steps.forEach(s => s.classList.remove('is-active')); return; }
     hook.style.left = (ROPE_X - hook.offsetWidth * HOOK_X) + 'px';
     kick();
@@ -153,47 +152,6 @@
     io.observe(about);
   }
 
-  /* ---------- Text scramble on every button: only the letters change, colours stay ---------- */
-  if (!reduce) {
-    document.querySelectorAll('.btn, .nav a, .ff__nav a, .ff__bot a').forEach(btn => {
-      const host = btn.children.length === 0 ? btn : btn.querySelector(':scope > span');
-      if (!host || host.children.length) return;
-      const text = host.textContent.trim();
-      if (host === btn) btn.setAttribute('aria-label', text);
-      const t = document.createElement('span'); t.className = 'btn__t';
-      if (host === btn) t.setAttribute('aria-hidden', 'true');
-      const cells = [...text].map(ch => {
-        const s = document.createElement('span'); s.className = 'ch';
-        s.textContent = ch === ' ' ? '\u00a0' : ch; s.dataset.c = s.textContent;
-        t.appendChild(s); return s;
-      });
-      host.textContent = ''; host.appendChild(t);
-      const lock = () => cells.forEach(s => { s.style.width = ''; s.style.width = s.getBoundingClientRect().width + 'px'; });
-      (document.fonts ? document.fonts.ready : Promise.resolve()).then(lock);
-      const own = [...text].filter(c => c.trim());          // only the label's own letters
-      const rev = [...text].reverse().filter(c => c.trim());
-      let timer = 0, running = false;
-      const run = () => {
-        if (running) return; running = true;
-        let frame = 0; const n = cells.length, total = n + 8;
-        clearInterval(timer);
-        timer = setInterval(() => {
-          frame++;
-          for (let i = 0; i < n; i++) {
-            const s = cells[i]; if (s.dataset.c === '\u00a0') continue;
-            const settleAt = 4 + i;                // letters lock in one by one, left to right
-            if (frame >= settleAt) { if (s.textContent !== s.dataset.c) s.textContent = s.dataset.c; }
-            else if (frame === 1) s.textContent = rev[i % rev.length];   // start: the word backwards
-            else s.textContent = own[(Math.random() * own.length) | 0];
-          }
-          if (frame >= total) { clearInterval(timer); running = false; }
-        }, 34);
-      };
-      const hoverRoot = btn.classList.contains('btn--card') ? (btn.closest('.card') || btn) : btn;
-      hoverRoot.addEventListener('mouseenter', run);
-      btn.addEventListener('focus', run);
-    });
-  }
   /* ---------- Lead form: simple validation + thank-you (no backend yet) ---------- */
   const lf = document.getElementById('lead-form');
   if (lf) lf.addEventListener('submit', ev => {

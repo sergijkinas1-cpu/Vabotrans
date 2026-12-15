@@ -40,9 +40,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .chev::before{left:0}.chev::after{left:4px}
 .btn--outline{--frame-stroke:#c9c9c9}
 .btn--lime{background:var(--lime);font-weight:500;clip-path:polygon(16px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 16px)}
-/* text hover (as on yard.education): letters roll up one after another, the background stays as it is */
-.btn__t{display:inline-flex;white-space:pre}
-.btn__t .ch{display:inline-block;text-align:center;overflow:hidden;white-space:pre}
+/* hovers: filled lime gets a touch darker; outline buttons send their » chevrons out to the right and back in from the left */
+.btn--lime:hover{background:#c2ea4d}
+.btn--outline .chev{overflow:hidden;width:11px}
+.btn--outline:hover .chev::before,.btn--outline:hover .chev::after,.card:hover .btn--card .chev::before,.card:hover .btn--card .chev::after{animation:chevgo .6s cubic-bezier(.6,0,.3,1)}
+.btn--outline:hover .chev::after,.card:hover .btn--card .chev::after{animation-delay:.06s}
+@keyframes chevgo{0%{translate:0}45%{translate:12px;opacity:0}46%{translate:-12px;opacity:0}100%{translate:0;opacity:1}}
 
 /* ===== Header ===== */
 .header{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding-top:26px}
@@ -50,13 +53,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .logo img{height:30px;width:auto}
 .nav{display:flex;gap:21px;font-size:16px;line-height:1.2;color:#363636}
 .nav a{transition:color .2s}
-.nav a{transition:color .4s ease}.nav a:hover{color:#000}
+.nav a{transition:color .3s ease}.nav a:hover{color:#8f8f8f}
 .header__cta{justify-self:end;width:222px}
 .burger{display:none}
 
 /* ===== Hero ===== */
 .hero__top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}
-.pill{display:inline-flex;align-items:center;gap:12px;height:54px;padding:0 18px 0 8px;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.03);font-size:14px;color:#575757}
+.pill{position:relative;top:5px;/* fixed position agreed with client: do not change */display:inline-flex;align-items:center;gap:12px;height:54px;padding:0 18px 0 8px;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.03);font-size:14px;color:#575757}
 .pill__icon{display:grid;place-items:center;width:38px;height:38px;border-radius:7px;background:#f4f4f4}
 .pill__icon svg{width:16px;height:20px}
 .hero .h1{margin-top:22px}
@@ -73,7 +76,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* background cranes (from the design's mask groups): front #C7C7C7 80%, back #E4E4E4 mirrored */
 .hero__cranes{position:absolute;left:45.8%;bottom:100%;width:33.4%;aspect-ratio:478/319;transform:translateY(16.6%);z-index:0;pointer-events:none}
 .hero__crane{position:absolute;inset:0;-webkit-mask:url(/assets/img/crane-mask.webp) center/100% 100% no-repeat;mask:url(/assets/img/crane-mask.webp) center/100% 100% no-repeat}
-.hero__crane--front{background:rgba(199,199,199,.8);z-index:1;transform:translateY(-.5%)}
+.hero__crane--front{background:rgba(199,199,199,.8);z-index:1;transform:translateY(calc(-.5% - 5px))}
 .hero__crane--back{background:#e4e4e4;left:-14.9%;right:14.9%;top:34.8%;bottom:-34.8%;transform:scaleX(-1)}
 .hero__photo{position:relative;z-index:1}
 .hero__photo img{width:100%;height:auto}
@@ -265,7 +268,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ff__row{display:grid;grid-template-columns:calc((100% - var(--btnw) - 2*var(--fg))*.94/1.94 + var(--fg)) 1fr;align-items:start}
 .ff__logo{display:block;width:72px;height:40px;background:#eee;-webkit-mask:url(/assets/img/logo.svg) left/contain no-repeat;mask:url(/assets/img/logo.svg) left/contain no-repeat}
 .ff__nav{display:flex;flex-wrap:wrap;gap:12px 32px;font-size:16px;font-weight:500;color:#e6e6e6;padding-top:9px}
-.ff__nav a:hover,.ff__bot a:hover{color:var(--lime)}
+.ff__nav a,.ff__bot a{transition:color .3s ease}.ff__nav a:hover,.ff__bot a:hover{color:var(--lime)}
 .ff__info{margin-top:69px}
 .ff__pair{display:flex;justify-content:space-between;gap:24px;width:742px;max-width:100%;align-items:flex-start}
 .ff__socs{flex-wrap:nowrap}
