@@ -178,3 +178,7 @@ select.in{height:42px;padding:0 10px}
   .im__th{width:100%}
   .tb .hide-m{display:none}
 }
+.chks{display:flex;flex-wrap:wrap;gap:8px}
+.chk{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px;cursor:pointer;user-select:none}
+.chk input{margin:0;accent-color:#1d3a24}
+.chk.is-on{background:var(--lime);border-color:var(--lime-h)}

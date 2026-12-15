@@ -2,7 +2,7 @@
 // а перегляд рендериться тим самим кодом, що й сайт (shared/render.js).
 import { SECTIONS, CITY_FIELDS, ANCHORS, clean, cleanCity, newId, safeUrl } from '/shared/schema.js';
 import { render, resolve } from '/shared/render.js';
-import { OBLASTS, oblastBySlug, slugify, guessLoc, cityPath, HUB } from '/shared/geo.js';
+import { OBLASTS, oblastBySlug, slugify, guessLoc, cityPath, oblastPath, activeOblasts, HUB } from '/shared/geo.js';
 
 /* ================= утиліти ================= */
 // replaceChildren без «null» у тексті, коли частина розмітки умовна
@@ -56,6 +56,7 @@ const SECTION_LABEL = Object.fromEntries(SECTIONS.map(s => [s.id, s.title]));
 function changedSections(a, b) {
   const out = SECTIONS.filter(s => !same(a[s.id], b[s.id])).map(s => s.title);
   if (!same(a.cities, b.cities)) out.push('Міста');
+  if (!same(a.oblasts, b.oblasts)) out.push('Області');
   return out;
 }
 
@@ -156,7 +157,7 @@ function side() {
     h('h4', null, 'Загальне'),
     btn('site', SECTION_LABEL.site, mark('site')),
     h('h4', null, 'Сторінки міст'),
-    btn('cities', `Міста (${S.doc.cities.length})`, !same(S.doc.cities, S.pub.cities) ? h('i', { class: 'dot' }) : null),
+    btn('cities', `Міста й області (${S.doc.cities.length})`, !same(S.doc.cities, S.pub.cities) || !same(S.doc.oblasts, S.pub.oblasts) ? h('i', { class: 'dot' }) : null),
     btn('cityTpl', SECTION_LABEL.cityTpl, mark('cityTpl')),
     btn('geo', SECTION_LABEL.geo, mark('geo')),
     h('h4', null, 'Сервіс'),
@@ -395,10 +396,11 @@ function cities(ed) {
         h('button', { class: 'ib', title: 'Дублювати', onclick: () => { const n = { ...clone(c), id: newId(), name: c.name + ' (копія)', slug: c.slug + '-kopiia', show: false }; all.splice(all.indexOf(c) + 1, 0, n); cities(ed); changed(); } }, ico('copy')),
         h('button', { class: 'ib', title: 'Видалити', onclick: () => confirmDel(`місто «${c.name}»`, () => { all.splice(all.indexOf(c), 1); cities(ed); changed(); }) }, ico('del'))))))) : h('div', { class: 'empty' }, all.length ? 'Нічого не знайдено' : 'Міст поки немає. Додайте перше місто або список.');
   ed.replaceChildren(
-    h('div', { class: 'ed__h' }, h('h2', null, 'Міста'), h('div', { class: 'row', style: 'flex:none' },
+    h('div', { class: 'ed__h' }, h('h2', null, 'Міста й області'), h('div', { class: 'row', style: 'flex:none' },
       h('button', { class: 'b b--ghost b--sm', onclick: bulkAdd }, 'Додати списком'),
       h('button', { class: 'b b--lime b--sm', onclick: () => { const c = cleanCity({ name: '', oblast: S.cityObl || 'lvivska-oblast', show: false }); c.name = ''; all.unshift(c); S.cityEdit = c.id; S.pvRoute = 'city:' + c.id; editor(); changed(); pvPages(); } }, '+ Місто'))),
     h('p', { class: 'ed__note' }, `Усього ${all.length}, на сайті ${visible}. Кожне місто — окрема сторінка за шаблоном «Шаблон сторінок міст». Нове місто приховане, доки ви не ввімкнете «На сайті» й не натиснете «Опублікувати».`),
+    oblastBox(ed),
     gone.length ? h('div', { class: 'box', style: 'background:#fff6d6' }, h('b', null, 'Видалені, але ще є на сайті до публікації: '), gone.map(c => h('button', { class: 'b b--ghost b--sm', style: 'margin:6px 6px 0 0', onclick: () => { all.push(clone(c)); cities(ed); changed(); } }, 'Відновити «' + c.name + '»'))) : null,
     h('div', { class: 'box' },
       h('div', { class: 'tools' },
@@ -406,6 +408,22 @@ function cities(ed) {
         h('select', { class: 'in', style: 'flex:none;width:auto', onchange: e => { S.cityObl = e.target.value; S.cityPage = 0; cities(ed); } }, h('option', { value: '' }, 'Усі області'), OBLASTS.map(o => h('option', { value: o.slug, selected: S.cityObl === o.slug }, o.name)))),
       tbl,
       pages > 1 ? h('div', { class: 'pg' }, h('button', { class: 'b b--ghost b--sm', disabled: S.cityPage === 0, onclick: () => { S.cityPage--; cities(ed); } }, '←'), `${S.cityPage + 1} з ${pages}`, h('button', { class: 'b b--ghost b--sm', disabled: S.cityPage >= pages - 1, onclick: () => { S.cityPage++; cities(ed); } }, '→')) : null));
+}
+// Окремі сторінки областей: увімкнена область отримує свою сторінку і посилання на головній.
+function oblastBox(ed) {
+  const on = S.doc.oblasts;
+  const chip = o => {
+    const act = on.includes(o.slug);
+    return h('label', { class: 'chk' + (act ? ' is-on' : '') }, h('input', { type: 'checkbox', checked: act, onchange: e => {
+      if (e.target.checked) on.push(o.slug); else on.splice(on.indexOf(o.slug), 1);
+      S.pvRoute = e.target.checked ? 'obl:' + o.slug : 'home'; cities(ed); changed(); pvPages(); paint(true);
+    } }), o.name);
+  };
+  const sorted = [...on.map(oblastBySlug).filter(Boolean), ...OBLASTS.filter(o => !on.includes(o.slug))];
+  return h('div', { class: 'box' },
+    h('b', null, `Сторінки областей (${on.length})`),
+    h('p', { class: 'f__h', style: 'margin:4px 0 10px' }, 'Позначена область отримує свою сторінку за шаблоном і посилання на головній. Область, де є хоча б одне місто на сайті, має сторінку й без позначки.'),
+    h('div', { class: 'chks' }, sorted.map(chip)));
 }
 function cityForm(ed) {
   const c = S.doc.cities.find(x => x.id === S.cityEdit);
@@ -525,7 +543,8 @@ function pvPages() {
   if (S.view === 'cityTpl' || S.view === 'cities' || S.view === 'geo') {
     if (vis.length) vis.slice(0, 200).forEach(c => opts.push(['city:' + c.id, 'Місто: ' + (c.name || 'нове')]));
     else opts.push(['city:_sample', 'Приклад сторінки міста (Стрий)']);
-    if (S.doc.cities.some(c => c.show)) opts.push(['hub', 'Усі міста']);
+    activeOblasts(S.doc).forEach(o => opts.push(['obl:' + o.slug, 'Область: ' + o.name]));
+    if (S.doc.cities.some(c => c.show) || S.doc.oblasts.length) opts.push(['hub', 'Усі міста й області']);
   }
   if (!opts.some(o => o[0] === S.pvRoute)) S.pvRoute = S.view === 'cityTpl' ? opts[1]?.[0] || 'home' : 'home';
   sel.replaceChildren(...opts.map(([v, l]) => h('option', { value: v, selected: v === S.pvRoute }, l)));
@@ -534,6 +553,7 @@ function routeFor(doc) {
   const r = S.pvRoute || 'home';
   if (r === 'hub') return resolve(doc, '/' + HUB) || { type: 'home', path: '/' };
   if (r.startsWith('eq:')) { const i = +r.slice(3), c = doc.equipment.cards[i]; if (c && c.slug) return { type: 'equipment', path: '/' + c.slug, card: i }; }
+  if (r.startsWith('obl:')) { const ob = oblastBySlug(r.slice(4)); if (ob) return { type: 'oblast', path: oblastPath(ob), oblast: ob }; }
   if (r.startsWith('city:')) {
     const id = r.slice(5);
     const c = id === '_sample' ? SAMPLE : doc.cities.find(x => x.id === id);

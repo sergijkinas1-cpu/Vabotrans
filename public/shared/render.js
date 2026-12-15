@@ -1,5 +1,5 @@
 // Єдиний код рендеру сторінок. Ним користуються і сервер (сайт), і адмінка (живий перегляд).
-import { HUB, BASE, OBLASTS, oblastBySlug, km, cityPath, oblastPath, visibleCities, nearby } from './geo.js';
+import { HUB, BASE, OBLASTS, oblastBySlug, km, cityPath, oblastPath, visibleCities, nearby, activeOblasts } from './geo.js';
 import { safeUrl, safeImg } from './schema.js';
 
 /* ---------- текст ---------- */
@@ -58,10 +58,11 @@ export function resolve(doc, path) {
   }
   if (p[0] !== HUB || p.length > 3) return null;
   const vis = visibleCities(doc);
-  if (p.length === 1) return vis.length ? { type: 'hub', path } : null;
+  const act = activeOblasts(doc);
+  if (p.length === 1) return vis.length || act.length ? { type: 'hub', path } : null;
   const obl = oblastBySlug(p[1]);
   if (!obl) return null;
-  if (p.length === 2) return vis.some(c => c.oblast === obl.slug) ? { type: 'oblast', path, oblast: obl } : null;
+  if (p.length === 2) return act.includes(obl) ? { type: 'oblast', path, oblast: obl } : null;
   const city = (doc.cities || []).find(c => c.oblast === obl.slug && c.slug === p[2]);
   return city ? { type: 'city', path, oblast: obl, city, hidden: !city.show } : null;
 }
@@ -78,10 +79,10 @@ export function render(doc, route, o = {}) {
   const nameNoun = route.city ? route.city.name : route.oblast ? route.oblast.name : S.city;
   const ctx = route.city ? { name: route.city.name, loc: route.city.loc || route.city.name, oblName: route.oblast.name, oblLoc: route.oblast.loc }
     : route.oblast ? { name: route.oblast.name, loc: route.oblast.loc, oblName: route.oblast.name, oblLoc: route.oblast.loc }
-    : { name: 'Україна', loc: 'у містах України', oblName: S.region, oblLoc: 'у Львівській області' };
+    : { name: 'Україна', loc: 'у містах України', oblName: 'Україна', oblLoc: 'по всій Україні' };
   const geoPage = route.type === 'city' || route.type === 'oblast';
   const T = doc.cityTpl;
-  const pill = geoPage ? tpl(T.pill, ctx) : H.pill;
+  const pill = route.type === 'oblast' ? tpl(T.oblPill, ctx) : geoPage ? tpl(T.pill, ctx) : H.pill;
   const h1 = is404 ? 'Сторінку не знайдено' : route.type === 'city' && route.city.h1 ? route.city.h1 : geoPage || route.type === 'hub' ? tpl(T.title, ctx) : H.title;
   const sub = is404 ? 'Можливо, адресу змінено. Почніть з головної сторінки або залиште заявку.' : geoPage ? tpl(T.sub, ctx) : H.sub;
   const paragraphs = doc.about.paragraphs.map(p => p.text);
@@ -96,15 +97,15 @@ export function render(doc, route, o = {}) {
 
   /* ----- SEO ----- */
   const phone = S.phone;
-  const where = route.type === 'city' ? (route.city.loc || route.city.name) : route.oblast ? route.oblast.loc : 'у Львові та по Україні';
+  const where = route.type === 'city' ? (route.city.loc || route.city.name) : route.oblast ? route.oblast.loc : 'по всій Україні';
   const title = is404 ? `Сторінку не знайдено | ${S.name}`
     : route.type === 'hub' ? `Оренда спецтехніки у містах України | ${S.name}`
-    : home ? `Оренда спецтехніки у Львові та по Україні | ${S.name}`
-    : eqPage ? `Оренда ${gen(plain(EC.title).toLowerCase())} у Львові та по Україні | ${S.name}`
+    : home ? `Оренда спецтехніки по всій Україні | ${S.name}`
+    : eqPage ? `Оренда ${gen(plain(EC.title).toLowerCase())} по всій Україні | ${S.name}`
     : `Оренда спецтехніки ${where}: автокрани, екскаватори | ${S.name}`;
   const kinds = doc.equipment.cards.map(c => plain(c.title).toLowerCase()).filter(Boolean);
-  const desc = eqPage ? `${plain(EC.pageSub || EC.sub)}. Львів, Львівська область, вся Україна. ☎ ${phone}`
-    : home ? `Оренда ${kinds.map(gen).join(', ')} та іншої спецтехніки з доставкою на об’єкт. Львів, Львівська область, вся Україна. ☎ ${phone}`
+  const desc = eqPage ? `${plain(EC.pageSub || EC.sub)}. Працюємо по всій Україні. ☎ ${phone}`
+    : home ? `Оренда ${kinds.map(gen).join(', ')} та іншої спецтехніки з доставкою на об’єкт по всій Україні. ☎ ${phone}`
     : `Оренда ${list(kinds.map(gen))} ${where} з доставкою на об’єкт. Техніка з оператором, погодинна оплата, заявки 24/7. ☎ ${phone}`;
   const base = (o.siteUrl || '').replace(/\/$/, '');
   const canonical = base + route.path;
@@ -180,7 +181,7 @@ ${eqPage ? '' : `      <div class="pill">
   <div class="hero__media">
     <div class="hero__cranes" aria-hidden="true"><i class="hero__crane hero__crane--back"></i><i class="hero__crane hero__crane--front"></i></div>
     <div class="hero__photo">
-      ${img(H.photo, o, { alt: eqPage ? plain(EC.pageTitle || EC.title) : `Оренда спецтехніки ${ctx.loc === 'у містах України' ? 'у Львові' : ctx.loc}`, w: 2800, h: 1048, sizes: heroSizes, lazy: false, hi: true })}
+      ${img(H.photo, o, { alt: eqPage ? plain(EC.pageTitle || EC.title) : `Оренда спецтехніки ${ctx.loc === 'у містах України' ? 'по всій Україні' : ctx.loc}`, w: 2800, h: 1048, sizes: heroSizes, lazy: false, hi: true })}
     </div>
   </div>
 </section>
@@ -324,7 +325,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
       </div>
       <div class="ff__row ff__info">
         <div><div class="ff__lbl">${esc(Ft.phoneLabel)}</div><a class="ff__phone" href="${esc(telHref(phone))}"><span>${esc(phone)}</span><span class="ff__arrw" aria-hidden="true"><svg class="ff__arr"><use href="#i-arr"/></svg></span></a></div>
-        <div class="ff__pair"><div><div class="ff__lbl">${esc(Ft.contactsLabel)}</div><p class="ff__txt">${fmt(route.type === "city" && T.address ? tpl(T.address, ctx) : S.address)}</p></div><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(S.schedule)}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
+        <div class="ff__pair"><div><div class="ff__lbl">${esc(Ft.contactsLabel)}</div><p class="ff__txt">${fmt(route.type === "city" && T.address ? tpl(T.address, ctx) : route.type === "oblast" && T.oblAddress ? tpl(T.oblAddress, ctx) : S.address)}</p></div><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(S.schedule)}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
       </div>
     </div>
   </div>
@@ -350,9 +351,10 @@ function geoBlock(doc, route, ctx) {
   const G = doc.geo;
   if (!G.show) return '';
   const vis = visibleCities(doc).slice().sort((a, b) => a.name.localeCompare(b.name, 'uk'));
-  if (!vis.length) return '';
+  const act = activeOblasts(doc);
+  if (!vis.length && !act.length) return '';
   const a = c => `<a href="${esc(cityPath(c))}">${esc(c.name)}</a>`;
-  const oblastsWith = OBLASTS.filter(ob => vis.some(c => c.oblast === ob.slug));
+  const ao = ob => `<a href="${esc(oblastPath(ob))}">${esc(ob.name)}</a>`;
   let title, intro = '', body = '';
   if (route.type === 'city') {
     const c = route.city, d = km(BASE, c);
@@ -360,7 +362,7 @@ function geoBlock(doc, route, ctx) {
     intro = `${esc(c.name)}${c.district ? ', ' + esc(c.district) : ''}, ${esc(route.oblast.name)}.${d != null && d > 3 ? ` Від нашої бази у Львові близько ${Math.round(d / 5) * 5 || Math.round(d)} км.` : ''} Подаємо техніку ${esc(c.loc || c.name)} і в сусідні населені пункти.`;
     const nb = nearby(doc, c);
     body = nb.length ? `<div class="geo__list">${nb.map(a).join('')}</div>` : '';
-    body += `<p class="geo__more"><a href="${esc(oblastPath(route.oblast))}">Усі міста: ${esc(route.oblast.name)}</a><a href="/${HUB}">Уся Україна</a></p>`;
+    body += `<p class="geo__more">${act.includes(route.oblast) ? `<a href="${esc(oblastPath(route.oblast))}">${esc(route.oblast.name)}</a>` : ''}<a href="/${HUB}">Уся Україна</a></p>`;
   } else if (route.type === 'oblast') {
     title = G.regionTitle;
     const inObl = vis.filter(c => c.oblast === route.oblast.slug);
@@ -368,18 +370,22 @@ function geoBlock(doc, route, ctx) {
     inObl.forEach(c => (byD[c.district || ''] = byD[c.district || ''] || []).push(c));
     const keys = Object.keys(byD).sort((x, y) => (x === '') - (y === '') || x.localeCompare(y, 'uk'));
     body = keys.map(k => `<div class="geo__grp">${keys.length > 1 || k ? `<h3>${esc(k || 'Інші')}</h3>` : ''}<div class="geo__list">${byD[k].map(a).join('')}</div></div>`).join('');
-    body += `<p class="geo__more"><a href="/${HUB}">Інші області</a></p>`;
+    const others = act.filter(ob => ob !== route.oblast);
+    if (others.length) body += `<div class="geo__grp"><h3>Інші області</h3><div class="geo__list">${others.map(ao).join('')}</div></div>`;
+    body += `<p class="geo__more"><a href="/${HUB}">Уся Україна</a></p>`;
   } else if (route.type === 'hub') {
     title = G.regionTitle;
-    body = oblastsWith.map(ob => {
+    const withC = act.filter(ob => vis.some(c => c.oblast === ob.slug)), noC = act.filter(ob => !withC.includes(ob));
+    body = withC.map(ob => {
       const cs = vis.filter(c => c.oblast === ob.slug);
       return `<div class="geo__grp"><h3><a href="${esc(oblastPath(ob))}">${esc(ob.name)}</a></h3><div class="geo__list">${cs.slice(0, 40).map(a).join('')}</div>${cs.length > 40 ? `<p class="geo__more"><a href="${esc(oblastPath(ob))}">Усі ${cs.length} населених пунктів</a></p>` : ''}</div>`;
     }).join('');
+    if (noC.length) body += `<div class="geo__grp">${withC.length ? '<h3>Інші області</h3>' : ''}<div class="geo__list">${noC.map(ao).join('')}</div></div>`;
   } else {
     title = G.homeTitle;
     const feat = vis.filter(c => c.featured);
     const show = (feat.length ? feat : vis).slice(0, 24);
-    body = `<div class="geo__list">${show.map(a).join('')}</div><p class="geo__more">${oblastsWith.map(ob => `<a href="${esc(oblastPath(ob))}">${esc(ob.name)}</a>`).join('')}<a href="/${HUB}">Усі міста</a></p>`;
+    body = `<div class="geo__list">${show.map(a).join('')}${act.map(ao).join('')}</div><p class="geo__more"><a href="/${HUB}">Усі міста й області</a></p>`;
   }
   return `
 <!-- ============ GEO ============ -->

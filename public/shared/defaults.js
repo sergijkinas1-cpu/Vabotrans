@@ -6,7 +6,7 @@ const nb = s => s.replace(/&nbsp;/g, ' ');
 const deep = v => typeof v === 'string' ? nb(v) : Array.isArray(v) ? v.map(deep)
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v;
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const DEFAULTS = deep({
   v: SCHEMA_VERSION,
@@ -14,7 +14,7 @@ export const DEFAULTS = deep({
     name: 'VaboTrans',
     brand: 'Vabo Logistics',
     phone: '+380 (67) 214-58-39',
-    address: 'м.Львів, та\nЛьвівська область',
+    address: 'По всій\nУкраїні',
     city: 'Львів',
     region: 'Львівська область',
     schedule: 'Пн–Нд, 10:00–19:00',
@@ -45,7 +45,7 @@ export const DEFAULTS = deep({
     ctaHref: '#contacts'
   },
   hero: {
-    pill: 'Працюємо у&nbsp;м.Львові та&nbsp;Львівській області',
+    pill: 'Працюємо по&nbsp;всій Україні',
     title: 'Оренда спецтехніки \nпо всій Україні',
     sub: 'Доставляємо автокрани, екскаватори, \nпідйомники та&nbsp;іншу спецтехніку [т]прямо на об’єкт',
     clients: '105',
@@ -97,7 +97,7 @@ export const DEFAULTS = deep({
     photo: '/assets/img/about-excavator.webp',
     title: 'Беремо на&nbsp;себе техніку, [т]щоб&nbsp;ви&nbsp;думали лише про&nbsp;результат',
     paragraphs: [
-      { text: 'VaboTrans&nbsp;— компанія з&nbsp;оренди спецтехніки у&nbsp;Львові та&nbsp;по&nbsp;всій Україні. Надаємо автокрани, екскаватори та&nbsp;підйомники з&nbsp;досвідченими операторами для&nbsp;будівництва, монтажу, земляних і&nbsp;висотних робіт.' },
+      { text: 'VaboTrans&nbsp;— компанія з&nbsp;оренди спецтехніки по&nbsp;всій Україні. Надаємо автокрани, екскаватори та&nbsp;підйомники з&nbsp;досвідченими операторами для&nbsp;будівництва, монтажу, земляних і&nbsp;висотних робіт.' },
       { text: 'Уся техніка проходить регулярне обслуговування, а&nbsp;кожне замовлення веде персональний менеджер: від&nbsp;підбору машини до&nbsp;закриття документів.' }
     ],
     btn: 'Залишити заявку',
@@ -136,16 +136,24 @@ export const DEFAULTS = deep({
   },
   geo: {
     show: true,
-    homeTitle: 'Працюємо по всій Україні',
+    homeTitle: 'Міста й області, де ми працюємо',
     cityTitle: 'Також працюємо поруч',
-    regionTitle: 'Міста, де ми працюємо'
+    regionTitle: 'Міста й області, де ми працюємо'
   },
   cityTpl: {
     pill: 'Працюємо {у місті} та&nbsp;околицях',
     title: 'Оренда спецтехніки \n{у місті}',
     sub: 'Доставляємо автокрани, екскаватори, \nпідйомники та&nbsp;іншу спецтехніку [т]на об’єкт {у місті}',
     address: '{місто}, та\n{область}',
+    oblPill: 'Працюємо {в області}',
+    oblAddress: '{область}',
     about: 'VaboTrans&nbsp;— компанія з&nbsp;оренди спецтехніки {у місті} та&nbsp;по&nbsp;всій Україні. Надаємо автокрани, екскаватори та&nbsp;підйомники з&nbsp;досвідченими операторами для&nbsp;будівництва, монтажу, земляних і&nbsp;висотних робіт.'
   },
-  cities: []
+  cities: [
+    { id: 'lviv', name: 'Львів', loc: 'у Львові', oblast: 'lvivska-oblast', slug: 'lviv', show: true, featured: true, lat: 49.8397, lng: 24.0297 }
+  ],
+  // окремі сторінки областей (з заходу до центру)
+  oblasts: ['lvivska-oblast', 'volynska-oblast', 'zakarpatska-oblast', 'ivano-frankivska-oblast', 'ternopilska-oblast', 'rivnenska-oblast',
+    'chernivetska-oblast', 'khmelnytska-oblast', 'zhytomyrska-oblast', 'vinnytska-oblast', 'kyivska-oblast', 'cherkaska-oblast',
+    'kirovohradska-oblast', 'poltavska-oblast', 'chernihivska-oblast']
 });

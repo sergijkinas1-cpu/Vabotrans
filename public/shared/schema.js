@@ -128,7 +128,9 @@ export const SECTIONS = [
     { k: 'title', type: 'area', label: 'Заголовок', max: 70, rows: 2, hint: TPL + ' ' + BR },
     { k: 'sub', type: 'area', label: 'Текст під заголовком', max: 160, rows: 3, hint: TPL },
     { k: 'about', type: 'area', label: 'Перший абзац у блоці «Про нас»', max: 340, rows: 4, hint: TPL },
-    { k: 'address', type: 'area', label: 'Адреса внизу сайту', max: 70, rows: 2, hint: 'Замість {місто} підставиться «Стрий», замість {область} — «Львівська область».' }
+    { k: 'address', type: 'area', label: 'Адреса внизу сайту', max: 70, rows: 2, hint: 'Замість {місто} підставиться «Стрий», замість {область} — «Львівська область».' },
+    { k: 'oblPill', type: 'text', label: 'Плашка на сторінці області', max: 70, hint: 'Замість {в області} підставиться, наприклад, «у Волинській області».' },
+    { k: 'oblAddress', type: 'area', label: 'Адреса внизу на сторінці області', max: 70, rows: 2, hint: 'Замість {область} підставиться «Волинська область».' }
   ] }
 ];
 
@@ -199,8 +201,31 @@ export function cleanCity(c) {
 
 // Нормалізує будь-який документ: невідомі ключі відкидаються, відсутні беруться з defaults,
 // довжини обрізаються, посилання і картинки перевіряються. Викликається при читанні і при збереженні.
+// Старі тексти з Львовом на головній, які версія 2 замінює на «по всій Україні» (лише якщо їх не змінювали).
+const norm = t => String(t ?? '').replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+const V1 = {
+  address: 'м.Львів, та Львівська область',
+  pill: 'Працюємо у м.Львові та Львівській області',
+  about: 'VaboTrans — компанія з оренди спецтехніки у Львові та по всій Україні. Надаємо автокрани, екскаватори та підйомники з досвідченими операторами для будівництва, монтажу, земляних і висотних робіт.',
+  homeTitle: 'Працюємо по всій Україні',
+  regionTitle: 'Міста, де ми працюємо'
+};
+function upgrade(doc) {
+  if ((+doc.v || 1) >= 2) return doc;
+  doc = JSON.parse(JSON.stringify(doc));
+  if (doc.site && norm(doc.site.address) === V1.address) doc.site.address = DEFAULTS.site.address;
+  if (doc.hero && norm(doc.hero.pill) === V1.pill) doc.hero.pill = DEFAULTS.hero.pill;
+  const p0 = doc.about?.paragraphs?.[0];
+  if (p0 && norm(p0.text) === V1.about) p0.text = DEFAULTS.about.paragraphs[0].text;
+  if (doc.geo && norm(doc.geo.homeTitle) === V1.homeTitle) doc.geo.homeTitle = DEFAULTS.geo.homeTitle;
+  if (doc.geo && norm(doc.geo.regionTitle) === V1.regionTitle) doc.geo.regionTitle = DEFAULTS.geo.regionTitle;
+  if (!Array.isArray(doc.cities) || !doc.cities.length) doc.cities = DEFAULTS.cities;
+  if (!Array.isArray(doc.oblasts)) doc.oblasts = DEFAULTS.oblasts;
+  return doc;
+}
+
 export function clean(doc) {
-  doc = doc && typeof doc === 'object' ? doc : {};
+  doc = doc && typeof doc === 'object' ? upgrade(doc) : {};
   const out = { v: SCHEMA_VERSION };
   for (const s of SECTIONS) {
     const fields = s.toggle ? [{ k: 'show', type: 'toggle' }, ...s.fields] : s.fields;
@@ -225,6 +250,8 @@ export function clean(doc) {
     while (seen.has(key)) { c.slug = c.slug.replace(/-\d+$/, '') + '-' + n++; key = c.oblast + '/' + c.slug; }
     seen.add(key); return true;
   });
+  const okObl = new Set(OBLASTS.map(o => o.slug));
+  out.oblasts = [...new Set((Array.isArray(doc.oblasts) ? doc.oblasts : []).filter(x => okObl.has(x)))];
   return out;
 }
 export const migrate = clean;
