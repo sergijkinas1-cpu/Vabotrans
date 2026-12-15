@@ -1,0 +1,211 @@
+// Опис розділів адмінки + очищення і міграція даних. Один файл для браузера і сервера.
+import { DEFAULTS, SCHEMA_VERSION } from './defaults.js';
+import { slugify, OBLASTS } from './geo.js';
+
+export const ANCHORS = [
+  ['#home', 'Головний екран'], ['#equipment', 'Блок «Техніка»'], ['#about', 'Блок «З нами ви можете бути спокійні»'],
+  ['#about-us', 'Блок «Про нас»'], ['#contacts', 'Форма заявки і контакти']
+];
+const BR = 'Enter — новий рядок. [к] — перенос лише на комп’ютері, [т] — лише на телефоні.';
+const TPL = 'Замість {у місті} підставиться, наприклад, «у Стрию», замість {місто} — «Стрий».';
+
+// type: text | area | link | image | toggle | list | select
+export const SECTIONS = [
+  { id: 'hero', title: 'Головний екран', anchor: '#home', fields: [
+    { k: 'pill', type: 'text', label: 'Плашка з локацією', max: 60, hint: 'Біла плашка над заголовком. На сторінках міст підставляється текст із розділу «Сторінки міст».' },
+    { k: 'title', type: 'area', label: 'Заголовок', max: 60, rows: 2, hint: BR },
+    { k: 'sub', type: 'area', label: 'Текст під заголовком', max: 140, rows: 3, hint: BR },
+    { k: 'clients', type: 'text', label: 'Кількість клієнтів', max: 5, hint: 'Лише цифри. Рахується від нуля при відкритті сторінки.' },
+    { k: 'clientsLabel', type: 'text', label: 'Підпис під кількістю', max: 24 },
+    { k: 'btn', type: 'text', label: 'Кнопка', max: 24 },
+    { k: 'btnHref', type: 'link', label: 'Куди веде кнопка' },
+    { k: 'photo', type: 'image', label: 'Фото', crop: [2800, 1048], hint: 'На телефоні показується середина фото.' }
+  ] },
+  { id: 'equipment', title: 'Техніка', anchor: '#equipment', toggle: true, fields: [
+    { k: 'title', type: 'area', label: 'Заголовок на комп’ютері', max: 40, rows: 2, hint: BR },
+    { k: 'titleMobile', type: 'area', label: 'Заголовок на телефоні', max: 40, rows: 2 },
+    { k: 'text', type: 'area', label: 'Текст праворуч', max: 140, rows: 3, hint: BR },
+    { k: 'btn', type: 'text', label: 'Кнопка', max: 24 },
+    { k: 'btnHref', type: 'link', label: 'Куди веде кнопка' },
+    { k: 'cards', type: 'list', label: 'Картки техніки', min: 1, max: 6, itemTitle: 'title', itemName: 'картку',
+      minHint: 'Має лишитися хоча б одна картка. Щоб прибрати весь блок, вимкніть «Показувати блок».', fields: [
+      { k: 'photo', type: 'image', label: 'Фото', crop: [1240, 750], hint: 'На сайті фото чорно-біле, кольорове при наведенні.' },
+      { k: 'title', type: 'text', label: 'Назва', max: 22 },
+      { k: 'sub', type: 'text', label: 'Опис', max: 44 },
+      { k: 'specs', type: 'list', label: 'Характеристики', min: 1, max: 4, itemTitle: 'k', itemName: 'рядок', fields: [
+        { k: 'k', type: 'text', label: 'Назва', max: 12 },
+        { k: 'v', type: 'text', label: 'Значення', max: 18 }
+      ] },
+      { k: 'btn', type: 'text', label: 'Кнопка', max: 16 },
+      { k: 'href', type: 'link', label: 'Куди веде кнопка' }
+    ] }
+  ] },
+  { id: 'how', title: 'З нами ви можете бути спокійні', anchor: '#about', toggle: true, fields: [
+    { k: 'title', type: 'area', label: 'Заголовок', max: 50, rows: 2, hint: BR },
+    { k: 'sub', type: 'area', label: 'Текст під заголовком', max: 140, rows: 3, hint: BR },
+    { k: 'steps', type: 'list', label: 'Етапи', min: 2, max: 6, itemTitle: 'title', itemName: 'етап',
+      minHint: 'Гак крана опускається між етапами, тому їх має бути щонайменше два.', fields: [
+      { k: 'title', type: 'text', label: 'Назва', max: 30, hint: 'Номер (01, 02…) ставиться сам.' },
+      { k: 'text', type: 'area', label: 'Опис', max: 170, rows: 3 }
+    ] }
+  ] },
+  { id: 'about', title: 'Про нас', anchor: '#about-us', toggle: true, fields: [
+    { k: 'photo', type: 'image', label: 'Фото', crop: [1600, 1200] },
+    { k: 'title', type: 'area', label: 'Заголовок', max: 70, rows: 2, hint: BR },
+    { k: 'paragraphs', type: 'list', label: 'Абзаци тексту', min: 1, max: 3, itemTitle: 'text', itemName: 'абзац', fields: [
+      { k: 'text', type: 'area', label: 'Текст', max: 320, rows: 4 }
+    ] },
+    { k: 'btn', type: 'text', label: 'Кнопка', max: 24 },
+    { k: 'btnHref', type: 'link', label: 'Куди веде кнопка' },
+    { k: 'facts', type: 'list', label: 'Цифри', min: 4, max: 4, fixed: true, itemTitle: 'num', itemName: 'цифру', fields: [
+      { k: 'num', type: 'text', label: 'Число', max: 6, hint: 'Якщо тут лише цифри, число рахується від нуля, коли блок з’являється.' },
+      { k: 'suffix', type: 'text', label: 'Знак після числа', max: 2, hint: 'Наприклад + або %.' },
+      { k: 'label', type: 'text', label: 'Підпис', max: 40 }
+    ] }
+  ] },
+  { id: 'form', title: 'Форма заявки', anchor: '#contacts', fields: [
+    { k: 'title', type: 'area', label: 'Заголовок', max: 70, rows: 2, hint: BR },
+    { k: 'nameLabel', type: 'text', label: 'Підпис поля імені', max: 30 },
+    { k: 'namePh', type: 'text', label: 'Підказка в полі імені', max: 40 },
+    { k: 'phoneLabel', type: 'text', label: 'Підпис поля телефону', max: 30 },
+    { k: 'btn', type: 'text', label: 'Кнопка', max: 24 },
+    { k: 'consent', type: 'text', label: 'Текст під кнопкою', max: 60 },
+    { k: 'consentLink', type: 'text', label: 'Посилання в тексті під кнопкою', max: 40, hint: 'Веде на сторінку політики конфіденційності з розділу «Контакти».' },
+    { k: 'ok', type: 'text', label: 'Повідомлення після відправки', max: 90 }
+  ] },
+  { id: 'header', title: 'Меню вгорі', anchor: '#home', fields: [
+    { k: 'nav', type: 'list', label: 'Пункти меню', min: 2, max: 7, itemTitle: 'label', itemName: 'пункт', fields: [
+      { k: 'label', type: 'text', label: 'Назва', max: 16 },
+      { k: 'href', type: 'link', label: 'Куди веде' }
+    ] },
+    { k: 'cta', type: 'text', label: 'Кнопка праворуч', max: 20 },
+    { k: 'ctaHref', type: 'link', label: 'Куди веде кнопка' }
+  ] },
+  { id: 'footer', title: 'Низ сайту', anchor: '#contacts', fields: [
+    { k: 'nav', type: 'list', label: 'Пункти меню', min: 7, max: 7, fixed: true, itemTitle: 'label', itemName: 'пункт',
+      minHint: 'На телефоні меню складається у дві колонки під сім пунктів.', fields: [
+      { k: 'label', type: 'text', label: 'Назва', max: 16 },
+      { k: 'href', type: 'link', label: 'Куди веде' }
+    ] },
+    { k: 'phoneLabel', type: 'text', label: 'Підпис над телефоном', max: 24 },
+    { k: 'contactsLabel', type: 'text', label: 'Заголовок адреси', max: 20 },
+    { k: 'scheduleLabel', type: 'text', label: 'Заголовок графіка', max: 20 },
+    { k: 'socialsLabel', type: 'text', label: 'Заголовок соцмереж', max: 20 }
+  ] },
+  { id: 'site', title: 'Контакти і соцмережі', anchor: '#contacts', fields: [
+    { k: 'phone', type: 'text', label: 'Телефон', max: 24, hint: 'Показується внизу сайту і в пошуковій видачі. Viber і WhatsApp не змінюються самі: перевірте їх нижче.' },
+    { k: 'address', type: 'area', label: 'Адреса', max: 60, rows: 2 },
+    { k: 'schedule', type: 'text', label: 'Графік роботи', max: 30, hint: 'Формат «Пн–Нд, 10:00–19:00» потрапляє і в Google.' },
+    { k: 'socials', type: 'list', label: 'Соцмережі', min: 5, max: 5, fixed: true, itemTitle: 'k', itemName: 'соцмережу', fields: [
+      { k: 'show', type: 'toggle', label: 'Показувати' },
+      { k: 'url', type: 'link', label: 'Посилання', free: true }
+    ] },
+    { k: 'marquee', type: 'text', label: 'Бігучий рядок', max: 24 },
+    { k: 'copyright', type: 'text', label: 'Копірайт', max: 40 },
+    { k: 'policyLabel', type: 'text', label: 'Назва політики конфіденційності', max: 40 },
+    { k: 'policyUrl', type: 'link', label: 'Посилання на політику', free: true },
+    { k: 'offerLabel', type: 'text', label: 'Назва публічної оферти', max: 40 },
+    { k: 'offerUrl', type: 'link', label: 'Посилання на оферту', free: true }
+  ] },
+  { id: 'geo', title: 'Список міст на сторінках', anchor: '#geo', toggle: true, fields: [
+    { k: 'homeTitle', type: 'text', label: 'Заголовок на головній', max: 40, hint: 'Блок з’являється, коли на сайті є хоча б одне місто.' },
+    { k: 'cityTitle', type: 'text', label: 'Заголовок на сторінці міста', max: 40 },
+    { k: 'regionTitle', type: 'text', label: 'Заголовок на сторінці області', max: 40 }
+  ] },
+  { id: 'cityTpl', title: 'Шаблон сторінок міст', anchor: '#home', fields: [
+    { k: 'pill', type: 'text', label: 'Плашка з локацією', max: 70, hint: TPL },
+    { k: 'title', type: 'area', label: 'Заголовок', max: 70, rows: 2, hint: TPL + ' ' + BR },
+    { k: 'sub', type: 'area', label: 'Текст під заголовком', max: 160, rows: 3, hint: TPL },
+    { k: 'about', type: 'area', label: 'Перший абзац у блоці «Про нас»', max: 340, rows: 4, hint: TPL }
+  ] }
+];
+
+export const CITY_FIELDS = [
+  { k: 'show', type: 'toggle', label: 'Показувати на сайті', hint: 'Поки вимкнено, сторінки немає в пошуку і в списках міст.' },
+  { k: 'name', type: 'text', label: 'Назва', max: 40 },
+  { k: 'loc', type: 'text', label: 'Як пишеться з «у/в»', max: 50, hint: 'Наприклад «у Стрию», «в Ужгороді». Підставляється в заголовки замість {у місті}.' },
+  { k: 'oblast', type: 'select', label: 'Область', options: OBLASTS.map(o => [o.slug, o.name]) },
+  { k: 'district', type: 'text', label: 'Район', max: 40, hint: 'Необов’язково. Показується в тексті біля списку сусідніх міст.' },
+  { k: 'slug', type: 'text', label: 'Адреса сторінки', max: 80, hint: 'Латиницею, створюється з назви.' },
+  { k: 'featured', type: 'toggle', label: 'Показувати на головній', hint: 'У блоці зі списком міст на головній сторінці.' },
+  { k: 'h1', type: 'area', label: 'Свій заголовок', max: 70, rows: 2, hint: 'Необов’язково. Якщо порожньо, береться із шаблону.' },
+  { k: 'text', type: 'area', label: 'Свій текст про місто', max: 600, rows: 5, hint: 'Необов’язково, але дуже бажано: унікальний текст допомагає сторінці в Google. Стає другим абзацом у «Про нас».' }
+];
+export const CITY_MAX = 5000;
+
+/* ---------- Безпечні значення ---------- */
+const decodeEnt = s => s.replace(/&#x?([0-9a-f]+);?/gi, (m, n) => { const c = parseInt(n, /x/i.test(m) ? 16 : 10); return isFinite(c) ? String.fromCharCode(c) : ''; })
+  .replace(/&(colon|tab|newline);?/gi, (m, n) => ({ colon: ':', tab: '\t', newline: '\n' })[n.toLowerCase()]);
+export function safeUrl(u, free) {
+  u = String(u ?? '').trim().slice(0, 500);
+  if (!u) return '#';
+  const probe = decodeEnt(u).replace(/[\u0000- \u007f- ]/g, '').toLowerCase();
+  if (/^[#/]/.test(probe) && !probe.startsWith('//')) return u;
+  const m = probe.match(/^([a-z][a-z0-9+.-]*):/);
+  if (!m) return free ? 'https://' + u.replace(/^\/+/, '') : '#';
+  return ['http', 'https', 'tel', 'mailto', 'viber'].includes(m[1]) ? u : '#';
+}
+const MEDIA_RE = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/[\w./-]+$/i;
+export function safeImg(u) {
+  u = String(u ?? '').trim();
+  if (/^\/(assets|uploads|media)\/[\w./-]+$/.test(u) && !u.includes('..')) return u;
+  if (MEDIA_RE.test(u)) return u;
+  return '';
+}
+const str = (v, max) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, max || 200);
+
+function cleanFields(fields, src, def) {
+  const out = {};
+  src = src && typeof src === 'object' ? src : {};
+  for (const f of fields) {
+    const v = src[f.k], d = def ? def[f.k] : undefined;
+    if (f.type === 'list') {
+      let arr = Array.isArray(v) ? v : (Array.isArray(d) ? d : []);
+      arr = arr.slice(0, f.max).map((it, i) => ({ ...(f.fixed && d && d[i] && 'k' in d[i] && !f.fields.some(x => x.k === 'k') ? { k: d[i].k } : {}), ...cleanFields(f.fields, it, Array.isArray(d) ? d[i] || d[0] : null) }));
+      if (arr.length < f.min && Array.isArray(d)) arr = arr.concat(d.slice(arr.length, f.min).map(x => cleanFields(f.fields, x, x)));
+      out[f.k] = arr;
+    } else if (f.type === 'toggle') out[f.k] = v === undefined ? (d === undefined ? true : !!d) : !!v;
+    else if (f.type === 'link') out[f.k] = safeUrl(v === undefined ? d : v, f.free);
+    else if (f.type === 'image') out[f.k] = safeImg(v === undefined ? d : v) || safeImg(d) || '';
+    else if (f.type === 'select') out[f.k] = f.options.some(o => o[0] === v) ? v : (d ?? f.options[0][0]);
+    else out[f.k] = str(v === undefined ? d : v, f.max);
+  }
+  return out;
+}
+
+let seq = 0;
+export const newId = () => Date.now().toString(36) + (seq++).toString(36) + Math.random().toString(36).slice(2, 6);
+
+export function cleanCity(c) {
+  const o = cleanFields(CITY_FIELDS, c, { show: false, featured: false, oblast: 'lvivska-oblast' });
+  o.id = /^[\w-]{1,40}$/.test(c && c.id) ? c.id : newId();
+  o.slug = slugify(o.slug || o.name) || o.id;
+  const lat = +c?.lat, lng = +c?.lng;
+  if (isFinite(lat) && isFinite(lng) && c?.lat !== '' && c?.lat != null) { o.lat = Math.round(lat * 1e5) / 1e5; o.lng = Math.round(lng * 1e5) / 1e5; }
+  return o;
+}
+
+// Нормалізує будь-який документ: невідомі ключі відкидаються, відсутні беруться з defaults,
+// довжини обрізаються, посилання і картинки перевіряються. Викликається при читанні і при збереженні.
+export function clean(doc) {
+  doc = doc && typeof doc === 'object' ? doc : {};
+  const out = { v: SCHEMA_VERSION };
+  for (const s of SECTIONS) {
+    const fields = s.toggle ? [{ k: 'show', type: 'toggle' }, ...s.fields] : s.fields;
+    out[s.id] = cleanFields(fields, doc[s.id], DEFAULTS[s.id]);
+  }
+  // поля, яких немає в адмінці, але які потрібні сайту
+  out.site.name = str(doc.site?.name ?? DEFAULTS.site.name, 40);
+  out.site.brand = str(doc.site?.brand ?? DEFAULTS.site.brand, 40);
+  out.site.city = DEFAULTS.site.city; out.site.region = DEFAULTS.site.region;
+  out.site.socials = out.site.socials.map((s, i) => ({ ...s, k: DEFAULTS.site.socials[i].k }));
+  const seen = new Set();
+  out.cities = (Array.isArray(doc.cities) ? doc.cities : []).slice(0, CITY_MAX).map(cleanCity).filter(c => {
+    if (!c.name) return false;
+    let key = c.oblast + '/' + c.slug, n = 2;
+    while (seen.has(key)) { c.slug = c.slug.replace(/-\d+$/, '') + '-' + n++; key = c.oblast + '/' + c.slug; }
+    seen.add(key); return true;
+  });
+  return out;
+}
+export const migrate = clean;

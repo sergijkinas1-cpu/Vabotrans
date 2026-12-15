@@ -444,3 +444,23 @@ br.m-br,.equipment__cta{display:none}
   .btn--outline:active .chev svg,.card .btn--card:active .chev svg{animation:chevgo .6s cubic-bezier(.6,0,.3,1)}
   .btn--outline:active .chev svg+svg{animation-delay:.06s}
 }
+
+/* ===== Міста (перелінковка для SEO; з'являється лише коли в адмінці є міста) ===== */
+.geo__title{max-width:900px}
+.geo__intro{margin-top:20px;max-width:640px;font-size:18px;color:#575757}
+.geo__list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:40px}
+.geo__list a{display:flex;align-items:center;min-height:54px;padding:0 18px;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.03);font-size:16px;color:#333;transition:background-color .25s ease}
+.geo__list a:hover{background:var(--lime)}
+.geo__grp{margin-top:48px}
+.geo__grp h3{font:500 24px/1.1 'Roboto',var(--font);color:#333}
+.geo__grp h3 a:hover{color:#8f8f8f}
+.geo__grp .geo__list{margin-top:20px}
+.geo__more{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:32px;font-size:16px}
+.geo__more a{color:#333;text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:2px;text-underline-offset:5px;transition:color .3s}
+.geo__more a:hover{color:#8f8f8f}
+@media (max-width:640px){
+  .geo__title{font-size:34px}
+  .geo__intro{font-size:16px}
+  .geo__list{grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
+  .geo__list a{min-height:50px;padding:0 14px;font-size:15px}
+}

@@ -1,0 +1,139 @@
+// Початковий контент сайту. Якщо сховище недоступне, сайт показує саме це.
+// «&nbsp;» тут лише для зручності запису: при завантаженні стає нерозривним пробілом.
+// У текстах: Enter = новий рядок всюди, [к] = новий рядок лише на комп'ютері, [т] = лише на телефоні.
+
+const nb = s => s.replace(/&nbsp;/g, ' ');
+const deep = v => typeof v === 'string' ? nb(v) : Array.isArray(v) ? v.map(deep)
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v;
+
+export const SCHEMA_VERSION = 1;
+
+export const DEFAULTS = deep({
+  v: SCHEMA_VERSION,
+  site: {
+    name: 'VaboTrans',
+    brand: 'Vabo Logistics',
+    phone: '+380 (67) 214-58-39',
+    address: 'м.Львів, та\nЛьвівська область',
+    city: 'Львів',
+    region: 'Львівська область',
+    schedule: 'Пн–Нд, 10:00–19:00',
+    socials: [
+      { k: 'telegram', show: true, url: 'https://t.me/' },
+      { k: 'viber', show: true, url: 'viber://chat?number=%2B380672145839' },
+      { k: 'whatsapp', show: true, url: 'https://wa.me/380672145839' },
+      { k: 'instagram', show: true, url: 'https://instagram.com/' },
+      { k: 'facebook', show: true, url: 'https://facebook.com/' }
+    ],
+    marquee: 'Vabo Logistics',
+    copyright: '© 2026 Vabo Logistics',
+    policyLabel: 'Політика конфіденційності',
+    policyUrl: '#',
+    offerLabel: 'Публічна оферта',
+    offerUrl: '#'
+  },
+  header: {
+    nav: [
+      { label: 'Головна', href: '#home' },
+      { label: 'Про нас', href: '#about-us' },
+      { label: 'Автокрани', href: '#equipment' },
+      { label: 'Екскаватори', href: '#equipment' },
+      { label: 'Підйомники', href: '#equipment' },
+      { label: 'Контакти', href: '#contacts' }
+    ],
+    cta: 'Залишити заявку',
+    ctaHref: '#contacts'
+  },
+  hero: {
+    pill: 'Працюємо у&nbsp;м.Львові та&nbsp;Львівській області',
+    title: 'Оренда спецтехніки \nпо всій Україні',
+    sub: 'Доставляємо автокрани, екскаватори, \nпідйомники та&nbsp;іншу спецтехніку [т]прямо на об’єкт',
+    clients: '105',
+    clientsLabel: 'Задоволених клієнтів',
+    btn: 'Переглянути каталог',
+    btnHref: '#equipment',
+    photo: '/assets/img/hero-excavator.webp'
+  },
+  equipment: {
+    show: true,
+    title: 'Техніка під[к] ваші&nbsp;задачі',
+    titleMobile: 'Спецтехніка під ваші&nbsp;задачі',
+    text: 'Доставляємо автокрани, [к]екскаватори, [т]підйомники та&nbsp;іншу [к]спецтехніку [т]прямо на&nbsp;об’єкт',
+    btn: 'Залишити заявку',
+    btnHref: '#contacts',
+    cards: [
+      { photo: '/assets/img/card-1.jpg', title: 'Автокрани', sub: 'Для підйому та&nbsp;монтажу вантажів', btn: 'Переглянути', href: '#contacts',
+        specs: [{ k: 'Автом', v: 'від 30 до 100т' }, { k: 'Стріла', v: 'від 3 до 10м' }, { k: 'Вартість', v: 'від 1400/год' }] },
+      { photo: '/assets/img/card-2.jpg', title: 'Екскаватори', sub: 'Для земляних робіт і&nbsp;демонтажу', btn: 'Переглянути', href: '#contacts',
+        specs: [{ k: 'Автом', v: 'від 30 до 100т' }, { k: 'Стріла', v: 'від 3 до 10м' }, { k: 'Вартість', v: 'від 1800/год' }] },
+      { photo: '/assets/img/card-3.jpg', title: 'Підйомники', sub: 'Для робіт на висоті', btn: 'Переглянути', href: '#contacts',
+        specs: [{ k: 'Автом', v: 'від 30 до 100т' }, { k: 'Стріла', v: 'від 3 до 10м' }, { k: 'Вартість', v: 'від 2500/год' }] }
+    ]
+  },
+  how: {
+    show: true,
+    title: 'З&nbsp;нами ви можете \nбути спокійні',
+    sub: 'Доставляємо автокрани, екскаватори, [т]підйомники [к]та&nbsp;іншу спецтехніку [т]прямо на&nbsp;об’єкт',
+    steps: [
+      { title: 'Консультація', text: 'Наш менеджер оперативно зв’яжеться з&nbsp;вами, уточнить завдання, умови на об’єкті та&nbsp;терміни і&nbsp;допоможе з&nbsp;вибором техніки' },
+      { title: 'Підбір техніки', text: 'Підбираємо техніку з&nbsp;потрібними характеристиками під ваш обсяг робіт і&nbsp;особливості об’єкта та&nbsp;погоджуємо погодинну вартість' },
+      { title: 'Доставка на об’єкт', text: 'Беремо на себе всі питання з&nbsp;перевезенням і&nbsp;доставляємо техніку на об’єкт точно в&nbsp;узгоджений час' },
+      { title: 'Розрахунок і&nbsp;документи', text: 'Після завершення робіт фіксуємо відпрацьовані години, проводимо розрахунок і&nbsp;готуємо документи' }
+    ]
+  },
+  about: {
+    show: true,
+    photo: '/assets/img/about-excavator.webp',
+    title: 'Беремо на&nbsp;себе техніку, [т]щоб&nbsp;ви&nbsp;думали лише про&nbsp;результат',
+    paragraphs: [
+      { text: 'VaboTrans&nbsp;— компанія з&nbsp;оренди спецтехніки у&nbsp;Львові та&nbsp;по&nbsp;всій Україні. Надаємо автокрани, екскаватори та&nbsp;підйомники з&nbsp;досвідченими операторами для&nbsp;будівництва, монтажу, земляних і&nbsp;висотних робіт.' },
+      { text: 'Уся техніка проходить регулярне обслуговування, а&nbsp;кожне замовлення веде персональний менеджер: від&nbsp;підбору машини до&nbsp;закриття документів.' }
+    ],
+    btn: 'Залишити заявку',
+    btnHref: '#contacts',
+    facts: [
+      { num: '105', suffix: '+', label: 'задоволених клієнтів' },
+      { num: '30', suffix: '+', label: 'одиниць техніки в&nbsp;парку' },
+      { num: '98', suffix: '%', label: 'клієнтів задоволені якістю техніки' },
+      { num: '24/7', suffix: '', label: 'приймаємо заявки без&nbsp;вихідних' }
+    ]
+  },
+  form: {
+    title: 'Залиште заявку, і&nbsp;ми [т]розрахуємо вартість оренди',
+    nameLabel: 'Ваше імʼя та прізвище',
+    namePh: 'Наприклад: Коваленко Андрій',
+    phoneLabel: 'Телефон',
+    btn: 'Відправити заявку',
+    consent: 'Натискаючи кнопку, ви погоджуєтесь з&nbsp;',
+    consentLink: 'політикою конфіденційності',
+    ok: 'Дякуємо! Ми звʼяжемося з&nbsp;вами найближчим часом.'
+  },
+  footer: {
+    nav: [
+      { label: 'Головна', href: '#home' },
+      { label: 'Про нас', href: '#about-us' },
+      { label: 'Наші переваги', href: '#about' },
+      { label: 'Автокрани', href: '#equipment' },
+      { label: 'Екскаватори', href: '#equipment' },
+      { label: 'Підйомники', href: '#equipment' },
+      { label: 'Контакти', href: '#contacts' }
+    ],
+    phoneLabel: 'Зателефонуйте нам',
+    contactsLabel: 'Контакти',
+    scheduleLabel: 'Графік роботи',
+    socialsLabel: 'Соціальні мережі'
+  },
+  geo: {
+    show: true,
+    homeTitle: 'Працюємо по всій Україні',
+    cityTitle: 'Також працюємо поруч',
+    regionTitle: 'Міста, де ми працюємо'
+  },
+  cityTpl: {
+    pill: 'Працюємо {у місті} та&nbsp;околицях',
+    title: 'Оренда спецтехніки \n{у місті}',
+    sub: 'Доставляємо автокрани, екскаватори, \nпідйомники та&nbsp;іншу спецтехніку [т]на об’єкт {у місті}',
+    about: 'VaboTrans&nbsp;— компанія з&nbsp;оренди спецтехніки {у місті} та&nbsp;по&nbsp;всій Україні. Надаємо автокрани, екскаватори та&nbsp;підйомники з&nbsp;досвідченими операторами для&nbsp;будівництва, монтажу, земляних і&nbsp;висотних робіт.'
+  },
+  cities: []
+});

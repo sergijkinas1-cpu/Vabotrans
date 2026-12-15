@@ -1,0 +1,392 @@
+// Єдиний код рендеру сторінок. Ним користуються і сервер (сайт), і адмінка (живий перегляд).
+import { HUB, BASE, OBLASTS, oblastBySlug, km, cityPath, oblastPath, visibleCities, nearby } from './geo.js';
+import { safeUrl, safeImg } from './schema.js';
+
+/* ---------- текст ---------- */
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
+// текст з адмінки → HTML: екранування + переноси + нерозривні пробіли
+export const fmt = s => esc(s).replace(/ /g, '&nbsp;').replace(/\[к\]/g, '<br class="d-br">').replace(/\[т\]/g, '<br class="m-br">').replace(/\n/g, '<br>');
+export const plain = s => String(s ?? '').replace(/\[[кт]\]/g, '').replace(/[\n ]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+const attr = s => esc(plain(s));
+const tpl = (s, c) => String(s ?? '').replace(/\{у місті\}/g, c.loc).replace(/\{місто\}/g, c.name).replace(/\{в області\}/g, c.oblLoc || '').replace(/\{область\}/g, c.oblName || '');
+const telHref = p => 'tel:+' + String(p).replace(/\D/g, '');
+
+/* ---------- картинки ---------- */
+const WIDTHS = [640, 828, 1080, 1200, 1920, 2048, 2800];
+function srcset(src, o, maxW) {
+  if (!o.imgOpt || !src) return '';
+  return WIDTHS.filter(w => w <= (maxW || 2800)).map(w => `/_vercel/image?url=${encodeURIComponent(src)}&amp;w=${w}&amp;q=80 ${w}w`).join(', ');
+}
+function img(src, o, { alt = '', cls = '', w, h, sizes, lazy = true, hi = false, maxW, extra = '' } = {}) {
+  src = safeImg(src);
+  const ss = srcset(src, o, maxW);
+  return `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}"${ss ? ` srcset="${ss}" sizes="${sizes}"` : ''} alt="${attr(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${lazy ? ' loading="lazy" decoding="async"' : ''}${hi ? ' fetchpriority="high"' : ''}${extra}>`;
+}
+
+/* ---------- статичні шматки дизайну ---------- */
+const CHEV = '<i class="chev" aria-hidden="true"><svg viewBox="0 0 5 8"><path d="M.565 8 4.8 4 .565 0 0 .534 3.67 4 0 7.466z"/></svg><svg viewBox="0 0 5 8"><path d="M.565 8 4.8 4 .565 0 0 .534 3.67 4 0 7.466z"/></svg></i>';
+const PIN = `<svg width="16" height="20" viewBox="0 0 16 20" fill="none">
+<path d="M8.00025 0C4.73005 0 2.05005 2.672 2.05005 5.9332C2.05005 7.1968 2.45365 8.3712 3.13665 9.3364L7.27405 16.489C7.85345 17.246 8.23865 17.1022 8.72045 16.449L13.284 8.683C13.376 8.5162 13.4484 8.3386 13.5114 8.1572C13.8009 7.45146 13.9499 6.696 13.9498 5.9332C13.95 2.672 11.2708 0 8.00025 0ZM8.00025 2.78C9.76145 2.78 11.1618 4.1772 11.1618 5.9332C11.1618 7.6892 9.76145 9.086 8.00025 9.086C6.23925 9.086 4.83825 7.6896 4.83825 5.9334C4.83825 4.1772 6.23945 2.78 8.00025 2.78Z" fill="#575757"/>
+<path d="M11.7826 9.78161L11.773 9.80681L11.7814 9.78381L11.7826 9.78161ZM4.8012 13.8114C1.976 14.2106 0 15.1656 0 16.5714C0 18.465 3.3016 20 8 20C12.6984 20 16 18.465 16 16.5714C16 15.1656 14.0242 14.2106 11.1992 13.8114L10.8078 14.4778C12.937 14.7732 14.4 15.394 14.4 16.1144C14.4 17.1244 11.5346 17.943 8 17.943C4.4654 17.943 1.6 17.1244 1.6 16.1144C1.5998 15.3964 3.0532 14.7762 5.189 14.4796L4.8012 13.8114Z" fill="#575757"/>
+</svg>`;
+const ICONS = [
+  `<div class="ico ico--people" aria-hidden="true">
+          <i style="--cx:17.5px;--x:0px"></i><i style="--cx:33.5px;--x:16px"></i><i style="--cx:45.5px;--x:28px"></i><i style="--cx:57.5px;--x:40px"></i>
+        </div>`,
+  `<div class="ico ico--plate ico--flat" aria-hidden="true"><svg viewBox="-2 -2 68 68" xmlns="http://www.w3.org/2000/svg"><path d="M6 47h34a5 5 0 0 1 0 10H6a5 5 0 0 1 0-10z" fill="#2b2b2b" stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round"/><path d="M7 35h33v12H7z" fill="#d3f869" stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 35V22h11l6 8v5z" fill="#d3f869" stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round"/><path d="M25.5 25h6.5l3.6 5h-10.1z" fill="#fff"/><path d="M36 39 47 15l6 2.5L43 41z" fill="#d3f869" stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round"/><path d="M47.5 15.5 59 29l-4.5 3.5-10-12z" fill="#d3f869" stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round"/><path d="M54 32l7-3 1.5 11c-4 4-9 3.5-11.5 0z" fill="#2b2b2b" stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11" cy="52" r="2.6" fill="#fff"/><circle cx="35" cy="52" r="2.6" fill="#fff"/><circle cx="23" cy="52" r="2" fill="#fff"/></svg></div>`,
+  `<div class="ico ico--plate ico--flat" aria-hidden="true"><svg viewBox="-6 -6 268 268"><path d="M200,152l-40,40L96,176,40,136,72.68,70.63,128,56l55.32,14.63L183.6,72H144L98.34,116.29a8,8,0,0,0,1.38,12.42C117.23,139.9,141,139.13,160,120Z" fill="#d3f869"/><path d="M250.73,109.69l-25.53-51a12,12,0,0,0-16.1-5.37L182.88,66.38,129,52.14a3.92,3.92,0,0,0-2,0L73.12,66.38,46.9,53.27a12,12,0,0,0-16.1,5.37L5.27,109.69a12,12,0,0,0,5.37,16.1l27.29,13.65,55.75,39.82a3.87,3.87,0,0,0,1.35.62l64,16a4,4,0,0,0,3.8-1l55.54-55.54,27-13.5a12,12,0,0,0,5.37-16.1Zm-51,36.95-37.2-29.8a4,4,0,0,0-5.34.3c-19.49,19.64-41.34,17.11-55.29,8.2a4.07,4.07,0,0,1-1.85-3,3.91,3.91,0,0,1,1.11-3.21L145.62,76h35.91l29.6,59.21ZM12.21,116.32a4,4,0,0,1,.22-3L38,62.22h0A4,4,0,0,1,41.54,60a4,4,0,0,1,1.78.43l24,12L38.21,130.64l-24-12A4,4,0,0,1,12.21,116.32Zm146.56,71.25L97.71,172.3l-52.6-37.57L75.45,74,128,60.14,157.72,68H144a4,4,0,0,0-2.79,1.13l-45.7,44.33a12,12,0,0,0,2.06,18.62c19.88,12.71,44.13,10,62.66-6.81L194,152.33Zm85-71.25a4,4,0,0,1-2,2.32l-24,12L188.68,72.43l24-12A4,4,0,0,1,218,62.22l25.53,51.05A4,4,0,0,1,243.79,116.32Z" fill="#2b2b2b" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/></svg></div>`,
+  `<div class="ico ico--live" aria-hidden="true"><em><i></i>онлайн</em></div>`
+];
+const SOC = { telegram: 'Telegram', viber: 'Viber', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook' };
+const SYMBOLS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-telegram" viewBox="0 0 256 256" class="phi"><path d="M227.57,27.7a7,7,0,0,0-7.13-1.22L17.78,105.79a12.23,12.23,0,0,0,2.1,23.39L74,139.81V200a14,14,0,0,0,24.08,9.71l26.64-27.63,41.58,36.45a13.9,13.9,0,0,0,9.2,3.49,14.33,14.33,0,0,0,4.36-.69,13.86,13.86,0,0,0,9.34-10.17L229.82,34.57A7,7,0,0,0,227.57,27.7ZM22.05,117.37h0a.46.46,0,0,1,0-.32.51.51,0,0,1,.15-.08L181.91,54.45l-103.3,74L22.2,117.41Zm67.39,84A2,2,0,0,1,86,200V148.11l29.69,26Zm88.07,7.08a1.93,1.93,0,0,1-1.34,1.44,2,2,0,0,1-2-.4L89.64,135.34,215,45.5Z"/></symbol><symbol id="i-whatsapp" viewBox="0 0 256 256" class="phi"><path d="M186.68,146.63l-32-16a6,6,0,0,0-6,.38L133,141.46A42.49,42.49,0,0,1,114.54,123L125,107.33a6,6,0,0,0,.38-6l-16-32A6,6,0,0,0,104,66a38,38,0,0,0-38,38,86.1,86.1,0,0,0,86,86,38,38,0,0,0,38-38A6,6,0,0,0,186.68,146.63ZM152,178a74.09,74.09,0,0,1-74-74,26,26,0,0,1,22.42-25.75l12.66,25.32-10.39,15.58a6,6,0,0,0-.54,5.63,54.43,54.43,0,0,0,29.07,29.07,6,6,0,0,0,5.63-.54l15.58-10.39,25.32,12.66A26,26,0,0,1,152,178ZM128,26A102,102,0,0,0,38.35,176.69L26.73,211.56a14,14,0,0,0,17.71,17.71l34.87-11.62A102,102,0,1,0,128,26Zm0,192a90,90,0,0,1-45.06-12.08,6.09,6.09,0,0,0-3-.81,6.2,6.2,0,0,0-1.9.31L40.65,217.88a2,2,0,0,1-2.53-2.53L50.58,178a6,6,0,0,0-.5-4.91A90,90,0,1,1,128,218Z"/></symbol><symbol id="i-instagram" viewBox="0 0 256 256" class="phi"><path d="M128,82a46,46,0,1,0,46,46A46.06,46.06,0,0,0,128,82Zm0,80a34,34,0,1,1,34-34A34,34,0,0,1,128,162ZM176,26H80A54.06,54.06,0,0,0,26,80v96a54.06,54.06,0,0,0,54,54h96a54.06,54.06,0,0,0,54-54V80A54.06,54.06,0,0,0,176,26Zm42,150a42,42,0,0,1-42,42H80a42,42,0,0,1-42-42V80A42,42,0,0,1,80,38h96a42,42,0,0,1,42,42ZM190,76a10,10,0,1,1-10-10A10,10,0,0,1,190,76Z"/></symbol><symbol id="i-facebook" viewBox="0 0 256 256" class="phi"><path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm6,191.8V150h26a6,6,0,0,0,0-12H134V112a18,18,0,0,1,18-18h16a6,6,0,0,0,0-12H152a30,30,0,0,0-30,30v26H96a6,6,0,0,0,0,12h26v67.8a90,90,0,1,1,12,0Z"/></symbol><symbol id="i-viber" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19q -.515 0 -1 -.015l-4 3.015v-3.5c-2.5 -.75 -4 -2.904 -4 -7.5c0 -6.5 3 -8 9 -8s9 1.5 9 8s-3 8 -9 8" /> <path d="M11.729 14.664c.725 .396 1.379 .65 1.802 .793a.84 .84 0 0 0 .863 -.215l.606 -.606l-1.633 -1.089a.46 .46 0 0 0 -.58 .058l-1.058 1.059" /> <path d="M11.729 14.664a9.8 9.8 0 0 1 -2.243 -1.65a9.8 9.8 0 0 1 -1.65 -2.242" /> <path d="M7.836 10.772a12 12 0 0 1 -.793 -1.803a.84 .84 0 0 1 .215 -.863l.606 -.606l1.089 1.633a.46 .46 0 0 1 -.058 .58l-1.059 1.059" /> <path d="M17 10a4 4 0 0 0 -4 -4" /> <path d="M14 10a1 1 0 0 0 -1 -1" /></g></symbol><symbol id="i-arr" viewBox="0 0 20 20"><path d="M3 0h17v17h-3.2V5.5L2.3 20 0 17.7 14.5 3.2H3z"/></symbol></defs></svg>`;
+
+const FONTS = [['Inter', 400], ['Inter', 500], ['Inter', 600], ['Roboto', 500]];
+const RANGE = { cyrillic: 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116', latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD' };
+export const fontFaces = () => FONTS.flatMap(([f, w]) => ['cyrillic', 'latin'].map(s =>
+  `@font-face{font-family:'${f}';font-style:normal;font-weight:${w};font-display:swap;src:url(/assets/fonts/${f.toLowerCase()}-${s}-${w}-normal.woff2) format('woff2');unicode-range:${RANGE[s]}}`)).join('');
+
+/* ---------- маршрути ---------- */
+// Повертає опис сторінки за шляхом або null (404).
+export function resolve(doc, path) {
+  path = ('/' + String(path || '/').split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')).replace(/^\/$/, '/');
+  if (path === '/') return { type: 'home', path: '/' };
+  const p = path.slice(1).split('/');
+  if (p[0] !== HUB || p.length > 3) return null;
+  const vis = visibleCities(doc);
+  if (p.length === 1) return vis.length ? { type: 'hub', path } : null;
+  const obl = oblastBySlug(p[1]);
+  if (!obl) return null;
+  if (p.length === 2) return vis.some(c => c.oblast === obl.slug) ? { type: 'oblast', path, oblast: obl } : null;
+  const city = (doc.cities || []).find(c => c.oblast === obl.slug && c.slug === p[2]);
+  return city ? { type: 'city', path, oblast: obl, city, hidden: !city.show } : null;
+}
+
+/* ---------- сторінка ---------- */
+export function render(doc, route, o = {}) {
+  route = route || { type: 'home', path: '/' };
+  const S = doc.site, H = doc.hero, home = route.type === 'home';
+  const is404 = route.type === '404';
+  const nameNoun = route.city ? route.city.name : route.oblast ? route.oblast.name : S.city;
+  const ctx = route.city ? { name: route.city.name, loc: route.city.loc || route.city.name, oblName: route.oblast.name, oblLoc: route.oblast.loc }
+    : route.oblast ? { name: route.oblast.name, loc: route.oblast.loc, oblName: route.oblast.name, oblLoc: route.oblast.loc }
+    : { name: 'Україна', loc: 'у містах України', oblName: S.region, oblLoc: 'у Львівській області' };
+  const geoPage = route.type === 'city' || route.type === 'oblast';
+  const T = doc.cityTpl;
+  const pill = geoPage ? tpl(T.pill, ctx) : H.pill;
+  const h1 = is404 ? 'Сторінку не знайдено' : route.type === 'city' && route.city.h1 ? route.city.h1 : geoPage || route.type === 'hub' ? tpl(T.title, ctx) : H.title;
+  const sub = is404 ? 'Можливо, адресу змінено. Почніть з головної сторінки або залиште заявку.' : geoPage ? tpl(T.sub, ctx) : H.sub;
+  const paragraphs = doc.about.paragraphs.map(p => p.text);
+  if (geoPage) paragraphs[0] = tpl(T.about, ctx);
+  if (route.type === 'city' && route.city.text) paragraphs.splice(1, 0, route.city.text);
+  const link = h => { h = safeUrl(h); return !home && h === '#home' ? '/' : h; };
+  const sec = id => id; // ідентифікатори блоків для якорів і для перегляду в адмінці
+
+  /* ----- SEO ----- */
+  const phone = S.phone;
+  const where = route.type === 'city' ? (route.city.loc || route.city.name) : route.oblast ? route.oblast.loc : 'у Львові та по Україні';
+  const title = is404 ? `Сторінку не знайдено | ${S.name}`
+    : route.type === 'hub' ? `Оренда спецтехніки у містах України | ${S.name}`
+    : home ? `Оренда спецтехніки у Львові та по Україні | ${S.name}`
+    : `Оренда спецтехніки ${where}: автокрани, екскаватори | ${S.name}`;
+  const kinds = doc.equipment.cards.map(c => plain(c.title).toLowerCase()).filter(Boolean);
+  const desc = home ? `Оренда ${list(kinds.map(gen))} та іншої спецтехніки з доставкою на об’єкт. Львів, Львівська область, вся Україна. ☎ ${phone}`
+    : `Оренда ${list(kinds.map(gen))} ${where} з доставкою на об’єкт. Техніка з оператором, погодинна оплата, заявки 24/7. ☎ ${phone}`;
+  const base = (o.siteUrl || '').replace(/\/$/, '');
+  const canonical = base + route.path;
+  const noindex = is404 || route.hidden || o.noindex;
+  const ogImg = base + (safeImg(H.photo).startsWith('/') ? safeImg(H.photo) : '') || safeImg(H.photo);
+  const ld = is404 ? '' : `<script type="application/ld+json">${jsonld(doc, route, { base, canonical, title, desc, ctx })}</script>`;
+
+  const heroSizes = '(max-width:640px) 940px, (max-width:1440px) calc(100vw - 40px), 1400px';
+  const heroSet = srcset(safeImg(H.photo), o);
+  const head = `<!DOCTYPE html>
+<html lang="uk"${o.preview ? ' data-preview' : ''}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${noindex ? '<meta name="robots" content="noindex, follow">' : `<meta name="robots" content="index, follow, max-image-preview:large">\n<link rel="canonical" href="${esc(canonical)}">`}
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:site_name" content="${esc(S.name)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(canonical)}">
+<meta property="og:image" content="${esc(ogImg)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f6f6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/roboto-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+${is404 ? '' : `<link rel="preload" as="image" href="${esc(safeImg(H.photo))}"${heroSet ? ` imagesrcset="${heroSet}" imagesizes="${heroSizes}"` : ''} fetchpriority="high">`}
+${o.css != null ? `<style>${fontFaces()}${o.css}</style>` : `<style>${fontFaces()}</style><link rel="stylesheet" href="${esc(o.cssHref || '/styles.css')}">`}
+${ld}
+</head>
+<body>
+`;
+
+  /* ----- HERO ----- */
+  const navHtml = doc.header.nav.map(n => `      <a href="${esc(link(n.href))}">${esc(n.label)}</a>\n`).join('');
+  const hero = `
+<!-- ============ HERO ============ -->
+<section class="hero container" id="${sec('home')}">
+  <header class="header">
+    <a class="logo" href="${home ? '#home' : '/'}" aria-label="${esc(S.name)} — на головну"><img src="/assets/img/logo.svg" alt="${esc(S.brand)}" width="1248" height="684"></a>
+    <nav class="nav" id="nav">
+${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.header.ctaHref))}">${esc(doc.header.cta)}</a>
+    </nav>
+    <a class="btn btn--outline header__cta" href="${esc(link(doc.header.ctaHref))}" data-frame="btn" data-cut="12">
+      <span>${esc(doc.header.cta)}</span>${CHEV}
+    </a>
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <div class="hero__top">
+    <div class="hero__left">
+      <div class="pill">
+        <span class="pill__icon" aria-hidden="true">${PIN}</span>
+        ${fmt(pill)}
+      </div>
+      <h1 class="h1">${fmt(h1)}</h1>
+      <p class="hero__sub">${fmt(sub)}</p>
+    </div>
+    <div class="hero__right">
+      <div class="clients">
+        <img src="/assets/img/avatars.png?v=3" alt="" width="74" height="42">
+        <div><b>+<span data-hero-count="${esc(num(H.clients))}">${esc(num(H.clients))}</span></b><span>${esc(H.clientsLabel)}</span></div>
+      </div>
+      <a class="btn btn--lime" href="${esc(is404 ? '/' : link(H.btnHref))}">${esc(is404 ? 'На головну' : H.btn)}</a>
+    </div>
+  </div>
+
+  <div class="hero__media">
+    <div class="hero__cranes" aria-hidden="true"><i class="hero__crane hero__crane--back"></i><i class="hero__crane hero__crane--front"></i></div>
+    <div class="hero__photo">
+      ${img(H.photo, o, { alt: `Оренда спецтехніки ${ctx.loc === 'у містах України' ? 'у Львові' : ctx.loc}`, w: 2800, h: 1048, sizes: heroSizes, lazy: false, hi: true })}
+    </div>
+  </div>
+</section>
+`;
+
+  /* ----- ТЕХНІКА ----- */
+  const E = doc.equipment;
+  const eqTitle = E.titleMobile && plain(E.titleMobile) !== plain(E.title)
+    ? `<span class="d-txt">${fmt(E.title)}</span><span class="m-txt">${fmt(E.titleMobile)}</span>` : fmt(E.title);
+  const cards = E.cards.map(c => `
+    <article class="card" data-frame="tab">
+      <div class="card__img">${img(c.photo, o, { alt: `${plain(c.title)} — оренда ${where}`, w: 1240, h: 750, sizes: '(max-width:640px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}</div>
+      <h3 class="card__title">${fmt(c.title)}</h3>
+      <p class="card__sub">${fmt(c.sub)}</p>
+      <div class="card__bottom">
+        <dl class="specs">
+${c.specs.map(s => `          <dt>${esc(s.k)}</dt><dd>${esc(s.v)}</dd>`).join('\n')}
+        </dl>
+        <a class="btn btn--outline btn--card" href="${esc(link(c.href))}" data-frame="btn" data-cut="9"><span>${esc(c.btn)}</span>${CHEV}</a>
+      </div>
+    </article>`).join('');
+  const equipment = !E.show || is404 ? '' : `
+<!-- ============ EQUIPMENT ============ -->
+<section class="equipment container section" id="${sec('equipment')}">
+  <div class="sec-head">
+    <h2 class="h2 sec-head__title">${eqTitle}</h2>
+    <div class="sec-head__right">
+      <p class="sec-head__text">${fmt(E.text)}</p>
+      <a class="btn btn--lime btn--sm" href="${esc(link(E.btnHref))}">${esc(E.btn)}</a>
+    </div>
+  </div>
+
+  <div class="cards">${cards}
+  </div>
+  <a class="btn btn--lime equipment__cta" href="${esc(link(E.btnHref))}">${esc(E.btn)}</a>
+</section>
+`;
+
+  /* ----- ЕТАПИ ----- */
+  const W = doc.how;
+  const how = !W.show || is404 ? '' : `
+<!-- ============ HOW WE WORK (pinned + crane hook) ============ -->
+<section class="how section" id="${sec('about')}">
+  <div class="crane" aria-hidden="true">
+    <img class="crane__boom" src="/assets/img/crane-boom.webp" alt="" width="786" height="868">
+    <div class="crane__pin">
+      <div class="crane__rope"></div>
+      <img class="crane__hook" src="/assets/img/crane-hook.webp" alt="" width="381" height="660">
+    </div>
+  </div>
+  <div class="how__content">
+    <h2 class="how__title">${fmt(W.title)}</h2>
+    <p class="how__sub">${fmt(W.sub)}</p>
+    <ol class="steps">
+${W.steps.map((s, i) => `        <li class="step" data-frame="tab" data-s="24" data-a="0.4" data-b="0.508" data-d="40">
+          <h3>${fmt(s.title)}</h3>
+          <p>${fmt(s.text)}</p>
+          <span class="step__num">${String(i + 1).padStart(2, '0')}</span>
+        </li>`).join('\n')}
+    </ol>
+  </div>
+</section>
+`;
+
+  /* ----- ПРО НАС ----- */
+  const A = doc.about;
+  const facts = A.facts.map((f, i) => {
+    const n = String(f.num).trim();
+    const val = /^\d{1,6}$/.test(n) ? `<span data-count="${n}">${n}</span>${esc(f.suffix)}` : esc(n + f.suffix);
+    return `
+      <div class="fact3">
+        ${ICONS[i] || ''}
+        <b>${val}</b><span class="fact3__label">${fmt(f.label)}</span>
+      </div>`;
+  }).join('');
+  const about = !A.show || is404 ? '' : `
+<!-- ============ ABOUT + FACTS ============ -->
+<section class="about-b container section" id="${sec('about-us')}">
+  <div class="about-b__photo">
+    ${img(A.photo, o, { alt: `Спецтехніка ${S.name} на об’єкті`, w: 1600, h: 1200, sizes: '(max-width:900px) 100vw, 720px', maxW: 1920 })}
+  </div>
+  <div class="about-b__body">
+    <h2 class="about-b__title">${fmt(A.title)}</h2>
+    <div class="about-b__text">
+${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
+    </div>
+    <a class="btn btn--lime about-b__btn" href="${esc(link(A.btnHref))}">${esc(A.btn)}</a>
+
+    <div class="facts">${facts}
+    </div>
+  </div>
+</section>
+`;
+
+  /* ----- МІСТА (перелінковка) ----- */
+  const geo = is404 ? '' : geoBlock(doc, route, ctx);
+
+  /* ----- ФОРМА + НИЗ ----- */
+  const F = doc.form, Ft = doc.footer;
+  const socs = S.socials.filter(s => s.show).map(s => `<a class="ff__soc" href="${esc(safeUrl(s.url, true))}" target="_blank" rel="noopener" aria-label="${SOC[s.k]}"><svg><use href="#i-${s.k}"/></svg></a>`).join('');
+  const mq = Array.from({ length: 6 }, () => `<span>${esc(S.marquee)}</span><i></i>`).join('');
+  const footer = `
+<footer class="ff" id="contacts">
+  ${SYMBOLS}
+  <div class="container">
+    <div class="ff__lead">
+      <h2 class="ff__title">${fmt(F.title)}</h2>
+      <form class="ff__form" id="lead-form" novalidate>
+        <label class="ff__fld"><span>${esc(F.nameLabel)}</span><input name="name" autocomplete="name" placeholder="${esc(F.namePh)}" required></label>
+        <label class="ff__fld"><span>${esc(F.phoneLabel)}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 (__) ___-__-__" required></label>
+        <button class="btn btn--lime ff__go" type="submit">${esc(F.btn)}</button>
+        <p class="ff__pp">${fmt(F.consent)}<a href="${esc(safeUrl(S.policyUrl, true))}">${esc(F.consentLink)}</a></p>
+        <p class="ff__ok" hidden>${fmt(F.ok)}</p>
+      </form>
+    </div>
+    <div class="ff__mid">
+      <div class="ff__row">
+        <a class="ff__logo" href="${home ? '#home' : '/'}" aria-label="${esc(S.brand)}"></a>
+        <nav class="ff__nav">${Ft.nav.map(n => `<a href="${esc(link(n.href))}">${esc(n.label)}</a>`).join('')}</nav>
+      </div>
+      <div class="ff__row ff__info">
+        <div><div class="ff__lbl">${esc(Ft.phoneLabel)}</div><a class="ff__phone" href="${esc(telHref(phone))}"><span>${esc(phone)}</span><span class="ff__arrw" aria-hidden="true"><svg class="ff__arr"><use href="#i-arr"/></svg></span></a></div>
+        <div class="ff__pair"><div><div class="ff__lbl">${esc(Ft.contactsLabel)}</div><p class="ff__txt">${fmt(S.address)}</p></div><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(S.schedule)}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="ff__mq" aria-hidden="true"><div class="ff__mq-in"><div class="ff__mq-t">${mq}</div></div></div>
+  <div class="container ff__bot"><span class="ff__copy">${esc(S.copyright)}</span><a class="ff__pol" href="${esc(safeUrl(S.policyUrl, true))}">${esc(S.policyLabel)}</a><a class="ff__off" href="${esc(safeUrl(S.offerUrl, true))}">${esc(S.offerLabel)}</a><a class="ff__dev" href="https://www.instagram.com/serhii.kinash/" target="_blank" rel="noopener">Розробка сайтів: <b>Кінаш Сергій</b></a></div>
+</footer>
+
+<script src="${esc(o.jsSrc || '/main.js')}" defer></script>
+</body>
+</html>`;
+
+  return head + hero + equipment + how + about + geo + footer;
+
+  function num(v) { const d = String(v ?? '').replace(/\D/g, ''); return d || '0'; }
+}
+
+/* ---------- допоміжне ---------- */
+const GEN = { 'автокрани': 'автокранів', 'екскаватори': 'екскаваторів', 'підйомники': 'підйомників', 'маніпулятори': 'маніпуляторів', 'самоскиди': 'самоскидів', 'навантажувачі': 'навантажувачів' };
+const gen = w => GEN[w] || w;
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' і ' + a[a.length - 1];
+
+function geoBlock(doc, route, ctx) {
+  const G = doc.geo;
+  if (!G.show) return '';
+  const vis = visibleCities(doc).slice().sort((a, b) => a.name.localeCompare(b.name, 'uk'));
+  if (!vis.length) return '';
+  const a = c => `<a href="${esc(cityPath(c))}">${esc(c.name)}</a>`;
+  const oblastsWith = OBLASTS.filter(ob => vis.some(c => c.oblast === ob.slug));
+  let title, intro = '', body = '';
+  if (route.type === 'city') {
+    const c = route.city, d = km(BASE, c);
+    title = G.cityTitle;
+    intro = `${esc(c.name)}${c.district ? ', ' + esc(c.district) : ''}, ${esc(route.oblast.name)}.${d != null && d > 3 ? ` Від нашої бази у Львові близько ${Math.round(d / 5) * 5 || Math.round(d)} км.` : ''} Подаємо техніку ${esc(c.loc || c.name)} і в сусідні населені пункти.`;
+    const nb = nearby(doc, c);
+    body = nb.length ? `<div class="geo__list">${nb.map(a).join('')}</div>` : '';
+    body += `<p class="geo__more"><a href="${esc(oblastPath(route.oblast))}">Усі міста: ${esc(route.oblast.name)}</a><a href="/${HUB}">Уся Україна</a></p>`;
+  } else if (route.type === 'oblast') {
+    title = G.regionTitle;
+    const inObl = vis.filter(c => c.oblast === route.oblast.slug);
+    const byD = {};
+    inObl.forEach(c => (byD[c.district || ''] = byD[c.district || ''] || []).push(c));
+    const keys = Object.keys(byD).sort((x, y) => (x === '') - (y === '') || x.localeCompare(y, 'uk'));
+    body = keys.map(k => `<div class="geo__grp">${keys.length > 1 || k ? `<h3>${esc(k || 'Інші')}</h3>` : ''}<div class="geo__list">${byD[k].map(a).join('')}</div></div>`).join('');
+    body += `<p class="geo__more"><a href="/${HUB}">Інші області</a></p>`;
+  } else if (route.type === 'hub') {
+    title = G.regionTitle;
+    body = oblastsWith.map(ob => {
+      const cs = vis.filter(c => c.oblast === ob.slug);
+      return `<div class="geo__grp"><h3><a href="${esc(oblastPath(ob))}">${esc(ob.name)}</a></h3><div class="geo__list">${cs.slice(0, 40).map(a).join('')}</div>${cs.length > 40 ? `<p class="geo__more"><a href="${esc(oblastPath(ob))}">Усі ${cs.length} населених пунктів</a></p>` : ''}</div>`;
+    }).join('');
+  } else {
+    title = G.homeTitle;
+    const feat = vis.filter(c => c.featured);
+    const show = (feat.length ? feat : vis).slice(0, 24);
+    body = `<div class="geo__list">${show.map(a).join('')}</div><p class="geo__more">${oblastsWith.map(ob => `<a href="${esc(oblastPath(ob))}">${esc(ob.name)}</a>`).join('')}<a href="/${HUB}">Усі міста</a></p>`;
+  }
+  return `
+<!-- ============ GEO ============ -->
+<section class="geo container section" id="geo">
+  <h2 class="h2 geo__title">${esc(title)}</h2>${intro ? `\n  <p class="geo__intro">${intro}</p>` : ''}
+  ${body}
+</section>
+`;
+}
+
+function jsonld(doc, route, { base, canonical, title, desc, ctx }) {
+  const S = doc.site;
+  const hours = (() => {
+    const m = String(S.schedule).match(/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/);
+    if (!m) return undefined;
+    const pad = t => t.padStart(5, '0');
+    const all = /пн\s*[–—-]\s*нд|щодня|без вихідних/i.test(S.schedule);
+    const days = all ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] : /пн\s*[–—-]\s*сб/i.test(S.schedule) ? ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+    return [{ '@type': 'OpeningHoursSpecification', dayOfWeek: days, opens: pad(m[1]), closes: pad(m[2]) }];
+  })();
+  const sameAs = S.socials.filter(s => s.show && /^https:\/\/[^/]+\/.+/.test(s.url)).map(s => s.url);
+  const img = safeImg(doc.hero.photo);
+  const org = {
+    '@type': 'LocalBusiness', '@id': base + '/#org', name: S.name, alternateName: S.brand, url: base + '/',
+    logo: base + '/assets/img/logo.svg', image: img.startsWith('/') ? base + img : img,
+    telephone: '+' + String(S.phone).replace(/\D/g, ''),
+    address: { '@type': 'PostalAddress', addressLocality: S.city, addressRegion: S.region, addressCountry: 'UA' },
+    areaServed: route.city ? [{ '@type': 'City', name: route.city.name }, { '@type': 'AdministrativeArea', name: route.oblast.name }]
+      : route.oblast ? { '@type': 'AdministrativeArea', name: route.oblast.name } : { '@type': 'Country', name: 'Україна' },
+    priceRange: '₴₴',
+    openingHoursSpecification: hours,
+    sameAs: sameAs.length ? sameAs : undefined,
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Оренда спецтехніки', itemListElement: doc.equipment.cards.map(c => ({
+      '@type': 'Offer', itemOffered: { '@type': 'Service', name: `Оренда: ${plain(c.title)}`, description: plain(c.sub), areaServed: ctx.name } })) }
+  };
+  const graph = [org, { '@type': 'WebSite', '@id': base + '/#site', url: base + '/', name: S.name, inLanguage: 'uk' },
+    { '@type': 'WebPage', '@id': canonical + '#page', url: canonical, name: title, description: desc, inLanguage: 'uk', isPartOf: { '@id': base + '/#site' }, about: { '@id': base + '/#org' } }];
+  if (route.type !== 'home') {
+    const items = [['Головна', base + '/'], ['Оренда спецтехніки', `${base}/${HUB}`]];
+    if (route.oblast) items.push([route.oblast.name, base + oblastPath(route.oblast)]);
+    if (route.city) items.push([route.city.name, base + cityPath(route.city)]);
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
+  }
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+}

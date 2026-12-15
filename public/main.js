@@ -59,7 +59,8 @@
   const hook = document.querySelector('.crane__hook');
   const steps = [...document.querySelectorAll('.step')];
   const mq = window.matchMedia('(max-width: 900px)');
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // в адмінці (живий перегляд) числа не рахуються наново при кожній правці
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-preview');
 
   const ROPE_X = 279;     // rope centre inside .crane (matches CSS)
   const HOOK_X = 0.554;   // centre of the sheave between the hook plates (fraction of image width)
