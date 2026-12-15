@@ -104,16 +104,6 @@
   document.fonts && document.fonts.ready.then(layout);
 
 
-  /* ---------- Steps (mobile): cards fly in from the left one by one ---------- */
-  const stepsList = document.querySelector('.steps');
-  if (stepsList && 'IntersectionObserver' in window) {
-    stepsList.classList.add('js-steps');
-    const sio = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('is-in'); sio.unobserve(e.target);
-    }), { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
-    steps.forEach(s => sio.observe(s));
-  }
 
   /* ---------- Hero: +105 counts up on load ---------- */
   const heroCount = document.querySelector('[data-hero-count]');

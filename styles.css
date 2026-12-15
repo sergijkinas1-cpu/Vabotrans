@@ -397,10 +397,8 @@ br.m-br,.equipment__cta{display:none}
   .cards{gap:22px}
   .card__img img{filter:none}
   .btn--card,.card__bottom .btn--card{height:52px}
-  /* steps: +7px top and bottom, slide in from the left one by one */
+  /* steps: +7px top and bottom */
   .step{padding:33px 18px 47px}
-  .js-steps .step{opacity:0;transform:translate3d(-48px,0,0);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1),color .35s ease}
-  .js-steps .step.is-in{opacity:1;transform:none}
   /* form title: «Залиште заявку, і ми / розрахуємо вартість оренди» */
   .ff__title{font-size:min(31px,calc((100vw - 40px) / 13.6));line-height:1.1;text-wrap:wrap}
   /* footer: icons +10%, everything a little tighter */
@@ -417,6 +415,32 @@ br.m-br,.equipment__cta{display:none}
   .ff__dev{grid-area:1/2/4/3;text-align:right}
   .ff__dev b{display:block;font-weight:400}
 }
-@media (max-width:640px) and (prefers-reduced-motion:reduce){
-  .js-steps .step{opacity:1;transform:none;transition:none}
+
+/* ===== Mobile round 19 (client's mobile-only feedback; desktop untouched) ===== */
+.m-txt{display:none}
+@media (max-width:640px){
+  .d-txt{display:none}.m-txt{display:inline}
+  /* one heading size */
+  .h1{font-size:34px}
+  /* photos: same height, chamfers like the buttons (top-left + bottom-right) */
+  .hero__photo,.about-b__photo{height:350px;clip-path:polygon(36px 0,100% 0,100% calc(100% - 36px),calc(100% - 36px) 100%,0 100%,0 36px)}
+  /* equipment: +3px between cards */
+  .cards{gap:25px}
+  /* steps: +3px top and bottom, all the same height */
+  .steps{display:grid;grid-auto-rows:1fr}
+  .step{padding:36px 18px 50px}
+  /* footer */
+  .ff__lead{padding-bottom:36px}
+  .ff__mid{padding:32px 0 54px}
+  .ff__pair>div:last-child .ff__lbl{margin-bottom:9px}
+  .ff__soc{aspect-ratio:auto;height:calc((100vw - 2 * var(--pad) - 40px) / 5 - 2px)}
+  .ff__mq{padding:19px 0 11px}
+  .ff__mq span{font-size:13.2vw}.ff__mq i{width:4.4vw;height:4.4vw}
+  .ff__bot{row-gap:8px}
+}
+/* touch screens: the card button arrows move on tap, not on a passing hover */
+@media (hover:none){
+  .btn--outline:hover .chev svg,.card:hover .btn--card .chev svg{animation:none}
+  .btn--outline:active .chev svg,.card .btn--card:active .chev svg{animation:chevgo .6s cubic-bezier(.6,0,.3,1)}
+  .btn--outline:active .chev svg+svg{animation-delay:.06s}
 }
