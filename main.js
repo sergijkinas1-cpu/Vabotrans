@@ -68,7 +68,7 @@
 
   let raf = 0;
   function layout() {
-    if (mq.matches) { steps.forEach((s, i) => s.classList.toggle('is-active', i === 0)); pin.style.height = ''; return; }
+    if (mq.matches) { pin.style.height = ''; highlight(); return; }
     hook.style.left = (ROPE_X - hook.offsetWidth * HOOK_X) + 'px';
     rope.style.transform = `scaleY(${(ROPE_LEN + 8) / 100})`;
     hook.style.transform = `translate3d(0, ${ROPE_LEN}px, 0)`;
@@ -83,7 +83,14 @@
   }
   function highlight() {
     raf = 0;
-    if (mq.matches) return;
+    if (mq.matches) {
+      // mobile: no hook, the card that has crossed 60% of the screen is lit
+      const line = innerHeight * 0.6;
+      let cur = -1;
+      steps.forEach((s, i) => { if (s.getBoundingClientRect().top <= line) cur = i; });
+      steps.forEach((s, i) => s.classList.toggle('is-active', i === cur));
+      return;
+    }
     // card 01 is lit from the start; each next card lights up once the hook reaches it
     const hy = hook.getBoundingClientRect().top + hook.offsetHeight * HOOK_GRIP;
     let best = 0;
@@ -96,6 +103,17 @@
   if (hook.complete) layout(); else hook.addEventListener('load', layout);
   document.fonts && document.fonts.ready.then(layout);
 
+
+  /* ---------- Steps (mobile): cards fly in from the left one by one ---------- */
+  const stepsList = document.querySelector('.steps');
+  if (stepsList && 'IntersectionObserver' in window) {
+    stepsList.classList.add('js-steps');
+    const sio = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in'); sio.unobserve(e.target);
+    }), { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+    steps.forEach(s => sio.observe(s));
+  }
 
   /* ---------- Hero: +105 counts up on load ---------- */
   const heroCount = document.querySelector('[data-hero-count]');
@@ -133,11 +151,72 @@
   if (lf) lf.addEventListener('submit', ev => {
     ev.preventDefault();
     const name = lf.elements.name, phone = lf.elements.phone;
-    const okName = name.value.trim().length > 1, okPhone = phone.value.replace(/\D/g, '').length >= 10;
+    const okName = name.value.trim().length > 1, okPhone = phone.value.replace(/\D/g, '').length === 12;
     name.classList.toggle('is-err', !okName); phone.classList.toggle('is-err', !okPhone);
     if (!okName || !okPhone) return;
     lf.querySelector('.ff__ok').hidden = false; lf.reset();
   });
+  /* ---------- Phone mask: Ukrainian numbers only, +380 (XX) XXX-XX-XX ----------
+     Any pasted or autofilled form lands correctly: 0671234567, 380671234567,
+     +38 (067) 123 45 67, 8 067 123-45-67, 67 123 45 67 … */
+  const tel = lf && lf.elements.phone;
+  if (tel) {
+    const PREFIX = '+380 (';
+    // national 9 digits (operator code + number) from any string
+    const national = (raw, hasPrefix) => {
+      let d = raw.replace(/\D/g, '');
+      if (hasPrefix) d = d.slice(3);                 // the field's own +380
+      else if (d.startsWith('380')) d = d.slice(3);  // 380 67…
+      else if (d.startsWith('80') && d.length >= 11) d = d.slice(2); // 8 067…
+      if (d.length > 9 && d.startsWith('380')) d = d.slice(3);
+      d = d.replace(/^0+/, '');                      // 067… → 67… (no UA code starts with 0)
+      return d.slice(0, 9);
+    };
+    const format = d => {
+      let v = PREFIX + d.slice(0, 2);
+      if (d.length > 2) v += ') ' + d.slice(2, 5);
+      if (d.length > 5) v += '-' + d.slice(5, 7);
+      if (d.length > 7) v += '-' + d.slice(7, 9);
+      return v;
+    };
+    // caret goes after the same count of digits it was after before formatting
+    const caretAt = (v, n) => { let c = 0; for (let i = 0; i < v.length; i++) { if (/\d/.test(v[i]) && ++c === n) { let j = i + 1; while (j < v.length && !/\d/.test(v[j])) j++; return j; } } return v.length; };
+    const apply = (d, digitsBefore) => {
+      const v = format(d);
+      tel.value = v;
+      if (document.activeElement === tel) { const pos = digitsBefore == null ? v.length : Math.max(PREFIX.length, caretAt(v, digitsBefore)); tel.setSelectionRange(pos, pos); }
+    };
+    tel.addEventListener('focus', () => { if (!tel.value) { tel.value = PREFIX; requestAnimationFrame(() => tel.setSelectionRange(PREFIX.length, PREFIX.length)); } });
+    tel.addEventListener('blur', () => { if (national(tel.value, tel.value.startsWith('+380')) === '') tel.value = ''; });
+    tel.addEventListener('paste', e => {
+      const text = (e.clipboardData || window.clipboardData).getData('text');
+      if (!text || !/\d/.test(text)) return;
+      e.preventDefault();
+      const start = tel.selectionStart, end = tel.selectionEnd, cur = tel.value;
+      const cleanAll = start <= PREFIX.length && end >= cur.length;
+      // a whole number pasted (or pasted over everything) replaces the field
+      const pasted = national(text, false);
+      if (cleanAll || text.replace(/\D/g, '').length >= 9) { apply(pasted); tel.classList.remove('is-err'); return; }
+      const before = national(cur.slice(0, start), true), after = national(cur.slice(end), false);
+      const d = (before + text.replace(/\D/g, '') + cur.slice(end).replace(/\D/g, '')).slice(0, 9);
+      apply(d, before.length + 3 + text.replace(/\D/g, '').length);
+    });
+    tel.addEventListener('input', e => {
+      const raw = tel.value, hasPrefix = raw.startsWith('+380');
+      let d = national(raw, hasPrefix);
+      let before = hasPrefix ? raw.slice(0, tel.selectionStart).replace(/\D/g, '').length : null;
+      // backspace over a bracket/dash: remove the digit in front of it
+      if (e.inputType === 'deleteContentBackward' && tel._last && national(tel._last, true) === d && d.length) {
+        const k = Math.max(0, (before || 3) - 3);
+        if (k > 0) { d = d.slice(0, k - 1) + d.slice(k); before = before - 1; }
+      }
+      if (!d && e.inputType && e.inputType.startsWith('delete')) { tel.value = PREFIX; tel._last = tel.value; return; }
+      apply(d, before);
+      tel._last = tel.value;
+      tel.classList.remove('is-err');
+    });
+  }
+
   /* ---------- Footer: contacts row spans exactly the nav («Головна» … «Контакти») ---------- */
   const ffNav = document.querySelector('.ff__nav'), ff = document.querySelector('.ff');
   const alignRow = () => { if (!ffNav || !ff) return;

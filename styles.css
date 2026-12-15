@@ -379,3 +379,44 @@ br.m-br,.equipment__cta{display:none}
   .ff__pair{gap:27px}
   .ff__soc svg{width:30px;height:30px}
 }
+
+.ff__dev b{font-weight:inherit}
+
+/* ===== Mobile round 18 (client's mobile-only feedback; desktop untouched) ===== */
+@media (max-width:640px){
+  /* 100px between all sections */
+  :root{--gap-section:100px}
+  /* hero: no clients card, photo +50px */
+  .hero__top .clients{display:none}
+  .hero__top .h1{margin-top:24px}
+  .hero__photo{height:350px}
+  /* subheadings: full width, own line breaks, no one-word lines */
+  .sec-head__right{align-items:stretch}
+  .sec-head__text,.how__sub,.hero__sub{width:100%;text-wrap:wrap}
+  /* equipment cards: light card, colour photos, +10px between cards, button 4px lower */
+  .cards{gap:22px}
+  .card__img img{filter:none}
+  .btn--card,.card__bottom .btn--card{height:52px}
+  /* steps: +7px top and bottom, slide in from the left one by one */
+  .step{padding:33px 18px 47px}
+  .js-steps .step{opacity:0;transform:translate3d(-48px,0,0);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1),color .35s ease}
+  .js-steps .step.is-in{opacity:1;transform:none}
+  /* form title: «Залиште заявку, і ми / розрахуємо вартість оренди» */
+  .ff__title{font-size:min(31px,calc((100vw - 40px) / 13.6));line-height:1.1;text-wrap:wrap}
+  /* footer: icons +10%, everything a little tighter */
+  .ff__soc svg{width:33px;height:33px}
+  .ff__nav{gap:13px 20px}
+  .ff__info{margin-top:34px;row-gap:29px}
+  .ff__lbl{margin-bottom:10px}
+  .ff__pair .ff__lbl{margin-bottom:7px}
+  .ff__pair{gap:24px}
+  .ff__txt{line-height:1.45}
+  /* bottom row: two columns */
+  .ff__bot{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:start;gap:10px 16px;font-size:13.5px;line-height:1.35;padding-block:24px 34px}
+  .ff__copy{grid-area:1/1;padding:2px 0}.ff__pol{grid-area:2/1}.ff__off{grid-area:3/1}
+  .ff__dev{grid-area:1/2/4/3;text-align:right}
+  .ff__dev b{display:block;font-weight:400}
+}
+@media (max-width:640px) and (prefers-reduced-motion:reduce){
+  .js-steps .step{opacity:1;transform:none;transition:none}
+}
