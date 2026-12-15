@@ -149,7 +149,7 @@ ${ld}
 <!-- ============ HERO ============ -->
 <section class="hero container" id="${sec('home')}">
   <header class="header">
-    <a class="logo" href="${home ? '#home' : '/'}" aria-label="${esc(S.name)} — на головну"><img src="/assets/img/logo.svg" alt="${esc(S.brand)}" width="1248" height="684"></a>
+    <a class="logo" href="${home ? '#home' : '/'}" aria-label="${esc(S.name)} — на головну"><img src="/assets/img/logo.svg?v=2" alt="${esc(S.brand)}" width="1248" height="684"></a>
     <nav class="nav" id="nav">
 ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.header.ctaHref))}">${esc(doc.header.cta)}</a>
     </nav>
@@ -161,11 +161,11 @@ ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.heade
 
   <div class="hero__top">
     <div class="hero__left">
-      <div class="pill">
+${eqPage ? '' : `      <div class="pill">
         <span class="pill__icon" aria-hidden="true">${PIN}</span>
         ${fmt(pill)}
       </div>
-      <h1 class="h1">${fmt(h1)}</h1>
+`}      <h1 class="h1">${fmt(h1)}</h1>
       <p class="hero__sub">${fmt(sub)}</p>
     </div>
     <div class="hero__right">
