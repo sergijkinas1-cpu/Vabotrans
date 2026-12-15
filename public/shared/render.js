@@ -219,6 +219,27 @@ ${c.specs.map(s => `          <dt>${esc(s.k)}</dt><dd>${esc(s.v)}</dd>`).join('\
 </section>
 `;
 
+  /* ----- ХАРАКТЕРИСТИКИ (сторінка техніки, другий блок) ----- */
+  const specsBlock = !EC || !(EC.specsItems || []).length ? '' : `
+<!-- ============ SPECS ============ -->
+<section class="sx container section" id="${sec('specs')}">
+  <div class="sec-head">
+    <h2 class="h2 sec-head__title">${fmt(EC.specsTitle)}</h2>
+    <div class="sec-head__right">
+      <p class="sec-head__text">${fmt(EC.specsText)}</p>
+      <a class="btn btn--lime btn--sm" href="${esc(link(E.btnHref))}">${esc(E.btn)}</a>
+    </div>
+  </div>
+  <div class="sx__grid">
+${EC.specsItems.map(it => `    <article class="sx__item">
+      ${img(it.photo, o, { alt: `${plain(it.label)} ${plain(it.value)}`, w: 1240, h: 1054, sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}
+      <div class="sx__plate"><div class="sx__k">${esc(it.label)}</div><div class="sx__v">${esc(it.value)}</div></div>
+    </article>`).join('\n')}
+  </div>
+  <a class="btn btn--lime equipment__cta" href="${esc(link(E.btnHref))}">${esc(E.btn)}</a>
+</section>
+`;
+
   /* ----- ЕТАПИ ----- */
   const W = doc.how;
   const how = !W.show || is404 || eqPage ? '' : `
@@ -315,7 +336,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
 </body>
 </html>`;
 
-  return head + hero + equipment + how + about + geo + footer;
+  return head + hero + specsBlock + equipment + how + about + geo + footer;
 
   function num(v) { const d = String(v ?? '').replace(/\D/g, ''); return d || '0'; }
 }

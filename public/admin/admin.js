@@ -365,7 +365,7 @@ function listField(f, obj, sec, ctx) {
     wrap.replaceChildren(h('div', { class: 'f__l' }, h('span', null, f.label), h('span', { class: 'f__c' }, f.fixed ? '' : `${arr.length} з ${f.max}`)),
       h('div', { class: 'ls' }, items),
       f.fixed ? null : h('div', { class: 'ls__add' },
-        h('button', { class: 'b b--ghost b--sm', disabled: arr.length >= f.max, onclick: () => { arr.push(clone(arr[arr.length - 1])); S.open[key + '.' + (arr.length - 1)] = true; draw(); changed(); } }, '+ Додати ' + f.itemName),
+        h('button', { class: 'b b--ghost b--sm', disabled: arr.length >= f.max, onclick: () => { arr.push(arr.length ? clone(arr[arr.length - 1]) : Object.fromEntries(f.fields.map(x => [x.k, x.type === 'list' ? [] : x.type === 'toggle' ? true : ''])));  S.open[key + '.' + (arr.length - 1)] = true; draw(); changed(); } }, '+ Додати ' + f.itemName),
         h('span', { class: 'ls__note' }, arr.length >= f.max ? `Більше ${f.max} не вміщується в дизайн.` : 'Новий пункт створюється копією останнього. Видалені пункти зникнуть із сайту після «Опублікувати».')));
   };
   draw();

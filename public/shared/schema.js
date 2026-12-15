@@ -41,7 +41,14 @@ export const SECTIONS = [
       { k: 'slug', type: 'text', label: 'Адреса сторінки техніки', max: 60, hint: 'Латиницею, наприклад orenda-avtokraniv. Порожньо — сторінки немає. Пункти меню з такою самою назвою теж ведуть на неї.' },
       { k: 'pageTitle', type: 'area', label: 'Сторінка: заголовок', max: 60, rows: 2, hint: BR },
       { k: 'pageSub', type: 'area', label: 'Сторінка: текст під заголовком', max: 140, rows: 3, hint: BR },
-      { k: 'pagePhoto', type: 'image', label: 'Сторінка: фото на головному екрані', crop: [2800, 1048], hint: 'На телефоні показується середина фото.' }
+      { k: 'pagePhoto', type: 'image', label: 'Сторінка: фото на головному екрані', crop: [2800, 1048], hint: 'На телефоні показується середина фото.' },
+      { k: 'specsTitle', type: 'area', label: 'Сторінка: заголовок блоку характеристик', max: 50, rows: 2, hint: BR },
+      { k: 'specsText', type: 'area', label: 'Сторінка: текст біля заголовка характеристик', max: 140, rows: 3, hint: BR },
+      { k: 'specsItems', type: 'list', label: 'Сторінка: характеристики', min: 0, max: 3, itemTitle: 'label', itemName: 'характеристику', hint: 'Блок з’являється другим на сторінці техніки, коли тут є хоча б одна характеристика. Кнопка в ньому та сама, що в блоці «Техніка».', fields: [
+        { k: 'photo', type: 'image', label: 'Фото', crop: [1240, 1054] },
+        { k: 'label', type: 'text', label: 'Назва', max: 30 },
+        { k: 'value', type: 'text', label: 'Значення', max: 24 }
+      ] }
     ] }
   ] },
   { id: 'how', title: 'З нами ви можете бути спокійні', anchor: '#about', toggle: true, fields: [
