@@ -6,7 +6,7 @@ const nb = s => s.replace(/&nbsp;/g, ' ');
 const deep = v => typeof v === 'string' ? nb(v) : Array.isArray(v) ? v.map(deep)
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v;
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 export const DEFAULTS = deep({
   v: SCHEMA_VERSION,
@@ -153,7 +153,7 @@ export const DEFAULTS = deep({
     pill: 'Працюємо {у місті} та&nbsp;{області}',
     title: 'Оренда спецтехніки \n{у місті}',
     sub: 'Доставляємо автокрани, екскаватори, \nавтовишки та&nbsp;іншу спецтехніку [т]на об’єкт {у місті}',
-    address: '{місто}, та\n{область}',
+    address: '{місто} та\n{область}',
     about: 'VaboTrans&nbsp;— компанія з&nbsp;оренди спецтехніки {у місті} та&nbsp;по&nbsp;всій Україні. Надаємо автокрани, екскаватори та&nbsp;автовишки з&nbsp;досвідченими операторами для&nbsp;будівництва, монтажу, земляних і&nbsp;висотних робіт.'
   },
   cities: [

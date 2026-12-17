@@ -213,6 +213,7 @@ function upgrade(doc) {
   if (v < 4) upgrade4(doc, v);
   if (v < 5) upgrade5(doc);
   if (v < 6) upgrade6(doc);
+  if (v < 7 && doc.cityTpl && norm(doc.cityTpl.address) === '{місто}, та {область}') doc.cityTpl.address = DEFAULTS.cityTpl.address;
   return doc;
 }
 function upgrade4(doc, v) {
