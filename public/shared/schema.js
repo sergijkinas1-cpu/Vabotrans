@@ -223,6 +223,11 @@ function upgrade(doc) {
   if (v < 9 && doc.site && String(doc.site.address).replace(/\s+/g, ' ').trim() === 'По всій Україні') doc.site.address = DEFAULTS.site.address;
   // версія 10: довший підпис картки автовишок
   if (v < 10) (doc.equipment?.cards || []).forEach(c => { if (c.slug === 'orenda-avtovyshok' && norm(c.sub) === 'Для робіт на висоті') c.sub = 'Для монтажних робіт на висоті'; });
+  // версія 11: новий номер телефону скрізь, і в посиланнях Viber / WhatsApp
+  if (v < 11 && doc.site) {
+    if (String(doc.site.phone).replace(/\D/g, '') === '380672145839') doc.site.phone = DEFAULTS.site.phone;
+    (doc.site.socials || []).forEach(x => { if (typeof x.url === 'string') x.url = x.url.replace(/380672145839/g, '380972303535'); });
+  }
   return doc;
 }
 function upgrade4(doc, v) {

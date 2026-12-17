@@ -6,22 +6,22 @@ const nb = s => s.replace(/&nbsp;/g, ' ');
 const deep = v => typeof v === 'string' ? nb(v) : Array.isArray(v) ? v.map(deep)
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v;
 
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 export const DEFAULTS = deep({
   v: SCHEMA_VERSION,
   site: {
     name: 'VaboTrans',
     brand: 'Vabo Logistics',
-    phone: '+380 (67) 214-58-39',
+    phone: '+380 (97) 230 35 35',
     address: 'По всій Україні',
     city: 'Львів',
     region: 'Львівська область',
     schedule: 'Пн–Нд, 10:00–19:00',
     socials: [
       { k: 'telegram', show: true, url: 'https://t.me/' },
-      { k: 'viber', show: true, url: 'viber://chat?number=%2B380672145839' },
-      { k: 'whatsapp', show: true, url: 'https://wa.me/380672145839' },
+      { k: 'viber', show: true, url: 'viber://chat?number=%2B380972303535' },
+      { k: 'whatsapp', show: true, url: 'https://wa.me/380972303535' },
       { k: 'instagram', show: true, url: 'https://instagram.com/' },
       { k: 'facebook', show: true, url: 'https://facebook.com/' }
     ],
