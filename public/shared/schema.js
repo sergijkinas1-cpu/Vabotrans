@@ -214,6 +214,8 @@ function upgrade(doc) {
   if (v < 5) upgrade5(doc);
   if (v < 6) upgrade6(doc);
   if (v < 7 && doc.cityTpl && norm(doc.cityTpl.address) === '{місто}, та {область}') doc.cityTpl.address = DEFAULTS.cityTpl.address;
+  // версія 8: нове головне фото сторінки автовишок (вантажівка з вишкою)
+  if (v < 8) (doc.equipment?.cards || []).forEach(c => { if (c.pagePhoto === '/assets/img/hero-avtovyshky.webp') c.pagePhoto = '/assets/img/hero-avtovyshky-2.webp'; });
   return doc;
 }
 function upgrade4(doc, v) {

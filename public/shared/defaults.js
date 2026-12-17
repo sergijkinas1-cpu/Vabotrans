@@ -6,7 +6,7 @@ const nb = s => s.replace(/&nbsp;/g, ' ');
 const deep = v => typeof v === 'string' ? nb(v) : Array.isArray(v) ? v.map(deep)
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v;
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 export const DEFAULTS = deep({
   v: SCHEMA_VERSION,
@@ -79,7 +79,7 @@ export const DEFAULTS = deep({
           { photo: '/assets/img/spec-ex-bucket.jpg', label: 'Об’єм ковша', value: 'до 2 м³' }
         ] },
       { photo: '/assets/img/card-avtovyshky.jpg', title: 'Автовишки', sub: 'Для робіт на висоті', btn: 'Переглянути', href: '#contacts',
-        slug: 'orenda-avtovyshok', pageTitle: 'Оренда автовишок \nпо всій Україні', pageSub: 'Автовишки для робіт на&nbsp;висоті \nз&nbsp;оператором прямо на об’єкт', pagePhoto: '/assets/img/hero-avtovyshky.webp',
+        slug: 'orenda-avtovyshok', pageTitle: 'Оренда автовишок \nпо всій Україні', pageSub: 'Автовишки для робіт на&nbsp;висоті \nз&nbsp;оператором прямо на об’єкт', pagePhoto: '/assets/img/hero-avtovyshky-2.webp',
         specsTitle: 'Характеристики [к]автовишок', specsText: 'Підберемо автовишку під висоту, [к]вагу в&nbsp;кошику й&nbsp;доступ до&nbsp;об’єкта',
         specsItems: [
           { photo: '/assets/img/spec-lift-height.jpg', label: 'Робоча висота', value: 'до 45 м' },
