@@ -500,3 +500,18 @@ br.m-br,.equipment__cta{display:none}
   .card .card__sub{margin-bottom:20px}
   .card .card__bottom{margin-top:20px}
 }
+
+/* ===== 404 ===== */
+.nf{margin-top:72px;padding-bottom:40px}
+.nf__code{font:500 clamp(110px,16vw,220px)/.8 'Roboto',var(--font);letter-spacing:-.04em;color:var(--lime)}
+.nf__title{margin-top:28px}
+.nf__txt{margin-top:20px;max-width:560px;font-size:18px;line-height:1.45;color:#575757}
+.nf__btns{display:flex;flex-wrap:wrap;gap:16px;margin-top:36px}
+.nf__links{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:44px;font-size:16px}
+.nf__link{color:#333;text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:2px;text-underline-offset:5px;transition:color .3s}
+.nf__link:hover{color:#8f8f8f}
+@media (max-width:640px){
+  .nf{margin-top:44px}
+  .nf__txt{font-size:16px}
+  .nf__btns .btn{flex:1 1 100%}
+}
