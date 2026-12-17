@@ -74,9 +74,3 @@ export function nearby(doc, city, n = 12) {
   return scored.slice(0, n).map(x => x[1]);
 }
 
-// Області, що мають свою сторінку: увімкнені в адмінці (у їхньому порядку) або з видимими містами.
-export function activeOblasts(doc) {
-  const vis = visibleCities(doc);
-  const on = (doc.oblasts || []).map(oblastBySlug).filter(Boolean);
-  return [...on, ...OBLASTS.filter(o => !on.includes(o) && vis.some(c => c.oblast === o.slug))];
-}

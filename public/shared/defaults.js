@@ -154,15 +154,9 @@ export const DEFAULTS = deep({
     title: 'Оренда спецтехніки \n{у місті}',
     sub: 'Доставляємо автокрани, екскаватори, \nавтовишки та&nbsp;іншу спецтехніку [т]на об’єкт {у місті}',
     address: '{місто}, та\n{область}',
-    oblPill: 'Працюємо {в області}',
-    oblAddress: '{область}',
     about: 'VaboTrans&nbsp;— компанія з&nbsp;оренди спецтехніки {у місті} та&nbsp;по&nbsp;всій Україні. Надаємо автокрани, екскаватори та&nbsp;автовишки з&nbsp;досвідченими операторами для&nbsp;будівництва, монтажу, земляних і&nbsp;висотних робіт.'
   },
   cities: [
     { id: 'lviv', name: 'Львів', loc: 'у Львові', oblast: 'lvivska-oblast', slug: 'lviv', show: true, featured: true, lat: 49.8397, lng: 24.0297 }
-  ],
-  // окремі сторінки областей (з заходу до центру)
-  oblasts: ['lvivska-oblast', 'volynska-oblast', 'zakarpatska-oblast', 'ivano-frankivska-oblast', 'ternopilska-oblast', 'rivnenska-oblast',
-    'chernivetska-oblast', 'khmelnytska-oblast', 'zhytomyrska-oblast', 'vinnytska-oblast', 'kyivska-oblast', 'cherkaska-oblast',
-    'kirovohradska-oblast', 'poltavska-oblast', 'chernihivska-oblast']
+  ]
 });

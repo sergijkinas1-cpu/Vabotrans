@@ -127,9 +127,7 @@ export const SECTIONS = [
     { k: 'title', type: 'area', label: 'Заголовок', max: 70, rows: 2, hint: TPL + ' ' + BR },
     { k: 'sub', type: 'area', label: 'Текст під заголовком', max: 160, rows: 3, hint: TPL },
     { k: 'about', type: 'area', label: 'Перший абзац у блоці «Про нас»', max: 340, rows: 4, hint: TPL },
-    { k: 'address', type: 'area', label: 'Адреса внизу сайту', max: 70, rows: 2, hint: 'Замість {місто} підставиться «Стрий», замість {область} — «Львівська область».' },
-    { k: 'oblPill', type: 'text', label: 'Плашка на сторінці області', max: 70, hint: 'Замість {в області} підставиться, наприклад, «у Волинській області».' },
-    { k: 'oblAddress', type: 'area', label: 'Адреса внизу на сторінці області', max: 70, rows: 2, hint: 'Замість {область} підставиться «Волинська область».' }
+    { k: 'address', type: 'area', label: 'Адреса внизу сайту', max: 70, rows: 2, hint: 'Замість {місто} підставиться «Стрий», замість {область} — «Львівська область».' }
   ] }
 ];
 
@@ -227,7 +225,6 @@ function upgrade4(doc, v) {
   const p0 = doc.about?.paragraphs?.[0];
   if (p0 && norm(p0.text) === V1.about) p0.text = DEFAULTS.about.paragraphs[0].text;
   if (!Array.isArray(doc.cities) || !doc.cities.length) doc.cities = DEFAULTS.cities;
-  if (!Array.isArray(doc.oblasts)) doc.oblasts = DEFAULTS.oblasts;
 }
 // Версія 5: «Підйомники» стають «Автовишками» (назви, тексти, сторінка й адреса).
 const LIFT = [[/Автовишки та(&nbsp;|\u00a0| )підйомники для робіт \n?на(&nbsp;|\u00a0| )висоті /g, 'Автовишки для робіт на&nbsp;висоті \n'], [/Автовишки та(&nbsp;|\u00a0| )підйомники/g, 'Автовишки'], [/Підйомників/g, 'Автовишок'], [/підйомників/g, 'автовишок'], [/Підйомники/g, 'Автовишки'], [/підйомники/g, 'автовишки'], [/Підйомник/g, 'Автовишку'], [/підйомник/g, 'автовишку']];
@@ -277,8 +274,6 @@ export function clean(doc) {
     }
     used.add(c.slug); return true;
   });
-  const okObl = new Set(OBLASTS.map(o => o.slug));
-  out.oblasts = [...new Set((Array.isArray(doc.oblasts) ? doc.oblasts : []).filter(x => okObl.has(x)))];
   return out;
 }
 export const migrate = clean;

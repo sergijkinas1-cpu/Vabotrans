@@ -1,5 +1,5 @@
 // Єдиний код рендеру сторінок. Ним користуються і сервер (сайт), і адмінка (живий перегляд).
-import { HUB, oblastBySlug, cityPath, oblastPath, visibleCities, activeOblasts } from './geo.js';
+import { HUB, oblastBySlug, cityPath } from './geo.js';
 import { safeUrl, safeImg } from './schema.js';
 
 /* ---------- текст ---------- */
@@ -58,21 +58,15 @@ export function resolve(doc, path) {
     const i = (doc.equipment?.cards || []).findIndex(c => c.slug && c.slug === p[0]);
     if (i >= 0) return { type: 'equipment', path, card: i };
   }
-  const vis = visibleCities(doc);
-  const act = activeOblasts(doc);
-  if (p.length === 1 && p[0] === HUB) return vis.length || act.length ? { type: 'hub', path } : null;
+  // лише сторінки міст; область — це підпис біля міста, окремих сторінок областей немає
   if (p.length === 1) {
     const city = (doc.cities || []).find(c => c.slug === p[0]);
     if (city) { const ob = oblastBySlug(city.oblast); if (ob) return { type: 'city', path, oblast: ob, city, hidden: !city.show }; }
-    const obl = oblastBySlug(p[0]);
-    return obl && act.includes(obl) ? { type: 'oblast', path, oblast: obl } : null;
+    return null;
   }
   // старі довгі адреси /orenda-spetstekhniky/<область>/<місто> ведуть на нові короткі
-  if (p[0] === HUB && p.length <= 3) {
-    const obl = oblastBySlug(p[1]);
-    if (!obl) return null;
-    if (p.length === 2) return act.includes(obl) ? { type: 'redirect', to: oblastPath(obl) } : null;
-    const city = (doc.cities || []).find(c => c.oblast === obl.slug && c.slug === p[2]);
+  if (p[0] === HUB && p.length === 3) {
+    const city = (doc.cities || []).find(c => c.oblast === p[1] && c.slug === p[2]);
     return city && city.show ? { type: 'redirect', to: cityPath(city) } : null;
   }
   return null;
@@ -95,8 +89,8 @@ export function render(doc, route, o = {}) {
     : { name: 'Україна', loc: 'у містах України', oblName: 'Україна', oblLoc: 'по всій Україні' };
   const geoPage = route.type === 'city' || route.type === 'oblast';
   const T = doc.cityTpl;
-  const pill = route.type === 'oblast' ? tpl(T.oblPill, ctx) : geoPage ? tpl(T.pill, ctx) : H.pill;
-  const h1 = is404 ? 'Сторінку не знайдено' : route.type === 'city' && route.city.h1 ? route.city.h1 : geoPage || route.type === 'hub' ? tpl(T.title, ctx) : H.title;
+  const pill = geoPage ? tpl(T.pill, ctx) : H.pill;
+  const h1 = is404 ? 'Сторінку не знайдено' : route.type === 'city' && route.city.h1 ? route.city.h1 : geoPage ? tpl(T.title, ctx) : H.title;
   const sub = is404 ? 'Можливо, адресу змінено. Почніть з головної сторінки або залиште заявку.' : geoPage ? tpl(T.sub, ctx) : H.sub;
   const paragraphs = doc.about.paragraphs.map(p => p.text);
   if (geoPage) paragraphs[0] = tpl(T.about, ctx);
@@ -113,7 +107,6 @@ export function render(doc, route, o = {}) {
   const where = route.type === 'city' ? (route.city.loc || route.city.name) : route.oblast ? route.oblast.loc : 'по всій Україні';
   const title = is404 ? `Сторінку не знайдено | ${S.name}`
     : legal ? `${plain(LT)} | ${S.name}`
-    : route.type === 'hub' ? `Оренда спецтехніки у містах України | ${S.name}`
     : home ? `Оренда спецтехніки по всій Україні | ${S.name}`
     : eqPage ? `Оренда ${gen(plain(EC.title).toLowerCase())} по всій Україні | ${S.name}`
     : `Оренда спецтехніки ${where}: автокрани, екскаватори | ${S.name}`;
@@ -418,8 +411,7 @@ function jsonld(doc, route, { base, canonical, title, desc, ctx }) {
     const c = doc.equipment.cards[route.card];
     graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Головна', base + '/'], [plain(c.title), canonical]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
   } else if (route.type !== 'home') {
-    const items = [['Головна', base + '/'], ['Оренда спецтехніки', `${base}/${HUB}`]];
-    if (route.oblast) items.push([route.oblast.name, base + oblastPath(route.oblast)]);
+    const items = [['Головна', base + '/']];
     if (route.city) items.push([route.city.name, base + cityPath(route.city)]);
     graph.push({ '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
   }
