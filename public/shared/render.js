@@ -164,7 +164,6 @@ ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.heade
     </a>
     <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
   </header>`;
-  const eqLinks = doc.equipment.cards.filter(c => c.slug).map(c => `<a class="nf__link" href="/${esc(c.slug)}">${esc(plain(c.title))}</a>`).join('');
   const hero = is404 ? `
 <!-- ============ 404 ============ -->
 <section class="hero container hero--doc" id="${sec('home')}">
@@ -173,9 +172,8 @@ ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.heade
 <main class="nf container section" id="notfound">
   <div class="nf__code" aria-hidden="true">404</div>
   <h1 class="h1 nf__title">Сторінку не знайдено</h1>
-  <p class="nf__txt">Можливо, адресу змінено або в ній помилка. Перейдіть на головну, оберіть техніку або залиште заявку, і ми передзвонимо.</p>
-  <div class="nf__btns"><a class="btn btn--lime" href="/">На головну</a><a class="btn btn--outline" href="#contacts" data-frame="btn" data-cut="12"><span>${esc(doc.header.cta)}</span>${CHEV}</a></div>
-  ${eqLinks ? `<nav class="nf__links" aria-label="Техніка">${eqLinks}</nav>` : ''}
+  <p class="nf__txt">Можливо, адресу змінено або в ній помилка. Почніть з головної сторінки.</p>
+  <a class="btn btn--lime nf__btn" href="/">На головну</a>
 </main>
 ` : legal ? `
 <!-- ============ ДОКУМЕНТ ============ -->
