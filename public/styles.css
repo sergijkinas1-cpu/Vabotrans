@@ -486,16 +486,18 @@ br.m-br,.equipment__cta{display:none}
 @media (max-width:640px){.sx__grid{gap:12px;margin-top:24px}.sx .sec-head__title{font-size:34px}.sx__v{font-size:30px}}
 
 
-/* Картки техніки (варіант Б): назва й опис над фото по центру, кнопка під фото по центру */
-.card{align-items:center;text-align:center}
-.card .card__title{margin-top:0}
-.card .card__sub{margin-bottom:24px}
-.card__img{width:100%}
-.card .card__bottom{width:100%;justify-content:center;margin-top:24px}
-@media (max-width:900px){
-  .card .card__sub{margin-bottom:20px}
-  .card .card__bottom{margin-top:20px}
+/* Картки техніки: фото зверху, під ним назва й опис зліва, кнопка справа (мобільна: кнопка на всю ширину) */
+.card{display:grid;grid-template-columns:1fr auto;grid-template-areas:"img img" "t b" "s b";align-items:center;column-gap:16px}
+.card .card__img{grid-area:img;width:100%;margin-bottom:24px}
+.card .card__title{grid-area:t;margin:0}
+.card .card__sub{grid-area:s;margin:4px 0 0}
+.card .card__bottom{grid-area:b;width:auto;margin:0}
+@media (max-width:640px){
+  .card{grid-template-columns:1fr;grid-template-areas:"img" "t" "s" "b"}
+  .card .card__img{margin-bottom:20px}
+  .card .card__bottom{margin-top:18px;width:100%}
 }
+
 
 /* ===== 404 ===== */
 .nf{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin-top:0;min-height:calc(100vh - 100px);min-height:calc(100svh - 100px);padding-block:40px 140px}

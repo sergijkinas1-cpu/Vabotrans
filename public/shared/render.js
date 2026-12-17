@@ -246,9 +246,9 @@ ${eqPage ? '' : `      <div class="pill">
     ? `<span class="d-txt">${fmt(E.title)}</span><span class="m-txt">${fmt(E.titleMobile)}</span>` : fmt(E.title);
   const cards = E.cards.map(c => `
     <article class="card" data-frame="tab">
+      <div class="card__img">${img(c.photo, o, { lazy: false, alt: `${plain(c.title)} — оренда ${where}`, w: 1240, h: 750, sizes: '(max-width:640px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}</div>
       <h3 class="card__title">${fmt(c.title)}</h3>
       <p class="card__sub">${fmt(c.sub)}</p>
-      <div class="card__img">${img(c.photo, o, { lazy: false, alt: `${plain(c.title)} — оренда ${where}`, w: 1240, h: 750, sizes: '(max-width:640px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}</div>
       <div class="card__bottom">
         <a class="btn btn--outline btn--card" href="${esc(cardHref(c))}" data-frame="btn" data-cut="9"><span>${esc(c.btn)}</span>${CHEV}</a>
       </div>

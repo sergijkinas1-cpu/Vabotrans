@@ -221,6 +221,8 @@ function upgrade(doc) {
   if (v < 8) (doc.equipment?.cards || []).forEach(c => { if (c.pagePhoto === '/assets/img/hero-avtovyshky.webp') c.pagePhoto = '/assets/img/hero-avtovyshky-2.webp'; });
   // версія 9: «По всій Україні» у футері в один рядок
   if (v < 9 && doc.site && String(doc.site.address).replace(/\s+/g, ' ').trim() === 'По всій Україні') doc.site.address = DEFAULTS.site.address;
+  // версія 10: довший підпис картки автовишок
+  if (v < 10) (doc.equipment?.cards || []).forEach(c => { if (c.slug === 'orenda-avtovyshok' && norm(c.sub) === 'Для робіт на висоті') c.sub = 'Для монтажних робіт на висоті'; });
   return doc;
 }
 function upgrade4(doc, v) {
