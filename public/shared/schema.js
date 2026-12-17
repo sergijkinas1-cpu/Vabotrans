@@ -219,6 +219,8 @@ function upgrade(doc) {
   if (v < 7 && doc.cityTpl && norm(doc.cityTpl.address) === '{місто}, та {область}') doc.cityTpl.address = DEFAULTS.cityTpl.address;
   // версія 8: нове головне фото сторінки автовишок (вантажівка з вишкою)
   if (v < 8) (doc.equipment?.cards || []).forEach(c => { if (c.pagePhoto === '/assets/img/hero-avtovyshky.webp') c.pagePhoto = '/assets/img/hero-avtovyshky-2.webp'; });
+  // версія 9: «По всій Україні» у футері в один рядок
+  if (v < 9 && doc.site && String(doc.site.address).replace(/\s+/g, ' ').trim() === 'По всій Україні') doc.site.address = DEFAULTS.site.address;
   return doc;
 }
 function upgrade4(doc, v) {

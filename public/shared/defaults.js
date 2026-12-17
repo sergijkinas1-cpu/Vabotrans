@@ -6,7 +6,7 @@ const nb = s => s.replace(/&nbsp;/g, ' ');
 const deep = v => typeof v === 'string' ? nb(v) : Array.isArray(v) ? v.map(deep)
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v;
 
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 export const DEFAULTS = deep({
   v: SCHEMA_VERSION,
@@ -14,7 +14,7 @@ export const DEFAULTS = deep({
     name: 'VaboTrans',
     brand: 'Vabo Logistics',
     phone: '+380 (67) 214-58-39',
-    address: 'По всій\nУкраїні',
+    address: 'По всій Україні',
     city: 'Львів',
     region: 'Львівська область',
     schedule: 'Пн–Нд, 10:00–19:00',

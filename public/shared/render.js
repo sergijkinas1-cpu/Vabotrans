@@ -66,6 +66,13 @@ export function resolve(doc, path) {
     if (city) { const ob = oblastBySlug(city.oblast); if (ob) return { type: 'city', path, oblast: ob, city, hidden: !city.show }; }
     return null;
   }
+  // сторінка техніки в місті: /<місто>/<техніка>
+  if (p.length === 2) {
+    const city = (doc.cities || []).find(c => c.slug === p[0]);
+    const i = (doc.equipment?.cards || []).findIndex(c => c.slug && c.slug === p[1]);
+    const ob = city && oblastBySlug(city.oblast);
+    if (ob && i >= 0) return { type: 'equipment', path, card: i, oblast: ob, city, hidden: !city.show };
+  }
   // старі довгі адреси /orenda-spetstekhniky/<область>/<місто> ведуть на нові короткі
   if (p[0] === HUB && p.length === 3) {
     const city = (doc.cities || []).find(c => c.oblast === p[1] && c.slug === p[2]);
@@ -85,7 +92,11 @@ export function render(doc, route, o = {}) {
   const L = doc.legal, LT = cityList ? doc.cityTpl.listTitle : legal ? L[route.legal + 'Title'] : '';
   const EC = eqPage ? doc.equipment.cards[route.card] : null;
   // сторінка техніки: головний екран як на головній, свої заголовок, текст і фото
-  const H = EC ? { ...doc.hero, title: EC.pageTitle || doc.hero.title, sub: EC.pageSub || doc.hero.sub, photo: EC.pagePhoto || doc.hero.photo, btn: doc.header.cta, btnHref: doc.header.ctaHref } : doc.hero;
+  const H = EC ? { ...doc.hero, title: inCity(EC.pageTitle || doc.hero.title), sub: inCity(EC.pageSub || doc.hero.sub), photo: EC.pagePhoto || doc.hero.photo, btn: doc.header.cta, btnHref: doc.header.ctaHref } : doc.hero;
+  // у місті кожна згадка «по всій Україні» стає «у Львові»
+  function inCity(t) { return route.city ? String(t || '').replace(/по(?:&nbsp;|\s)+всій(?:&nbsp;|\s)+Україні/g, route.city.loc || route.city.name) : t; }
+  const cityHome = route.type === 'city';
+  const homePath = route.city ? cityPath(route.city) : '/';
   const nameNoun = route.city ? route.city.name : route.oblast ? route.oblast.name : S.city;
   const ctx = route.city ? { name: route.city.name, loc: route.city.loc || route.city.name, oblName: route.oblast.name, oblLoc: route.oblast.loc }
     : route.oblast ? { name: route.oblast.name, loc: route.oblast.loc, oblName: route.oblast.name, oblLoc: route.oblast.loc }
@@ -96,34 +107,40 @@ export function render(doc, route, o = {}) {
   const h1 = is404 ? 'Сторінку не знайдено' : route.type === 'city' && route.city.h1 ? route.city.h1 : geoPage ? tpl(T.title, ctx) : H.title;
   const sub = is404 ? 'Можливо, адресу змінено. Почніть з головної сторінки або залиште заявку.' : geoPage ? tpl(T.sub, ctx) : H.sub;
   const paragraphs = doc.about.paragraphs.map(p => p.text);
-  if (geoPage) paragraphs[0] = tpl(T.about, ctx);
+  if (route.city) paragraphs[0] = tpl(T.about, ctx);
   if (route.type === 'city' && route.city.text) paragraphs.splice(1, 0, route.city.text);
-  const link = h => { h = safeUrl(h); if (!home && h === '#home') return '/'; if ((eqPage || legal) && h.startsWith('#') && h !== '#contacts' && h.length > 1) return '/' + h; return h; };
+  const link = h => { h = safeUrl(h); if (!home && !cityHome && h === '#home') return homePath; if ((eqPage || legal) && h.startsWith('#') && h !== '#contacts' && h.length > 1) return homePath + h; return h; };
   // картка з власною сторінкою веде на неї; пункт меню з назвою картки — теж
-  const pageOf = c => c && c.slug ? '/' + c.slug : '';
+  const pageOf = c => c && c.slug ? (route.city ? homePath + '/' : '/') + c.slug : '';
   const cardHref = c => pageOf(c) || link(c.href);
   const navHref = n => { const c = /^#(equipment)?$/.test(String(n.href || '').trim()) && doc.equipment.cards.find(x => x.slug && plain(x.title).toLowerCase() === plain(n.label).toLowerCase()); return c ? pageOf(c) : link(n.href); };
   const sec = id => id; // ідентифікатори блоків для якорів і для перегляду в адмінці
 
   /* ----- SEO ----- */
   const phone = S.phone;
-  const where = route.type === 'city' ? (route.city.loc || route.city.name) : route.oblast ? route.oblast.loc : 'по всій Україні';
+  const where = route.city ? (route.city.loc || route.city.name) : route.oblast ? route.oblast.loc : 'по всій Україні';
   const title = is404 ? `Сторінку не знайдено | ${S.name}`
     : legal ? `${plain(LT)} | ${S.name}`
     : home ? `Оренда спецтехніки по всій Україні | ${S.name}`
-    : eqPage ? `Оренда ${gen(plain(EC.title).toLowerCase())} по всій Україні | ${S.name}`
+    : eqPage ? `Оренда ${gen(plain(EC.title).toLowerCase())} ${where} | ${S.name}`
     : `Оренда спецтехніки ${where}: автокрани, екскаватори | ${S.name}`;
   const kinds = doc.equipment.cards.map(c => plain(c.title).toLowerCase()).filter(Boolean);
   const desc = cityList ? plain(doc.cityTpl.listIntro).slice(0, 160)
     : legal ? legalPlain(L[route.legal]).slice(0, 160).replace(/\s+\S*$/, '') + '…'
-    : eqPage ? `${plain(EC.pageSub || EC.sub)}. Працюємо по всій Україні. ☎ ${phone}`
+    : eqPage ? `${plain(inCity(EC.pageSub || EC.sub))}. Працюємо ${where}. ☎ ${phone}`
     : home ? `Оренда ${kinds.map(gen).join(', ')} та іншої спецтехніки з доставкою на об’єкт по всій Україні. ☎ ${phone}`
     : `Оренда ${list(kinds.map(gen))} ${where} з доставкою на об’єкт. Техніка з оператором, погодинна оплата, заявки 24/7. ☎ ${phone}`;
   const base = (o.siteUrl || '').replace(/\/$/, '');
   const canonical = base + route.path;
   const noindex = is404 || route.hidden || o.noindex;
   const ogImg = base + (safeImg(H.photo).startsWith('/') ? safeImg(H.photo) : '') || safeImg(H.photo);
-  const ld = is404 ? '' : `<script type="application/ld+json">${jsonld(doc, route, { base, canonical, title, desc, ctx })}</script>`;
+  // хлібні крихти: видимі на всіх сторінках, крім головної, і ті самі в розмітці для Google
+  const crumbs = home || is404 ? [] : [['Головна', '/']];
+  if (legal) crumbs.push([plain(LT), route.path]);
+  else if (route.city) { crumbs.push([plain(T.listTitle), '/' + CITIES_PATH], [route.city.name, homePath]); if (EC) crumbs.push([plain(EC.title), route.path]); }
+  else if (EC) crumbs.push([plain(EC.title), route.path]);
+  const crumbsHtml = crumbs.length ? `<nav class="crumbs" aria-label="Хлібні крихти"><ol>${crumbs.map(([n, u], i) => i === crumbs.length - 1 ? `<li><span aria-current="page">${esc(n)}</span></li>` : `<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('')}</ol></nav>` : '';
+  const ld = is404 ? '' : `<script type="application/ld+json">${jsonld(doc, route, { base, canonical, title, desc, ctx, crumbs })}</script>`;
 
   const heroSizes = '(max-width:640px) 940px, (max-width:1440px) calc(100vw - 40px), 1400px';
   const heroSet = srcset(safeImg(H.photo), o);
@@ -159,7 +176,7 @@ ${ld}
   /* ----- HERO ----- */
   const navHtml = doc.header.nav.map(n => `      <a href="${esc(navHref(n))}">${esc(n.label)}</a>\n`).join('');
   const headerHtml = `<header class="header">
-    <a class="logo" href="${home ? '#home' : '/'}" aria-label="${esc(S.name)} — на головну"><img src="/assets/img/logo.svg?v=2" alt="${esc(S.brand)}" width="1248" height="684"></a>
+    <a class="logo" href="${home || cityHome ? '#home' : homePath}" aria-label="${esc(S.name)} — на головну"><img src="/assets/img/logo.svg?v=2" alt="${esc(S.brand)}" width="1248" height="684"></a>
     <nav class="nav" id="nav">
 ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.header.ctaHref))}">${esc(doc.header.cta)}</a>
     </nav>
@@ -185,7 +202,7 @@ ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.heade
   ${headerHtml}
 </section>
 <main class="legal container section" id="legal">
-  <nav class="legal__crumbs" aria-label="Навігація"><a href="/">Головна</a><span>/</span><span>${esc(plain(LT))}</span></nav>
+  ${crumbsHtml}
   <h1 class="h2 legal__title">${esc(LT)}</h1>
   ${cityList ? citiesHtml(doc) : `${L[route.legal + 'Date'] ? `<p class="legal__date">${esc(L[route.legal + 'Date'])}</p>` : ''}
   <div class="legal__body">${legalHtml(L[route.legal])}</div>`}
@@ -194,7 +211,8 @@ ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.heade
 <!-- ============ HERO ============ -->
 <section class="hero container${eqPage ? ' hero--eq' : ''}" id="${sec('home')}">
   ${headerHtml}
-
+${crumbsHtml ? `  ${crumbsHtml}
+` : ''}
   <div class="hero__top">
     <div class="hero__left">
 ${eqPage ? '' : `      <div class="pill">
@@ -216,7 +234,7 @@ ${eqPage ? '' : `      <div class="pill">
   <div class="hero__media">
     <div class="hero__cranes" aria-hidden="true"><i class="hero__crane hero__crane--back"></i><i class="hero__crane hero__crane--front"></i></div>
     <div class="hero__photo">
-      ${img(H.photo, o, { alt: eqPage ? plain(EC.pageTitle || EC.title) : `Оренда спецтехніки ${ctx.loc === 'у містах України' ? 'по всій Україні' : ctx.loc}`, w: 2800, h: 1048, sizes: heroSizes, lazy: false, hi: true })}
+      ${img(H.photo, o, { alt: eqPage ? plain(H.title) : `Оренда спецтехніки ${ctx.loc === 'у містах України' ? 'по всій Україні' : ctx.loc}`, w: 2800, h: 1048, sizes: heroSizes, lazy: false, hi: true })}
     </div>
   </div>
 </section>
@@ -350,12 +368,12 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
     </div>
     <div class="ff__mid">
       <div class="ff__row">
-        <a class="ff__logo" href="${home ? '#home' : '/'}" aria-label="${esc(S.brand)}"></a>
+        <a class="ff__logo" href="${home || cityHome ? '#home' : homePath}" aria-label="${esc(S.brand)}"></a>
         <nav class="ff__nav">${Ft.nav.map(n => `<a href="${esc(navHref(n))}">${esc(n.label)}</a>`).join('')}</nav>
       </div>
       <div class="ff__row ff__info">
         <div><div class="ff__lbl">${esc(Ft.phoneLabel)}</div><a class="ff__phone" href="${esc(telHref(phone))}"><span>${esc(phone)}</span><span class="ff__arrw" aria-hidden="true"><svg class="ff__arr"><use href="#i-arr"/></svg></span></a></div>
-        <div class="ff__pair"><div><div class="ff__lbl">${esc(Ft.contactsLabel)}</div><p class="ff__txt">${fmt(route.type === "city" && T.address ? tpl(T.address, ctx) : route.type === "oblast" && T.oblAddress ? tpl(T.oblAddress, ctx) : S.address)}</p></div><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(S.schedule)}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
+        <div class="ff__pair"><div><div class="ff__lbl">${esc(Ft.contactsLabel)}</div><p class="ff__txt">${fmt(route.city && T.address ? tpl(T.address, ctx) : route.type === "oblast" && T.oblAddress ? tpl(T.oblAddress, ctx) : S.address)}</p></div><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(S.schedule)}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
       </div>
     </div>
   </div>
@@ -402,7 +420,7 @@ const legalPlain = t => String(t || '').split('\n').filter(l => l.trim() && !l.s
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' і ' + a[a.length - 1];
 
 
-function jsonld(doc, route, { base, canonical, title, desc, ctx }) {
+function jsonld(doc, route, { base, canonical, title, desc, ctx, crumbs }) {
   const S = doc.site;
   const hours = (() => {
     const m = String(S.schedule).match(/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/);
@@ -429,15 +447,6 @@ function jsonld(doc, route, { base, canonical, title, desc, ctx }) {
   };
   const graph = [org, { '@type': 'WebSite', '@id': base + '/#site', url: base + '/', name: S.name, inLanguage: 'uk' },
     { '@type': 'WebPage', '@id': canonical + '#page', url: canonical, name: title, description: desc, inLanguage: 'uk', isPartOf: { '@id': base + '/#site' }, about: { '@id': base + '/#org' } }];
-  if (route.type === 'legal' || route.type === 'cities') {
-    graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Головна', base + '/'], [plain(route.type === 'cities' ? doc.cityTpl.listTitle : doc.legal[route.legal + 'Title']), canonical]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
-  } else if (route.type === 'equipment') {
-    const c = doc.equipment.cards[route.card];
-    graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Головна', base + '/'], [plain(c.title), canonical]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
-  } else if (route.type !== 'home') {
-    const items = [['Головна', base + '/'], [plain(doc.cityTpl.listTitle), `${base}/${CITIES_PATH}`]];
-    if (route.city) items.push([route.city.name, base + cityPath(route.city)]);
-    graph.push({ '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
-  }
+  if (crumbs.length) graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: base + u })) });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 }
