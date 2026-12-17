@@ -43,7 +43,9 @@ const SYMBOLS = `<svg width="0" height="0" style="position:absolute" aria-hidden
 
 const FONTS = [['Inter', 400], ['Inter', 500], ['Inter', 600], ['Roboto', 500]];
 const RANGE = { cyrillic: 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116', latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD' };
-export const fontFaces = () => FONTS.flatMap(([f, w]) => ['cyrillic', 'latin'].map(s =>
+// запасні шрифти з підігнаними метриками: до завантаження Inter/Roboto текст займає те саме місце, без стрибків
+const FALLBACK = `@font-face{font-family:'Inter fb';src:local('Arial'),local('Helvetica');size-adjust:107.1%;ascent-override:90.4%;descent-override:22.5%;line-gap-override:0%}@font-face{font-family:'Roboto fb';src:local('Arial'),local('Helvetica');size-adjust:100.3%;ascent-override:92.5%;descent-override:24.3%;line-gap-override:0%}`;
+export const fontFaces = () => FALLBACK + FONTS.flatMap(([f, w]) => ['cyrillic', 'latin'].map(s =>
   `@font-face{font-family:'${f}';font-style:normal;font-weight:${w};font-display:swap;src:url(/assets/fonts/${f.toLowerCase()}-${s}-${w}-normal.woff2) format('woff2');unicode-range:${RANGE[s]}}`)).join('');
 
 /* ---------- маршрути ---------- */
@@ -173,6 +175,8 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<meta name="robo
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/roboto-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${is404 || legal ? '' : `<link rel="preload" as="image" href="${esc(safeImg(H.photo))}"${heroSet ? ` imagesrcset="${heroSet}" imagesizes="${heroSizes}"` : ''} fetchpriority="high">`}
 ${o.css != null ? `<style>${fontFaces()}${o.css}</style>` : `<style>${fontFaces()}</style><link rel="stylesheet" href="${esc(o.cssHref || '/styles.css')}">`}
 ${ld}
@@ -190,6 +194,7 @@ ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.heade
     <a class="btn btn--outline header__cta" href="${esc(link(doc.header.ctaHref))}" data-frame="btn" data-cut="12">
       <span>${esc(doc.header.cta)}</span>${CHEV}
     </a>
+    <a class="hcall" href="${esc(telHref(phone))}" aria-label="Зателефонувати ${esc(phone)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></a>
     <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
   </header>`;
   const hero = is404 ? `
@@ -252,7 +257,8 @@ ${eqPage ? '' : `      <div class="pill">
   const eqTitle = E.titleMobile && plain(E.titleMobile) !== plain(E.title)
     ? `<span class="d-txt">${fmt(E.title)}</span><span class="m-txt">${fmt(E.titleMobile)}</span>` : fmt(E.title);
   const cards = E.cards.map(c => `
-    <article class="card" data-frame="tab">
+    <article class="card${c.slug ? ' card--' + esc(c.slug) : ''}" data-frame="tab">
+      <a class="card__link" href="${esc(cardHref(c))}" tabindex="-1" aria-hidden="true"></a>
       <div class="card__img">${img(c.photo, o, { lazy: false, alt: `${plain(c.title)} — оренда ${where}`, w: 1240, h: 750, sizes: '(max-width:640px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}</div>
       <h3 class="card__title">${fmt(c.title)}</h3>
       <p class="card__sub">${fmt(c.sub)}</p>

@@ -110,7 +110,8 @@
 
   /* ---------- Hero: +105 counts up on load ---------- */
   const heroCount = document.querySelector('[data-hero-count]');
-  if (heroCount && !reduce) {
+  // лічильник анімується лише одразу після появи сторінки; на повільному інтернеті число просто стоїть (без стрибка 105 → 0)
+  if (heroCount && !reduce && performance.now() < 1200) {
     const to = +heroCount.dataset.heroCount, t0 = performance.now() + 300;
     heroCount.textContent = 0;
     const step = t => {
@@ -123,9 +124,13 @@
 
   /* ---------- About: reveal + counters when the block scrolls into view ---------- */
   const about = document.querySelector('.about-b');
-  if (about) {
-    const counters = [...about.querySelectorAll('[data-count]')];
-    if (!reduce) counters.forEach(el => el.textContent = 0);
+  // блок ховається для анімації лише тоді, коли він ще нижче екрана; без JS або без IntersectionObserver усе видно одразу
+  const aboutBelow = about && 'IntersectionObserver' in window && about.getBoundingClientRect().top > innerHeight;
+  if (about && !aboutBelow) about.classList.add('is-in');
+  if (aboutBelow) {
+    about.classList.add('rv');
+    const counters = reduce ? [] : [...about.querySelectorAll('[data-count]')];
+    counters.forEach(el => el.textContent = 0);
     const countUp = el => {
       const to = +el.dataset.count, t0 = performance.now();
       const step = t => { const k = Math.min(1, (t - t0) / 1500); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
@@ -135,7 +140,7 @@
       if (!e.isIntersecting) return;
       about.classList.add('is-in'); io.disconnect();
       if (!reduce) setTimeout(() => counters.forEach(countUp), 250);
-    }), { threshold: 0.25 });
+    }), { threshold: 0, rootMargin: '0px 0px -15% 0px' });
     io.observe(about);
   }
 
