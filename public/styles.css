@@ -489,3 +489,14 @@ br.m-br,.equipment__cta{display:none}
   .sec-head__text{grid-column:2;max-width:460px}
   .sec-head .btn--sm{grid-column:3;justify-self:end}
 }
+
+/* Картки техніки (варіант Б): назва й опис над фото по центру, кнопка під фото по центру */
+.card{align-items:center;text-align:center}
+.card .card__title{margin-top:0}
+.card .card__sub{margin-bottom:24px}
+.card__img{width:100%}
+.card .card__bottom{width:100%;justify-content:center;margin-top:24px}
+@media (max-width:900px){
+  .card .card__sub{margin-bottom:20px}
+  .card .card__bottom{margin-top:20px}
+}

@@ -220,13 +220,10 @@ ${eqPage ? '' : `      <div class="pill">
     ? `<span class="d-txt">${fmt(E.title)}</span><span class="m-txt">${fmt(E.titleMobile)}</span>` : fmt(E.title);
   const cards = E.cards.map(c => `
     <article class="card" data-frame="tab">
-      <div class="card__img">${img(c.photo, o, { alt: `${plain(c.title)} — оренда ${where}`, w: 1240, h: 750, sizes: '(max-width:640px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}</div>
       <h3 class="card__title">${fmt(c.title)}</h3>
       <p class="card__sub">${fmt(c.sub)}</p>
+      <div class="card__img">${img(c.photo, o, { alt: `${plain(c.title)} — оренда ${where}`, w: 1240, h: 750, sizes: '(max-width:640px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}</div>
       <div class="card__bottom">
-        <dl class="specs">
-${c.specs.map(s => `          <dt>${esc(s.k)}</dt><dd>${esc(s.v)}</dd>`).join('\n')}
-        </dl>
         <a class="btn btn--outline btn--card" href="${esc(cardHref(c))}" data-frame="btn" data-cut="9"><span>${esc(c.btn)}</span>${CHEV}</a>
       </div>
     </article>`).join('');
@@ -368,7 +365,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
 }
 
 /* ---------- допоміжне ---------- */
-const GEN = { 'автокрани': 'автокранів', 'екскаватори': 'екскаваторів', 'підйомники': 'підйомників', 'маніпулятори': 'маніпуляторів', 'самоскиди': 'самоскидів', 'навантажувачі': 'навантажувачів' };
+const GEN = { 'автокрани': 'автокранів', 'екскаватори': 'екскаваторів', 'підйомники': 'підйомників', 'автовишки': 'автовишок', 'маніпулятори': 'маніпуляторів', 'самоскиди': 'самоскидів', 'навантажувачі': 'навантажувачів' };
 const gen = w => GEN[w] || w;
 // Текст документа: порожній рядок — абзац, «## » — підзаголовок, «- » — пункт списку.
 function legalHtml(t) {

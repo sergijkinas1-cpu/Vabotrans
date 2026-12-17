@@ -32,10 +32,6 @@ export const SECTIONS = [
       { k: 'photo', type: 'image', label: 'Фото', crop: [1240, 750], hint: 'На сайті фото чорно-біле, кольорове при наведенні.' },
       { k: 'title', type: 'text', label: 'Назва', max: 22 },
       { k: 'sub', type: 'text', label: 'Опис', max: 44 },
-      { k: 'specs', type: 'list', label: 'Характеристики', min: 1, max: 4, itemTitle: 'k', itemName: 'рядок', fields: [
-        { k: 'k', type: 'text', label: 'Назва', max: 12 },
-        { k: 'v', type: 'text', label: 'Значення', max: 18 }
-      ] },
       { k: 'btn', type: 'text', label: 'Кнопка', max: 16 },
       { k: 'href', type: 'link', label: 'Куди веде кнопка', hint: 'Якщо в картки є своя сторінка (адреса нижче), кнопка веде на неї.' },
       { k: 'slug', type: 'text', label: 'Адреса сторінки техніки', max: 60, hint: 'Латиницею, наприклад orenda-avtokraniv. Порожньо — сторінки немає. Пункти меню з такою самою назвою теж ведуть на неї.' },
@@ -214,20 +210,40 @@ const V1 = {
 };
 function upgrade(doc) {
   const v = +doc.v || 1;
-  if (v >= 4) return doc;
+  if (v >= SCHEMA_VERSION) return doc;
   doc = JSON.parse(JSON.stringify(doc));
+  if (v < 4) upgrade4(doc, v);
+  if (v < 5) upgrade5(doc);
+  return doc;
+}
+function upgrade4(doc, v) {
   // версія 3: посилання на сторінки політики й оферти замість «#»
   if (doc.site && /^#?$/.test(String(doc.site.policyUrl ?? '').trim())) doc.site.policyUrl = DEFAULTS.site.policyUrl;
   if (doc.site && /^#?$/.test(String(doc.site.offerUrl ?? '').trim())) doc.site.offerUrl = DEFAULTS.site.offerUrl;
   if (doc.cityTpl && norm(doc.cityTpl.pill) === 'Працюємо {у місті} та околицях') doc.cityTpl.pill = DEFAULTS.cityTpl.pill;
-  if (v >= 2) return doc;
+  if (v >= 2) return;
   if (doc.site && norm(doc.site.address) === V1.address) doc.site.address = DEFAULTS.site.address;
   if (doc.hero && norm(doc.hero.pill) === V1.pill) doc.hero.pill = DEFAULTS.hero.pill;
   const p0 = doc.about?.paragraphs?.[0];
   if (p0 && norm(p0.text) === V1.about) p0.text = DEFAULTS.about.paragraphs[0].text;
   if (!Array.isArray(doc.cities) || !doc.cities.length) doc.cities = DEFAULTS.cities;
   if (!Array.isArray(doc.oblasts)) doc.oblasts = DEFAULTS.oblasts;
-  return doc;
+}
+// Версія 5: «Підйомники» стають «Автовишками» (назви, тексти, сторінка й адреса).
+const LIFT = [[/Автовишки та(&nbsp;|\u00a0| )підйомники для робіт \n?на(&nbsp;|\u00a0| )висоті /g, 'Автовишки для робіт на&nbsp;висоті \n'], [/Автовишки та(&nbsp;|\u00a0| )підйомники/g, 'Автовишки'], [/Підйомників/g, 'Автовишок'], [/підйомників/g, 'автовишок'], [/Підйомники/g, 'Автовишки'], [/підйомники/g, 'автовишки'], [/Підйомник/g, 'Автовишку'], [/підйомник/g, 'автовишку']];
+function relift(x) {
+  if (typeof x === 'string') return LIFT.reduce((t, [re, to]) => t.replace(re, to), x);
+  if (Array.isArray(x)) return x.map(relift);
+  if (x && typeof x === 'object') { for (const k of Object.keys(x)) x[k] = relift(x[k]); return x; }
+  return x;
+}
+function upgrade5(doc) {
+  for (const k of Object.keys(doc)) if (k !== 'cities' && k !== 'oblasts') doc[k] = relift(doc[k]);
+  (doc.equipment?.cards || []).forEach(c => {
+    if (c.slug === 'orenda-pidiomnykiv') { c.slug = 'orenda-avtovyshok'; if (typeof c.pageSub === 'string') c.pageSub = c.pageSub.replace(/висоті \n(з.{1,6}оператором) \[т\]прямо/, 'висоті \n$1 прямо'); }
+    if (c.photo === '/assets/img/card-3.jpg') c.photo = '/assets/img/card-avtovyshky.jpg';
+    if (c.pagePhoto === '/assets/img/hero-pidiomnyky.webp') c.pagePhoto = '/assets/img/hero-avtovyshky.webp';
+  });
 }
 
 export function clean(doc) {

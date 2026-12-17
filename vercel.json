@@ -38,6 +38,13 @@
       }
     ]
   },
+  "redirects": [
+    {
+      "source": "/orenda-pidiomnykiv",
+      "destination": "/orenda-avtovyshok",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/admin/:a",
