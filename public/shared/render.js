@@ -135,9 +135,9 @@ export function render(doc, route, o = {}) {
   const noindex = is404 || route.hidden || o.noindex;
   const ogImg = base + (safeImg(H.photo).startsWith('/') ? safeImg(H.photo) : '') || safeImg(H.photo);
   // хлібні крихти: видимі на всіх сторінках, крім головної, і ті самі в розмітці для Google
-  const crumbs = home || is404 ? [] : [['Головна', '/']];
+  // «Головна / Автокрани»; у місті «Головна» веде на головну цього міста. На головних крихт немає.
+  const crumbs = home || cityHome || is404 ? [] : [['Головна', homePath]];
   if (legal) crumbs.push([plain(LT), route.path]);
-  else if (route.city) { crumbs.push([plain(T.listTitle), '/' + CITIES_PATH], [route.city.name, homePath]); if (EC) crumbs.push([plain(EC.title), route.path]); }
   else if (EC) crumbs.push([plain(EC.title), route.path]);
   const crumbsHtml = crumbs.length ? `<nav class="crumbs" aria-label="Хлібні крихти"><ol>${crumbs.map(([n, u], i) => i === crumbs.length - 1 ? `<li><span aria-current="page">${esc(n)}</span></li>` : `<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('')}</ol></nav>` : '';
   const ld = is404 ? '' : `<script type="application/ld+json">${jsonld(doc, route, { base, canonical, title, desc, ctx, crumbs })}</script>`;
