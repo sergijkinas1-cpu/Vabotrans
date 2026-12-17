@@ -392,7 +392,9 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
 </body>
 </html>`;
 
-  return head + hero + specsBlock + equipment + how + about + footer;
+  // одна область <main> на кожній сторінці (у 404 і документів вона вже всередині)
+  const body = hero + specsBlock + equipment + how + about;
+  return head + (is404 || legal ? body : `<main id="main">${body}</main>\n`) + footer;
 
   function num(v) { const d = String(v ?? '').replace(/\D/g, ''); return d || '0'; }
 }
