@@ -118,10 +118,13 @@ export const SECTIONS = [
     { k: 'offerLabel', type: 'text', label: 'Назва публічної оферти', max: 40 },
     { k: 'offerUrl', type: 'link', label: 'Посилання на оферту', free: true }
   ] },
-  { id: 'geo', title: 'Список міст на сторінках', anchor: '#geo', toggle: true, fields: [
-    { k: 'homeTitle', type: 'text', label: 'Заголовок на головній', max: 40, hint: 'Блок з’являється, коли на сайті є хоча б одне місто.' },
-    { k: 'cityTitle', type: 'text', label: 'Заголовок на сторінці міста', max: 40 },
-    { k: 'regionTitle', type: 'text', label: 'Заголовок на сторінці області', max: 40 }
+  { id: 'legal', title: 'Політика й оферта', anchor: '#legal', fields: [
+    { k: 'policyTitle', type: 'text', label: 'Політика: заголовок', max: 60 },
+    { k: 'policyDate', type: 'text', label: 'Політика: дата під заголовком', max: 60 },
+    { k: 'policy', type: 'doc', label: 'Політика: текст', max: 20000, hint: 'Порожній рядок — новий абзац. Рядок з «## » на початку — підзаголовок, з «- » — пункт списку.' },
+    { k: 'offerTitle', type: 'text', label: 'Оферта: заголовок', max: 60 },
+    { k: 'offerDate', type: 'text', label: 'Оферта: дата під заголовком', max: 60 },
+    { k: 'offer', type: 'doc', label: 'Оферта: текст', max: 20000, hint: 'Порожній рядок — новий абзац. Рядок з «## » на початку — підзаголовок, з «- » — пункт списку.' }
   ] },
   { id: 'cityTpl', title: 'Шаблон сторінок міст', anchor: '#home', fields: [
     { k: 'pill', type: 'text', label: 'Плашка з локацією', max: 70, hint: TPL },
@@ -211,14 +214,17 @@ const V1 = {
   regionTitle: 'Міста, де ми працюємо'
 };
 function upgrade(doc) {
-  if ((+doc.v || 1) >= 2) return doc;
+  const v = +doc.v || 1;
+  if (v >= 3) return doc;
   doc = JSON.parse(JSON.stringify(doc));
+  // версія 3: посилання на сторінки політики й оферти замість «#»
+  if (doc.site && /^#?$/.test(String(doc.site.policyUrl ?? '').trim())) doc.site.policyUrl = DEFAULTS.site.policyUrl;
+  if (doc.site && /^#?$/.test(String(doc.site.offerUrl ?? '').trim())) doc.site.offerUrl = DEFAULTS.site.offerUrl;
+  if (v >= 2) return doc;
   if (doc.site && norm(doc.site.address) === V1.address) doc.site.address = DEFAULTS.site.address;
   if (doc.hero && norm(doc.hero.pill) === V1.pill) doc.hero.pill = DEFAULTS.hero.pill;
   const p0 = doc.about?.paragraphs?.[0];
   if (p0 && norm(p0.text) === V1.about) p0.text = DEFAULTS.about.paragraphs[0].text;
-  if (doc.geo && norm(doc.geo.homeTitle) === V1.homeTitle) doc.geo.homeTitle = DEFAULTS.geo.homeTitle;
-  if (doc.geo && norm(doc.geo.regionTitle) === V1.regionTitle) doc.geo.regionTitle = DEFAULTS.geo.regionTitle;
   if (!Array.isArray(doc.cities) || !doc.cities.length) doc.cities = DEFAULTS.cities;
   if (!Array.isArray(doc.oblasts)) doc.oblasts = DEFAULTS.oblasts;
   return doc;
@@ -237,7 +243,7 @@ export function clean(doc) {
   out.site.city = DEFAULTS.site.city; out.site.region = DEFAULTS.site.region;
   out.site.socials = out.site.socials.map((s, i) => ({ ...s, k: DEFAULTS.site.socials[i].k }));
   // сторінки техніки: адреса латиницею, унікальна, не збігається з розділом міст
-  const used = new Set(['orenda-spetstekhniky', 'admin', 'api', 'assets', 'shared', 'media']);
+  const used = new Set(['orenda-spetstekhniky', 'polityka-konfidentsiinosti', 'publichna-oferta', 'admin', 'api', 'assets', 'shared', 'media']);
   out.equipment.cards.forEach(c => {
     let sl = slugify(c.slug);
     if (sl) { let k = sl, n = 2; while (used.has(k)) k = sl + '-' + n++; sl = k; used.add(sl); }

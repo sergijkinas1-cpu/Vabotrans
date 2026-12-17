@@ -1,5 +1,5 @@
 // Єдиний код рендеру сторінок. Ним користуються і сервер (сайт), і адмінка (живий перегляд).
-import { HUB, BASE, OBLASTS, oblastBySlug, km, cityPath, oblastPath, visibleCities, nearby, activeOblasts } from './geo.js';
+import { HUB, oblastBySlug, cityPath, oblastPath, visibleCities, activeOblasts } from './geo.js';
 import { safeUrl, safeImg } from './schema.js';
 
 /* ---------- текст ---------- */
@@ -47,11 +47,13 @@ export const fontFaces = () => FONTS.flatMap(([f, w]) => ['cyrillic', 'latin'].m
   `@font-face{font-family:'${f}';font-style:normal;font-weight:${w};font-display:swap;src:url(/assets/fonts/${f.toLowerCase()}-${s}-${w}-normal.woff2) format('woff2');unicode-range:${RANGE[s]}}`)).join('');
 
 /* ---------- маршрути ---------- */
+export const LEGAL = { 'polityka-konfidentsiinosti': 'policy', 'publichna-oferta': 'offer' };
 // Повертає опис сторінки за шляхом або null (404).
 export function resolve(doc, path) {
   path = ('/' + String(path || '/').split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')).replace(/^\/$/, '/');
   if (path === '/') return { type: 'home', path: '/' };
   const p = path.slice(1).split('/');
+  if (p.length === 1 && LEGAL[p[0]]) return { type: 'legal', path, legal: LEGAL[p[0]] };
   if (p.length === 1) {
     const i = (doc.equipment?.cards || []).findIndex(c => c.slug && c.slug === p[0]);
     if (i >= 0) return { type: 'equipment', path, card: i };
@@ -73,6 +75,8 @@ export function render(doc, route, o = {}) {
   const S = doc.site, home = route.type === 'home';
   const is404 = route.type === '404';
   const eqPage = route.type === 'equipment';
+  const legal = route.type === 'legal';
+  const L = doc.legal, LT = legal ? L[route.legal + 'Title'] : '';
   const EC = eqPage ? doc.equipment.cards[route.card] : null;
   // сторінка техніки: головний екран як на головній, свої заголовок, текст і фото
   const H = EC ? { ...doc.hero, title: EC.pageTitle || doc.hero.title, sub: EC.pageSub || doc.hero.sub, photo: EC.pagePhoto || doc.hero.photo, btn: doc.header.cta, btnHref: doc.header.ctaHref } : doc.hero;
@@ -88,7 +92,7 @@ export function render(doc, route, o = {}) {
   const paragraphs = doc.about.paragraphs.map(p => p.text);
   if (geoPage) paragraphs[0] = tpl(T.about, ctx);
   if (route.type === 'city' && route.city.text) paragraphs.splice(1, 0, route.city.text);
-  const link = h => { h = safeUrl(h); if (!home && h === '#home') return '/'; if (eqPage && h.startsWith('#') && h !== '#contacts' && h.length > 1) return '/' + h; return h; };
+  const link = h => { h = safeUrl(h); if (!home && h === '#home') return '/'; if ((eqPage || legal) && h.startsWith('#') && h !== '#contacts' && h.length > 1) return '/' + h; return h; };
   // картка з власною сторінкою веде на неї; пункт меню з назвою картки — теж
   const pageOf = c => c && c.slug ? '/' + c.slug : '';
   const cardHref = c => pageOf(c) || link(c.href);
@@ -99,12 +103,14 @@ export function render(doc, route, o = {}) {
   const phone = S.phone;
   const where = route.type === 'city' ? (route.city.loc || route.city.name) : route.oblast ? route.oblast.loc : 'по всій Україні';
   const title = is404 ? `Сторінку не знайдено | ${S.name}`
+    : legal ? `${plain(LT)} | ${S.name}`
     : route.type === 'hub' ? `Оренда спецтехніки у містах України | ${S.name}`
     : home ? `Оренда спецтехніки по всій Україні | ${S.name}`
     : eqPage ? `Оренда ${gen(plain(EC.title).toLowerCase())} по всій Україні | ${S.name}`
     : `Оренда спецтехніки ${where}: автокрани, екскаватори | ${S.name}`;
   const kinds = doc.equipment.cards.map(c => plain(c.title).toLowerCase()).filter(Boolean);
-  const desc = eqPage ? `${plain(EC.pageSub || EC.sub)}. Працюємо по всій Україні. ☎ ${phone}`
+  const desc = legal ? legalPlain(L[route.legal]).slice(0, 160).replace(/\s+\S*$/, '') + '…'
+    : eqPage ? `${plain(EC.pageSub || EC.sub)}. Працюємо по всій Україні. ☎ ${phone}`
     : home ? `Оренда ${kinds.map(gen).join(', ')} та іншої спецтехніки з доставкою на об’єкт по всій Україні. ☎ ${phone}`
     : `Оренда ${list(kinds.map(gen))} ${where} з доставкою на об’єкт. Техніка з оператором, погодинна оплата, заявки 24/7. ☎ ${phone}`;
   const base = (o.siteUrl || '').replace(/\/$/, '');
@@ -137,7 +143,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<meta name="robo
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/roboto-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-${is404 ? '' : `<link rel="preload" as="image" href="${esc(safeImg(H.photo))}"${heroSet ? ` imagesrcset="${heroSet}" imagesizes="${heroSizes}"` : ''} fetchpriority="high">`}
+${is404 || legal ? '' : `<link rel="preload" as="image" href="${esc(safeImg(H.photo))}"${heroSet ? ` imagesrcset="${heroSet}" imagesizes="${heroSizes}"` : ''} fetchpriority="high">`}
 ${o.css != null ? `<style>${fontFaces()}${o.css}</style>` : `<style>${fontFaces()}</style><link rel="stylesheet" href="${esc(o.cssHref || '/styles.css')}">`}
 ${ld}
 </head>
@@ -146,10 +152,7 @@ ${ld}
 
   /* ----- HERO ----- */
   const navHtml = doc.header.nav.map(n => `      <a href="${esc(navHref(n))}">${esc(n.label)}</a>\n`).join('');
-  const hero = `
-<!-- ============ HERO ============ -->
-<section class="hero container${eqPage ? ' hero--eq' : ''}" id="${sec('home')}">
-  <header class="header">
+  const headerHtml = `<header class="header">
     <a class="logo" href="${home ? '#home' : '/'}" aria-label="${esc(S.name)} — на головну"><img src="/assets/img/logo.svg?v=2" alt="${esc(S.brand)}" width="1248" height="684"></a>
     <nav class="nav" id="nav">
 ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.header.ctaHref))}">${esc(doc.header.cta)}</a>
@@ -158,7 +161,22 @@ ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.heade
       <span>${esc(doc.header.cta)}</span>${CHEV}
     </a>
     <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
-  </header>
+  </header>`;
+  const hero = legal ? `
+<!-- ============ ДОКУМЕНТ ============ -->
+<section class="hero container hero--doc" id="${sec('home')}">
+  ${headerHtml}
+</section>
+<main class="legal container section" id="legal">
+  <nav class="legal__crumbs" aria-label="Навігація"><a href="/">Головна</a><span>/</span><span>${esc(plain(LT))}</span></nav>
+  <h1 class="h2 legal__title">${esc(LT)}</h1>
+  ${L[route.legal + 'Date'] ? `<p class="legal__date">${esc(L[route.legal + 'Date'])}</p>` : ''}
+  <div class="legal__body">${legalHtml(L[route.legal])}</div>
+</main>
+` : `
+<!-- ============ HERO ============ -->
+<section class="hero container${eqPage ? ' hero--eq' : ''}" id="${sec('home')}">
+  ${headerHtml}
 
   <div class="hero__top">
     <div class="hero__left">
@@ -203,7 +221,7 @@ ${c.specs.map(s => `          <dt>${esc(s.k)}</dt><dd>${esc(s.v)}</dd>`).join('\
         <a class="btn btn--outline btn--card" href="${esc(cardHref(c))}" data-frame="btn" data-cut="9"><span>${esc(c.btn)}</span>${CHEV}</a>
       </div>
     </article>`).join('');
-  const equipment = !E.show || is404 || eqPage ? '' : `
+  const equipment = !E.show || is404 || eqPage || legal ? '' : `
 <!-- ============ EQUIPMENT ============ -->
 <section class="equipment container section" id="${sec('equipment')}">
   <div class="sec-head">
@@ -243,7 +261,7 @@ ${EC.specsItems.map(it => `    <article class="sx__item">
 
   /* ----- ЕТАПИ ----- */
   const W = doc.how;
-  const how = !W.show || is404 || eqPage ? '' : `
+  const how = !W.show || is404 || eqPage || legal ? '' : `
 <!-- ============ HOW WE WORK (pinned + crane hook) ============ -->
 <section class="how section" id="${sec('about')}">
   <div class="crane" aria-hidden="true">
@@ -278,7 +296,7 @@ ${W.steps.map((s, i) => `        <li class="step" data-frame="tab" data-s="24" d
         <b>${val}</b><span class="fact3__label">${fmt(f.label)}</span>
       </div>`;
   }).join('');
-  const about = !A.show || is404 || eqPage ? '' : `
+  const about = !A.show || is404 || eqPage || legal ? '' : `
 <!-- ============ ABOUT + FACTS ============ -->
 <section class="about-b container section" id="${sec('about-us')}">
   <div class="about-b__photo">
@@ -297,8 +315,6 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
 </section>
 `;
 
-  /* ----- МІСТА (перелінковка) ----- */
-  const geo = is404 || eqPage ? '' : geoBlock(doc, route, ctx);
 
   /* ----- ФОРМА + НИЗ ----- */
   const F = doc.form, Ft = doc.footer;
@@ -337,7 +353,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
 </body>
 </html>`;
 
-  return head + hero + specsBlock + equipment + how + about + geo + footer;
+  return head + hero + specsBlock + equipment + how + about + footer;
 
   function num(v) { const d = String(v ?? '').replace(/\D/g, ''); return d || '0'; }
 }
@@ -345,56 +361,23 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
 /* ---------- допоміжне ---------- */
 const GEN = { 'автокрани': 'автокранів', 'екскаватори': 'екскаваторів', 'підйомники': 'підйомників', 'маніпулятори': 'маніпуляторів', 'самоскиди': 'самоскидів', 'навантажувачі': 'навантажувачів' };
 const gen = w => GEN[w] || w;
+// Текст документа: порожній рядок — абзац, «## » — підзаголовок, «- » — пункт списку.
+function legalHtml(t) {
+  const out = []; let ul = null;
+  const close = () => { if (ul) { out.push(`<ul>${ul.join('')}</ul>`); ul = null; } };
+  for (const raw of String(t || '').split('\n')) {
+    const l = raw.trim();
+    if (!l) { close(); continue; }
+    if (l.startsWith('## ')) { close(); out.push(`<h2>${esc(l.slice(3))}</h2>`); continue; }
+    if (/^[-•]\s/.test(l)) { (ul = ul || []).push(`<li>${esc(l.replace(/^[-•]\s+/, ''))}</li>`); continue; }
+    close(); out.push(`<p>${esc(l)}</p>`);
+  }
+  close();
+  return out.join('\n');
+}
+const legalPlain = t => String(t || '').split('\n').filter(l => l.trim() && !l.startsWith('## ')).join(' ').replace(/^[-•]\s+/gm, '').replace(/\s+/g, ' ').trim();
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' і ' + a[a.length - 1];
 
-function geoBlock(doc, route, ctx) {
-  const G = doc.geo;
-  if (!G.show) return '';
-  const vis = visibleCities(doc).slice().sort((a, b) => a.name.localeCompare(b.name, 'uk'));
-  const act = activeOblasts(doc);
-  if (!vis.length && !act.length) return '';
-  const a = c => `<a href="${esc(cityPath(c))}">${esc(c.name)}</a>`;
-  const ao = ob => `<a href="${esc(oblastPath(ob))}">${esc(ob.name)}</a>`;
-  let title, intro = '', body = '';
-  if (route.type === 'city') {
-    const c = route.city, d = km(BASE, c);
-    title = G.cityTitle;
-    intro = `${esc(c.name)}${c.district ? ', ' + esc(c.district) : ''}, ${esc(route.oblast.name)}.${d != null && d > 3 ? ` Від нашої бази у Львові близько ${Math.round(d / 5) * 5 || Math.round(d)} км.` : ''} Подаємо техніку ${esc(c.loc || c.name)} і в сусідні населені пункти.`;
-    const nb = nearby(doc, c);
-    body = nb.length ? `<div class="geo__list">${nb.map(a).join('')}</div>` : '';
-    body += `<p class="geo__more">${act.includes(route.oblast) ? `<a href="${esc(oblastPath(route.oblast))}">${esc(route.oblast.name)}</a>` : ''}<a href="/${HUB}">Уся Україна</a></p>`;
-  } else if (route.type === 'oblast') {
-    title = G.regionTitle;
-    const inObl = vis.filter(c => c.oblast === route.oblast.slug);
-    const byD = {};
-    inObl.forEach(c => (byD[c.district || ''] = byD[c.district || ''] || []).push(c));
-    const keys = Object.keys(byD).sort((x, y) => (x === '') - (y === '') || x.localeCompare(y, 'uk'));
-    body = keys.map(k => `<div class="geo__grp">${keys.length > 1 || k ? `<h3>${esc(k || 'Інші')}</h3>` : ''}<div class="geo__list">${byD[k].map(a).join('')}</div></div>`).join('');
-    const others = act.filter(ob => ob !== route.oblast);
-    if (others.length) body += `<div class="geo__grp"><h3>Інші області</h3><div class="geo__list">${others.map(ao).join('')}</div></div>`;
-    body += `<p class="geo__more"><a href="/${HUB}">Уся Україна</a></p>`;
-  } else if (route.type === 'hub') {
-    title = G.regionTitle;
-    const withC = act.filter(ob => vis.some(c => c.oblast === ob.slug)), noC = act.filter(ob => !withC.includes(ob));
-    body = withC.map(ob => {
-      const cs = vis.filter(c => c.oblast === ob.slug);
-      return `<div class="geo__grp"><h3><a href="${esc(oblastPath(ob))}">${esc(ob.name)}</a></h3><div class="geo__list">${cs.slice(0, 40).map(a).join('')}</div>${cs.length > 40 ? `<p class="geo__more"><a href="${esc(oblastPath(ob))}">Усі ${cs.length} населених пунктів</a></p>` : ''}</div>`;
-    }).join('');
-    if (noC.length) body += `<div class="geo__grp">${withC.length ? '<h3>Інші області</h3>' : ''}<div class="geo__list">${noC.map(ao).join('')}</div></div>`;
-  } else {
-    title = G.homeTitle;
-    const feat = vis.filter(c => c.featured);
-    const show = (feat.length ? feat : vis).slice(0, 24);
-    body = `<div class="geo__list">${show.map(a).join('')}${act.map(ao).join('')}</div><p class="geo__more"><a href="/${HUB}">Усі міста й області</a></p>`;
-  }
-  return `
-<!-- ============ GEO ============ -->
-<section class="geo container section" id="geo">
-  <h2 class="h2 geo__title">${esc(title)}</h2>${intro ? `\n  <p class="geo__intro">${intro}</p>` : ''}
-  ${body}
-</section>
-`;
-}
 
 function jsonld(doc, route, { base, canonical, title, desc, ctx }) {
   const S = doc.site;
@@ -423,7 +406,9 @@ function jsonld(doc, route, { base, canonical, title, desc, ctx }) {
   };
   const graph = [org, { '@type': 'WebSite', '@id': base + '/#site', url: base + '/', name: S.name, inLanguage: 'uk' },
     { '@type': 'WebPage', '@id': canonical + '#page', url: canonical, name: title, description: desc, inLanguage: 'uk', isPartOf: { '@id': base + '/#site' }, about: { '@id': base + '/#org' } }];
-  if (route.type === 'equipment') {
+  if (route.type === 'legal') {
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Головна', base + '/'], [plain(doc.legal[route.legal + 'Title']), canonical]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
+  } else if (route.type === 'equipment') {
     const c = doc.equipment.cards[route.card];
     graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Головна', base + '/'], [plain(c.title), canonical]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
   } else if (route.type !== 'home') {

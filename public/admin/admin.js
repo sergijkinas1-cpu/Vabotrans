@@ -156,10 +156,10 @@ function side() {
     ...['hero', 'equipment', 'how', 'about', 'form', 'header', 'footer'].map(id => btn(id, SECTION_LABEL[id], mark(id))),
     h('h4', null, 'Загальне'),
     btn('site', SECTION_LABEL.site, mark('site')),
+    btn('legal', SECTION_LABEL.legal, mark('legal')),
     h('h4', null, 'Сторінки міст'),
     btn('cities', `Міста й області (${S.doc.cities.length})`, !same(S.doc.cities, S.pub.cities) || !same(S.doc.oblasts, S.pub.oblasts) ? h('i', { class: 'dot' }) : null),
     btn('cityTpl', SECTION_LABEL.cityTpl, mark('cityTpl')),
-    btn('geo', SECTION_LABEL.geo, mark('geo')),
     h('h4', null, 'Сервіс'),
     btn('media', 'Медіатека'), btn('history', 'Історія публікацій'), btn('admins', 'Адміністратори'));
 }
@@ -229,7 +229,6 @@ function editor() {
   const data = S.doc[sec.id];
   const kids = [h('div', { class: 'ed__h' }, h('h2', null, sec.title))];
   if (sec.id === 'cityTpl') kids.push(h('p', { class: 'ed__note' }, 'Ці тексти підставляються на кожну сторінку міста. Решта блоків береться з головної сторінки.'));
-  if (sec.id === 'geo') kids.push(h('p', { class: 'ed__note' }, 'Список міст із посиланнями внизу сторінок. Він допомагає Google знайти всі сторінки міст.'));
   if (sec.toggle) kids.push(h('div', { class: 'blk' + (data.show ? '' : ' is-off') }, h('div', null, h('b', null, 'Показувати блок'), h('div', { class: 'f__h' }, data.show ? 'Блок є на сайті.' : 'Блок прихований і зникне з сайту після «Опублікувати».')),
     toggle(data.show, v => { data.show = v; editor(); changed(); })));
   kids.push(h('div', { class: 'box' }, fields(sec.fields, data, sec)));
@@ -245,10 +244,10 @@ function field(f, obj, sec, ctx) {
   const set = v => { obj[f.k] = v; changed({ noSide: true }); side(); };
   const label = (extra) => h('div', { class: 'f__l' }, h('span', null, f.label), extra);
   const hint = f.hint ? h('div', { class: 'f__h' }, f.hint) : null;
-  if (f.type === 'text' || f.type === 'area') {
+  if (f.type === 'text' || f.type === 'area' || f.type === 'doc') {
     const cnt = h('span', { class: 'f__c' });
     const upd = v => { cnt.textContent = `${[...v].length}/${f.max}${f.rows ? ` · рядків ${v.split('\n').length}/${f.rows}` : ''}`; cnt.classList.toggle('is-max', [...v].length >= f.max); };
-    const el = h(f.type === 'area' ? 'textarea' : 'input', { class: 'in', maxlength: f.max, rows: f.rows, value: obj[f.k] ?? '', onfocus: focusSec(sec),
+    const el = h(f.type === 'text' ? 'input' : 'textarea', { class: 'in', maxlength: f.max, rows: f.type === 'doc' ? 22 : f.rows, value: obj[f.k] ?? '', onfocus: () => { if (sec?.id === 'legal') { const r = f.k.startsWith('offer') ? 'legal:offer' : 'legal:policy'; if (S.pvRoute !== r) { S.pvRoute = r; pvPages(); paint(true); } } focusSec(sec)(); },
       oninput: e => {
         let v = e.target.value;
         if (f.rows && v.split('\n').length > f.rows) { v = v.split('\n').slice(0, f.rows).join('\n'); e.target.value = v; }
@@ -540,19 +539,21 @@ function pvPages() {
   const opts = [['home', 'Головна сторінка']];
   if (S.view === 'equipment') S.doc.equipment.cards.forEach((c, i) => { if (c.slug) opts.push(['eq:' + i, 'Сторінка: ' + (c.title || 'техніка')]); });
   const vis = S.doc.cities;
-  if (S.view === 'cityTpl' || S.view === 'cities' || S.view === 'geo') {
+  if (S.view === 'legal') opts.push(['legal:policy', 'Політика конфіденційності'], ['legal:offer', 'Публічна оферта']);
+  if (S.view === 'cityTpl' || S.view === 'cities') {
     if (vis.length) vis.slice(0, 200).forEach(c => opts.push(['city:' + c.id, 'Місто: ' + (c.name || 'нове')]));
     else opts.push(['city:_sample', 'Приклад сторінки міста (Стрий)']);
     activeOblasts(S.doc).forEach(o => opts.push(['obl:' + o.slug, 'Область: ' + o.name]));
     if (S.doc.cities.some(c => c.show) || S.doc.oblasts.length) opts.push(['hub', 'Усі міста й області']);
   }
-  if (!opts.some(o => o[0] === S.pvRoute)) S.pvRoute = S.view === 'cityTpl' ? opts[1]?.[0] || 'home' : 'home';
+  if (!opts.some(o => o[0] === S.pvRoute)) S.pvRoute = S.view === 'cityTpl' || S.view === 'legal' ? opts[1]?.[0] || 'home' : 'home';
   sel.replaceChildren(...opts.map(([v, l]) => h('option', { value: v, selected: v === S.pvRoute }, l)));
 }
 function routeFor(doc) {
   const r = S.pvRoute || 'home';
   if (r === 'hub') return resolve(doc, '/' + HUB) || { type: 'home', path: '/' };
   if (r.startsWith('eq:')) { const i = +r.slice(3), c = doc.equipment.cards[i]; if (c && c.slug) return { type: 'equipment', path: '/' + c.slug, card: i }; }
+  if (r === 'legal:policy' || r === 'legal:offer') return resolve(doc, r === 'legal:policy' ? '/polityka-konfidentsiinosti' : '/publichna-oferta');
   if (r.startsWith('obl:')) { const ob = oblastBySlug(r.slice(4)); if (ob) return { type: 'oblast', path: oblastPath(ob), oblast: ob }; }
   if (r.startsWith('city:')) {
     const id = r.slice(5);

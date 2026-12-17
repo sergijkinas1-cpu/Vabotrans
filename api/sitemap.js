@@ -18,6 +18,7 @@ export default {
       act.forEach(o => urls.push([oblastPath(o), '0.7']));
       vis.forEach(c => urls.push([cityPath(c), '0.6']));
     }
+    urls.push(['/polityka-konfidentsiinosti', '0.3'], ['/publichna-oferta', '0.3']);
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, p]) => `<url><loc>${esc(base + u)}</loc><lastmod>${d}</lastmod><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`;
     const h = pageHeaders(req, { 'Content-Type': 'application/xml; charset=utf-8' });
     delete h['Content-Security-Policy'];
