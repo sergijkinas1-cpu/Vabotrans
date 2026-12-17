@@ -418,6 +418,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
   <div class="container ff__bot"><span class="ff__copy">${esc(S.copyright)}</span><a class="ff__pol" href="${esc(safeUrl(S.policyUrl, true))}">${esc(S.policyLabel)}</a><a class="ff__off" href="${esc(safeUrl(S.offerUrl, true))}">${esc(S.offerLabel)}</a>${(doc.cities || []).some(c => c.show) && doc.cityTpl.listLink ? `<a class="ff__cities" href="/${CITIES_PATH}">${esc(doc.cityTpl.listLink)}</a>` : ''}<a class="ff__dev" href="https://www.instagram.com/serhii.kinash/" target="_blank" rel="noopener">Розробка сайтів: <b>Кінаш Сергій</b></a></div>
 </footer>
 
+<script src="/botid.js" defer></script>
 <script src="${esc(o.jsSrc || '/main.js')}" defer></script>
 </body>
 </html>`;

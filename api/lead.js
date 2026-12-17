@@ -2,12 +2,18 @@
 //   TELEGRAM_BOT_TOKEN — токен від @BotFather
 //   TELEGRAM_CHAT_ID   — куди слати (id чату/групи; кілька — через кому)
 // Захист від спаму: приховане поле-пастка, мінімальний час заповнення,
-// перевірка адреси сайту (Origin), ліміт заявок з однієї IP.
+// перевірка адреси сайту (Origin), ліміт заявок з однієї IP, Vercel BotID
+// (невидима перевірка «людина чи бот») і один номер — не частіше разу на годину.
+import crypto from 'node:crypto';
+import { checkBotId } from 'botid/server';
+import { data } from '../lib/store.js';
 
 const RATE_MAX = 5;                 // заявок
 const RATE_WINDOW = 10 * 60 * 1000; // за 10 хвилин з однієї IP
 const MIN_FILL_MS = 2500;           // швидше людина форму не заповнить
 const hits = new Map();             // ip → [час заявок] (в межах одного екземпляра функції)
+const REPEAT_MS = 60 * 60 * 1000;   // повторна заявка з того ж номера протягом години не надсилається
+const recent = new Map();           // запасний варіант, якщо сховище недоступне
 
 const json = (status, body) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
@@ -34,6 +40,31 @@ export function normPhone(raw) {
   else if (d.startsWith('80') && d.length === 11) d = d.slice(2);
   else if (d.startsWith('0') && d.length === 10) d = d.slice(1);
   return /^\d{9}$/.test(d) ? '+380' + d : '';
+}
+
+// Vercel BotID. Якщо сервіс сам дав збій, заявку не губимо (лише пишемо в лог).
+async function isBot() {
+  try {
+    const v = await checkBotId({ developmentOptions: { isDevelopment: !process.env.VERCEL } });
+    if (v.isBot) console.warn('lead: BotID bot', v.classificationReason || '');
+    return !!v.isBot;
+  } catch (e) { console.error('lead: BotID error', e.message); return false; }
+}
+
+// Один номер — не частіше разу на годину. Зберігаємо лише хеш номера і час, сам номер ніде не лежить.
+const phoneKey = phone => crypto.createHash('sha256').update('vt-lead:' + phone).digest('hex').slice(0, 32);
+async function seenRecently(id, now = Date.now()) {
+  if (now - (recent.get(id) || 0) < REPEAT_MS) return true;
+  try {
+    const prev = await data.get(`leads/recent/${id}.json`);
+    if (prev && now - prev.t < REPEAT_MS) { recent.set(id, prev.t); return true; }
+  } catch (e) { console.error('lead: store', e.message); }
+  return false;
+}
+async function markSent(id, now = Date.now()) {
+  recent.set(id, now);
+  if (recent.size > 5000) for (const [k, t] of recent) if (now - t >= REPEAT_MS) recent.delete(k);
+  try { await data.put(`leads/recent/${id}.json`, { t: now }); } catch (e) { console.error('lead: store', e.message); }
 }
 
 export function buildText({ name, phone, page }) {
@@ -68,6 +99,9 @@ export default {
     if (name.length < 2 || !phone) return json(422, { ok: false, error: 'invalid' });
 
     if (limited(clientIp(req))) return json(429, { ok: false, error: 'rate' });
+    if (await isBot()) return json(200, { ok: true });
+    const pid = phoneKey(phone);
+    if (await seenRecently(pid)) return json(200, { ok: true, repeat: true });
 
     // Адреса сторінки: лише цей сайт; інакше — Referer; інакше — головна
     let page = String(b.page || '');
@@ -91,6 +125,8 @@ export default {
         return r.ok;
       } catch (e) { console.error('lead: telegram', e.message); return false; }
     }));
-    return results.some(Boolean) ? json(200, { ok: true }) : json(502, { ok: false, error: 'send' });
+    if (!results.some(Boolean)) return json(502, { ok: false, error: 'send' });
+    await markSent(pid);
+    return json(200, { ok: true });
   }
 };
