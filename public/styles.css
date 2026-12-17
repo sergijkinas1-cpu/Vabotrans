@@ -447,7 +447,7 @@ br.m-br,.equipment__cta{display:none}
 
 /* ===== Політика конфіденційності й оферта ===== */
 .hero--doc{padding-bottom:0}
-.legal{margin-top:64px}
+.legal{margin-top:50px}
 .legal>*{max-width:900px}
 .legal__title{margin-top:20px}
 .legal__date{margin-top:16px;font-size:16px;color:#707070}
@@ -466,7 +466,7 @@ br.m-br,.equipment__cta{display:none}
 .cl__g{margin-top:44px}
 .cl__g h2{font:500 26px/1.1 'Roboto',var(--font);letter-spacing:-.02em;color:#333}
 .cl__l{display:flex;flex-wrap:wrap;gap:12px 25px;margin-top:20px;font-size:16px}
-.cl__l a{color:#333;text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:2px;text-underline-offset:5px}
+.cl__l a{color:#333;transition:color .3s}.cl__l a:hover{color:#707070}
 @media (max-width:640px){.cl__l{gap:12px 25px}.cl__g h2{font-size:22px}.ff__cities{grid-area:4/1}}
 
 /* сторінки техніки: передній кран на фоні на 10px нижче, ніж на головній */
@@ -517,9 +517,10 @@ br.m-br,.equipment__cta{display:none}
 .crumbs a{color:#707070;transition:color .3s}
 .crumbs a:hover{color:#333}
 .crumbs [aria-current]{color:#333}
-.hero .crumbs+.hero__top{margin-top:28px}
+.hero>.crumbs{margin-top:40px}
+.hero .crumbs+.hero__top{margin-top:8px}
 .legal .crumbs{margin-top:0}
-@media (max-width:640px){.crumbs{margin-top:12px;font-size:13px}.hero .crumbs+.hero__top{margin-top:20px}}
+@media (max-width:640px){.crumbs,.hero>.crumbs{margin-top:12px;font-size:13px}.hero .crumbs+.hero__top{margin-top:20px}}
 /* футер: контакти в один рядок, колонки посуваються праворуч */
 @media (min-width:641px){.ff__pair .ff__txt{white-space:nowrap}}
 
