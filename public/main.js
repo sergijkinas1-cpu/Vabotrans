@@ -152,15 +152,24 @@
     jio.observe(jb);
   }
 
-  /* ---------- Lead form: simple validation + thank-you (no backend yet) ---------- */
+  /* ---------- Lead form: validation → /api/lead (сервер шле заявку в Telegram) ---------- */
   const lf = document.getElementById('lead-form');
-  if (lf) lf.addEventListener('submit', ev => {
+  const lfT0 = Date.now();
+  if (lf) lf.addEventListener('submit', async ev => {
     ev.preventDefault();
-    const name = lf.elements.name, phone = lf.elements.phone;
+    const name = lf.elements.name, phone = lf.elements.phone, go = lf.querySelector('.ff__go');
+    const ok = lf.querySelector('.ff__ok'), err = lf.querySelector('.ff__err');
     const okName = name.value.trim().length > 1, okPhone = phone.value.replace(/\D/g, '').length === 12;
     name.classList.toggle('is-err', !okName); phone.classList.toggle('is-err', !okPhone);
-    if (!okName || !okPhone) return;
-    lf.querySelector('.ff__ok').hidden = false; lf.reset();
+    if (!okName || !okPhone || go.disabled) return;
+    ok.hidden = true; if (err) err.hidden = true; go.disabled = true;
+    try {
+      const r = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.value, phone: phone.value, website: lf.elements.website ? lf.elements.website.value : '', page: location.href, t: Date.now() - lfT0 }) });
+      if (!r.ok) throw new Error(r.status);
+      ok.hidden = false; lf.reset();
+    } catch { if (err) err.hidden = false; }
+    go.disabled = false;
   });
   /* ---------- Phone mask: Ukrainian numbers only, +380 (XX) XXX-XX-XX ----------
      Any pasted or autofilled form lands correctly: 0671234567, 380671234567,

@@ -33,6 +33,7 @@ http.createServer(async (req, res) => {
   };
   try {
     if (p.startsWith('/api/admin/')) return call('admin', '?a=' + p.split('/').pop() + (u.search ? '&' + u.search.slice(1) : ''));
+    if (p === '/api/lead') return call('lead');
     if (p === '/sitemap.xml') return call('sitemap');
     if (p === '/robots.txt') return call('robots');
     if (p.startsWith('/media/')) return call('media', '?name=' + encodeURIComponent(p.slice(7)));

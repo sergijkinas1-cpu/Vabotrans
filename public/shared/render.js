@@ -396,9 +396,11 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
       <form class="ff__form" id="lead-form" novalidate>
         <label class="ff__fld"><span>${esc(F.nameLabel)}</span><input name="name" autocomplete="name" placeholder="${esc(F.namePh)}" required></label>
         <label class="ff__fld"><span>${esc(F.phoneLabel)}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 (__) ___-__-__" required></label>
+        <label class="ff__hp" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label>
         <button class="btn btn--lime ff__go" type="submit">${esc(F.btn)}</button>
         <p class="ff__pp">${fmt(F.consent)}<a href="${esc(safeUrl(S.policyUrl, true))}">${esc(F.consentLink)}</a></p>
         <p class="ff__ok" hidden>${fmt(F.ok)}</p>
+        <p class="ff__err" hidden>Не вдалося надіслати заявку. Спробуйте ще раз або зателефонуйте: <a href="${esc(telHref(phone))}">${esc(phone)}</a></p>
       </form>
     </div>
     <div class="ff__mid">

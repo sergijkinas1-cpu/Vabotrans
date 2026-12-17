@@ -262,6 +262,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ff__go{width:100%;height:58px;padding:0 30px;font-size:17px;color:#1f2a0a}
 .ff__pp{grid-column:1/-1;margin-top:-5px;font-size:13px;color:#838383}.ff__pp a{color:#cfcfcf;text-decoration:underline}
 .ff__ok{grid-column:1/-1;font-size:16px;color:var(--lime)}
+.ff__err{grid-column:1/-1;font-size:15px;color:#e5664f}.ff__err a{color:inherit;text-decoration:underline;white-space:nowrap}
+.ff__hp{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
+.ff__go[disabled]{opacity:.6;pointer-events:none}
 .ff__mid{border-top:1px solid #262626;padding:44px 0 62px}
 /* left column ends exactly where the "Телефон" line starts */
 .ff__row{display:grid;grid-template-columns:calc((100% - var(--btnw) - 2*var(--fg))*.94/1.94 + var(--fg)) 1fr;align-items:start}
