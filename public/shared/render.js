@@ -16,12 +16,12 @@ const telHref = p => 'tel:+' + String(p).replace(/\D/g, '');
 const WIDTHS = [640, 828, 1080, 1200, 1920, 2048, 2800];
 function srcset(src, o, maxW) {
   if (!o.imgOpt || !src) return '';
-  return WIDTHS.filter(w => w <= (maxW || 2800)).map(w => `/_vercel/image?url=${encodeURIComponent(src)}&amp;w=${w}&amp;q=80 ${w}w`).join(', ');
+  return WIDTHS.filter(w => w <= (maxW || 2800)).map(w => `/_vercel/image?url=${encodeURIComponent(src)}&amp;w=${w}&amp;q=75 ${w}w`).join(', ');
 }
 function img(src, o, { alt = '', cls = '', w, h, sizes, lazy = true, hi = false, maxW, extra = '' } = {}) {
   src = safeImg(src);
   const ss = srcset(src, o, maxW);
-  return `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}"${ss ? ` srcset="${ss}" sizes="${sizes}"` : ''} alt="${attr(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${lazy ? ' loading="lazy" decoding="async"' : ''}${hi ? ' fetchpriority="high"' : ''}${extra}>`;
+  return `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}"${ss ? ` srcset="${ss}" sizes="${sizes}"` : ''} alt="${attr(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${lazy ? ' loading="lazy" decoding="async"' : hi ? '' : ' decoding="async"'}${hi ? ' fetchpriority="high"' : ''}${extra}>`;
 }
 
 /* ---------- статичні шматки дизайну ---------- */
@@ -230,7 +230,7 @@ ${eqPage ? '' : `      <div class="pill">
     <article class="card" data-frame="tab">
       <h3 class="card__title">${fmt(c.title)}</h3>
       <p class="card__sub">${fmt(c.sub)}</p>
-      <div class="card__img">${img(c.photo, o, { alt: `${plain(c.title)} — оренда ${where}`, w: 1240, h: 750, sizes: '(max-width:640px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}</div>
+      <div class="card__img">${img(c.photo, o, { lazy: false, alt: `${plain(c.title)} — оренда ${where}`, w: 1240, h: 750, sizes: '(max-width:640px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}</div>
       <div class="card__bottom">
         <a class="btn btn--outline btn--card" href="${esc(cardHref(c))}" data-frame="btn" data-cut="9"><span>${esc(c.btn)}</span>${CHEV}</a>
       </div>
@@ -265,7 +265,7 @@ ${eqPage ? '' : `      <div class="pill">
   </div>
   <div class="sx__grid">
 ${EC.specsItems.map(it => `    <article class="sx__item">
-      ${img(it.photo, o, { alt: `${plain(it.label)} ${plain(it.value)}`, w: 1240, h: 1054, sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}
+      ${img(it.photo, o, { lazy: false, alt: `${plain(it.label)} ${plain(it.value)}`, w: 1240, h: 1054, sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}
       <div class="sx__plate"><div class="sx__k">${esc(it.label)}</div><div class="sx__v">${esc(it.value)}</div></div>
     </article>`).join('\n')}
   </div>
@@ -314,7 +314,7 @@ ${W.steps.map((s, i) => `        <li class="step" data-frame="tab" data-s="24" d
 <!-- ============ ABOUT + FACTS ============ -->
 <section class="about-b container section" id="${sec('about-us')}">
   <div class="about-b__photo">
-    ${img(A.photo, o, { alt: `Спецтехніка ${S.name} на об’єкті`, w: 1600, h: 1200, sizes: '(max-width:900px) 100vw, 720px', maxW: 1920 })}
+    ${img(A.photo, o, { lazy: false, alt: `Спецтехніка ${S.name} на об’єкті`, w: 1600, h: 1200, sizes: '(max-width:900px) 100vw, 720px', maxW: 1920 })}
   </div>
   <div class="about-b__body">
     <h2 class="about-b__title">${fmt(A.title)}</h2>

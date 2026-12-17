@@ -488,13 +488,6 @@ br.m-br,.equipment__cta{display:none}
 @media (max-width:900px){.sx__grid{grid-template-columns:1fr;gap:16px;margin-top:32px}}
 @media (max-width:640px){.sx__grid{gap:12px;margin-top:24px}.sx .sec-head__title{font-size:34px}.sx__v{font-size:30px}}
 
-/* Шапка блоку «заголовок — опис — кнопка»: опис завжди рівно по центру (комп'ютер) */
-@media (min-width:1200px){
-  .sec-head{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:24px}
-  .sec-head__right{display:contents}
-  .sec-head__text{grid-column:2;max-width:460px}
-  .sec-head .btn--sm{grid-column:3;justify-self:end}
-}
 
 /* Картки техніки (варіант Б): назва й опис над фото по центру, кнопка під фото по центру */
 .card{align-items:center;text-align:center}
