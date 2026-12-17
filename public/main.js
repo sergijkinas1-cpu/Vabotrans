@@ -222,4 +222,20 @@
     if (r.width > 0) ffPh.style.fontSize = (fs * t / r.width).toFixed(2) + 'px'; };
   const alignAll = () => { fitPhone(); };
   alignAll(); window.addEventListener('resize', alignAll); document.fonts && document.fonts.ready.then(alignAll);
+
+  /* ---------- Головні фото інших сторінок наперед (переходи без затримки) ---------- */
+  (() => {
+    const box = document.querySelector('.hero__photo[data-pf]');
+    if (!box) return;
+    const c = navigator.connection;
+    if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+    const run = () => box.dataset.pf.split('|').forEach((set, i) => setTimeout(() => {
+      const im = new Image();
+      im.decoding = 'async';
+      im.sizes = box.dataset.pfSizes;
+      im.srcset = set;
+    }, i * 150));
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 800));
+    if (document.readyState === 'complete') idle(run); else window.addEventListener('load', () => idle(run), { once: true });
+  })();
 })();

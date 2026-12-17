@@ -142,8 +142,15 @@ export function render(doc, route, o = {}) {
   const crumbsHtml = crumbs.length ? `<nav class="crumbs" aria-label="Хлібні крихти"><ol>${crumbs.map(([n, u], i) => i === crumbs.length - 1 ? `<li><span aria-current="page">${esc(n)}</span></li>` : `<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('')}</ol></nav>` : '';
   const ld = is404 ? '' : `<script type="application/ld+json">${jsonld(doc, route, { base, canonical, title, desc, ctx, crumbs })}</script>`;
 
-  const heroSizes = '(max-width:640px) 940px, (max-width:1440px) calc(100vw - 40px), 1400px';
+  const heroSizes = '(max-width:640px) 680px, (max-width:1440px) calc(100vw - 40px), 1400px';
   const heroSet = srcset(safeImg(H.photo), o);
+  // головні фото інших сторінок: браузер тихо завантажує їх наперед, щоб при переході фото було одразу
+  const heroPf = (() => {
+    if (!o.imgOpt) return '';
+    const cur = safeImg(H.photo);
+    const list = [...new Set([doc.hero.photo, ...doc.equipment.cards.map(c => c.pagePhoto)].map(safeImg).filter(x => x && x !== cur))];
+    return list.length ? ` data-pf="${esc(list.map(x => srcset(x, o).replace(/&amp;/g, '&')).join('|'))}" data-pf-sizes="${heroSizes}"` : '';
+  })();
   const head = `<!DOCTYPE html>
 <html lang="uk"${o.preview ? ' data-preview' : ''}>
 <head>
@@ -233,7 +240,7 @@ ${eqPage ? '' : `      <div class="pill">
 
   <div class="hero__cranes" aria-hidden="true"><i class="hero__crane hero__crane--back"></i><i class="hero__crane hero__crane--front"></i></div>
   <div class="hero__media">
-    <div class="hero__photo">
+    <div class="hero__photo"${heroPf}>
       ${img(H.photo, o, { alt: eqPage ? plain(H.title) : `Оренда спецтехніки ${ctx.loc === 'у містах України' ? 'по всій Україні' : ctx.loc}`, w: 2800, h: 1048, sizes: heroSizes, lazy: false, hi: true })}
     </div>
   </div>
