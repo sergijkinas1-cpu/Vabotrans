@@ -48,12 +48,14 @@ export const fontFaces = () => FONTS.flatMap(([f, w]) => ['cyrillic', 'latin'].m
 
 /* ---------- маршрути ---------- */
 export const LEGAL = { 'polityka-konfidentsiinosti': 'policy', 'publichna-oferta': 'offer' };
+export const CITIES_PATH = 'mista';
 // Повертає опис сторінки за шляхом або null (404).
 export function resolve(doc, path) {
   path = ('/' + String(path || '/').split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')).replace(/^\/$/, '/');
   if (path === '/') return { type: 'home', path: '/' };
   const p = path.slice(1).split('/');
   if (p.length === 1 && LEGAL[p[0]]) return { type: 'legal', path, legal: LEGAL[p[0]] };
+  if (p.length === 1 && p[0] === CITIES_PATH) return (doc.cities || []).some(c => c.show) ? { type: 'cities', path } : null;
   if (p.length === 1) {
     const i = (doc.equipment?.cards || []).findIndex(c => c.slug && c.slug === p[0]);
     if (i >= 0) return { type: 'equipment', path, card: i };
@@ -78,8 +80,9 @@ export function render(doc, route, o = {}) {
   const S = doc.site, home = route.type === 'home';
   const is404 = route.type === '404';
   const eqPage = route.type === 'equipment';
-  const legal = route.type === 'legal';
-  const L = doc.legal, LT = legal ? L[route.legal + 'Title'] : '';
+  const cityList = route.type === 'cities';
+  const legal = route.type === 'legal' || cityList;
+  const L = doc.legal, LT = cityList ? doc.cityTpl.listTitle : legal ? L[route.legal + 'Title'] : '';
   const EC = eqPage ? doc.equipment.cards[route.card] : null;
   // сторінка техніки: головний екран як на головній, свої заголовок, текст і фото
   const H = EC ? { ...doc.hero, title: EC.pageTitle || doc.hero.title, sub: EC.pageSub || doc.hero.sub, photo: EC.pagePhoto || doc.hero.photo, btn: doc.header.cta, btnHref: doc.header.ctaHref } : doc.hero;
@@ -111,7 +114,8 @@ export function render(doc, route, o = {}) {
     : eqPage ? `Оренда ${gen(plain(EC.title).toLowerCase())} по всій Україні | ${S.name}`
     : `Оренда спецтехніки ${where}: автокрани, екскаватори | ${S.name}`;
   const kinds = doc.equipment.cards.map(c => plain(c.title).toLowerCase()).filter(Boolean);
-  const desc = legal ? legalPlain(L[route.legal]).slice(0, 160).replace(/\s+\S*$/, '') + '…'
+  const desc = cityList ? plain(doc.cityTpl.listIntro).slice(0, 160)
+    : legal ? legalPlain(L[route.legal]).slice(0, 160).replace(/\s+\S*$/, '') + '…'
     : eqPage ? `${plain(EC.pageSub || EC.sub)}. Працюємо по всій Україні. ☎ ${phone}`
     : home ? `Оренда ${kinds.map(gen).join(', ')} та іншої спецтехніки з доставкою на об’єкт по всій Україні. ☎ ${phone}`
     : `Оренда ${list(kinds.map(gen))} ${where} з доставкою на об’єкт. Техніка з оператором, погодинна оплата, заявки 24/7. ☎ ${phone}`;
@@ -183,8 +187,8 @@ ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.heade
 <main class="legal container section" id="legal">
   <nav class="legal__crumbs" aria-label="Навігація"><a href="/">Головна</a><span>/</span><span>${esc(plain(LT))}</span></nav>
   <h1 class="h2 legal__title">${esc(LT)}</h1>
-  ${L[route.legal + 'Date'] ? `<p class="legal__date">${esc(L[route.legal + 'Date'])}</p>` : ''}
-  <div class="legal__body">${legalHtml(L[route.legal])}</div>
+  ${cityList ? citiesHtml(doc) : `${L[route.legal + 'Date'] ? `<p class="legal__date">${esc(L[route.legal + 'Date'])}</p>` : ''}
+  <div class="legal__body">${legalHtml(L[route.legal])}</div>`}
 </main>
 ` : `
 <!-- ============ HERO ============ -->
@@ -356,7 +360,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
     </div>
   </div>
   <div class="ff__mq" aria-hidden="true"><div class="ff__mq-in"><div class="ff__mq-t">${mq}</div></div></div>
-  <div class="container ff__bot"><span class="ff__copy">${esc(S.copyright)}</span><a class="ff__pol" href="${esc(safeUrl(S.policyUrl, true))}">${esc(S.policyLabel)}</a><a class="ff__off" href="${esc(safeUrl(S.offerUrl, true))}">${esc(S.offerLabel)}</a><a class="ff__dev" href="https://www.instagram.com/serhii.kinash/" target="_blank" rel="noopener">Розробка сайтів: <b>Кінаш Сергій</b></a></div>
+  <div class="container ff__bot"><span class="ff__copy">${esc(S.copyright)}</span><a class="ff__pol" href="${esc(safeUrl(S.policyUrl, true))}">${esc(S.policyLabel)}</a><a class="ff__off" href="${esc(safeUrl(S.offerUrl, true))}">${esc(S.offerLabel)}</a>${(doc.cities || []).some(c => c.show) && doc.cityTpl.listLink ? `<a class="ff__cities" href="/${CITIES_PATH}">${esc(doc.cityTpl.listLink)}</a>` : ''}<a class="ff__dev" href="https://www.instagram.com/serhii.kinash/" target="_blank" rel="noopener">Розробка сайтів: <b>Кінаш Сергій</b></a></div>
 </footer>
 
 <script src="${esc(o.jsSrc || '/main.js')}" defer></script>
@@ -384,6 +388,15 @@ function legalHtml(t) {
   }
   close();
   return out.join('\n');
+}
+// Сторінка «Міста»: усі видимі міста за областями, за абеткою.
+function citiesHtml(doc) {
+  const vis = (doc.cities || []).filter(c => c.show);
+  const groups = {};
+  vis.forEach(c => (groups[c.oblast] = groups[c.oblast] || []).push(c));
+  const obls = Object.keys(groups).map(oblastBySlug).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'uk'));
+  return `${doc.cityTpl.listIntro ? `<p class="cl__intro">${fmt(doc.cityTpl.listIntro)}</p>` : ''}
+  ${obls.map(ob => `<section class="cl__g"><h2>${esc(ob.name)}</h2><div class="cl__l">${groups[ob.slug].sort((a, b) => a.name.localeCompare(b.name, 'uk')).map(c => `<a href="${esc(cityPath(c))}">${esc(c.name)}</a>`).join('')}</div></section>`).join('\n  ')}`;
 }
 const legalPlain = t => String(t || '').split('\n').filter(l => l.trim() && !l.startsWith('## ')).join(' ').replace(/^[-•]\s+/gm, '').replace(/\s+/g, ' ').trim();
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' і ' + a[a.length - 1];
@@ -416,13 +429,13 @@ function jsonld(doc, route, { base, canonical, title, desc, ctx }) {
   };
   const graph = [org, { '@type': 'WebSite', '@id': base + '/#site', url: base + '/', name: S.name, inLanguage: 'uk' },
     { '@type': 'WebPage', '@id': canonical + '#page', url: canonical, name: title, description: desc, inLanguage: 'uk', isPartOf: { '@id': base + '/#site' }, about: { '@id': base + '/#org' } }];
-  if (route.type === 'legal') {
-    graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Головна', base + '/'], [plain(doc.legal[route.legal + 'Title']), canonical]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
+  if (route.type === 'legal' || route.type === 'cities') {
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Головна', base + '/'], [plain(route.type === 'cities' ? doc.cityTpl.listTitle : doc.legal[route.legal + 'Title']), canonical]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
   } else if (route.type === 'equipment') {
     const c = doc.equipment.cards[route.card];
     graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Головна', base + '/'], [plain(c.title), canonical]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
   } else if (route.type !== 'home') {
-    const items = [['Головна', base + '/']];
+    const items = [['Головна', base + '/'], [plain(doc.cityTpl.listTitle), `${base}/${CITIES_PATH}`]];
     if (route.city) items.push([route.city.name, base + cityPath(route.city)]);
     graph.push({ '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: u })) });
   }

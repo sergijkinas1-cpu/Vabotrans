@@ -127,7 +127,10 @@ export const SECTIONS = [
     { k: 'title', type: 'area', label: 'Заголовок', max: 70, rows: 2, hint: TPL + ' ' + BR },
     { k: 'sub', type: 'area', label: 'Текст під заголовком', max: 160, rows: 3, hint: TPL },
     { k: 'about', type: 'area', label: 'Перший абзац у блоці «Про нас»', max: 340, rows: 4, hint: TPL },
-    { k: 'address', type: 'area', label: 'Адреса внизу сайту', max: 70, rows: 2, hint: 'Замість {місто} підставиться «Стрий», замість {область} — «Львівська область».' }
+    { k: 'address', type: 'area', label: 'Адреса внизу сайту', max: 70, rows: 2, hint: 'Замість {місто} підставиться «Стрий», замість {область} — «Львівська область».' },
+    { k: 'listLink', type: 'text', label: 'Посилання на список міст унизу сайту', max: 40, hint: 'Стоїть поруч із політикою та офертою і веде на сторінку /mista. Порожньо — посилання немає.' },
+    { k: 'listTitle', type: 'text', label: 'Сторінка «Міста»: заголовок', max: 60 },
+    { k: 'listIntro', type: 'area', label: 'Сторінка «Міста»: текст під заголовком', max: 240, rows: 3 }
   ] }
 ];
 
@@ -269,7 +272,7 @@ export function clean(doc) {
   out.site.city = DEFAULTS.site.city; out.site.region = DEFAULTS.site.region;
   out.site.socials = out.site.socials.map((s, i) => ({ ...s, k: DEFAULTS.site.socials[i].k }));
   // сторінки техніки: адреса латиницею, унікальна, не збігається з розділом міст
-  const used = new Set(['orenda-spetstekhniky', 'polityka-konfidentsiinosti', 'publichna-oferta', 'admin', 'api', 'assets', 'shared', 'media']);
+  const used = new Set(['orenda-spetstekhniky', 'mista', 'polityka-konfidentsiinosti', 'publichna-oferta', 'admin', 'api', 'assets', 'shared', 'media']);
   out.equipment.cards.forEach(c => {
     let sl = slugify(c.slug);
     if (sl) { let k = sl, n = 2; while (used.has(k)) k = sl + '-' + n++; sl = k; used.add(sl); }

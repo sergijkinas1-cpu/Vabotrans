@@ -523,6 +523,7 @@ function pvPages() {
   const vis = S.doc.cities;
   if (S.view === 'legal') opts.push(['legal:policy', 'Політика конфіденційності'], ['legal:offer', 'Публічна оферта']);
   if (S.view === 'cityTpl' || S.view === 'cities') {
+    if (S.doc.cities.some(c => c.show)) opts.push(['cities-list', 'Сторінка «Міста»']);
     if (vis.length) vis.slice(0, 200).forEach(c => opts.push(['city:' + c.id, 'Місто: ' + (c.name || 'нове')]));
     else opts.push(['city:_sample', 'Приклад сторінки міста (Стрий)']);
   }
@@ -532,6 +533,7 @@ function pvPages() {
 function routeFor(doc) {
   const r = S.pvRoute || 'home';
   if (r.startsWith('eq:')) { const i = +r.slice(3), c = doc.equipment.cards[i]; if (c && c.slug) return { type: 'equipment', path: '/' + c.slug, card: i }; }
+  if (r === 'cities-list') return resolve(doc, '/mista') || { type: 'home', path: '/' };
   if (r === 'legal:policy' || r === 'legal:offer') return resolve(doc, r === 'legal:policy' ? '/polityka-konfidentsiinosti' : '/publichna-oferta');
   if (r.startsWith('city:')) {
     const id = r.slice(5);
