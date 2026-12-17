@@ -212,6 +212,7 @@ function upgrade(doc) {
   doc = JSON.parse(JSON.stringify(doc));
   if (v < 4) upgrade4(doc, v);
   if (v < 5) upgrade5(doc);
+  if (v < 6) upgrade6(doc);
   return doc;
 }
 function upgrade4(doc, v) {
@@ -241,6 +242,15 @@ function upgrade5(doc) {
     if (c.photo === '/assets/img/card-3.jpg') c.photo = '/assets/img/card-avtovyshky.jpg';
     if (c.pagePhoto === '/assets/img/hero-pidiomnyky.webp') c.pagePhoto = '/assets/img/hero-avtovyshky.webp';
   });
+}
+
+// Версія 6: додано міста Броди й Жовква (якщо їх ще немає).
+function upgrade6(doc) {
+  if (!Array.isArray(doc.cities)) doc.cities = [];
+  for (const id of ['brody', 'zhovkva']) {
+    const c = DEFAULTS.cities.find(x => x.id === id);
+    if (!doc.cities.some(x => x.id === id || x.slug === c.slug)) doc.cities.push({ ...c });
+  }
 }
 
 export function clean(doc) {

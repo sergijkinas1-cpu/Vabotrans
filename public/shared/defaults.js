@@ -6,7 +6,7 @@ const nb = s => s.replace(/&nbsp;/g, ' ');
 const deep = v => typeof v === 'string' ? nb(v) : Array.isArray(v) ? v.map(deep)
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x)])) : v;
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 export const DEFAULTS = deep({
   v: SCHEMA_VERSION,
@@ -157,6 +157,8 @@ export const DEFAULTS = deep({
     about: 'VaboTrans&nbsp;— компанія з&nbsp;оренди спецтехніки {у місті} та&nbsp;по&nbsp;всій Україні. Надаємо автокрани, екскаватори та&nbsp;автовишки з&nbsp;досвідченими операторами для&nbsp;будівництва, монтажу, земляних і&nbsp;висотних робіт.'
   },
   cities: [
-    { id: 'lviv', name: 'Львів', loc: 'у Львові', oblast: 'lvivska-oblast', slug: 'lviv', show: true, featured: true, lat: 49.8397, lng: 24.0297 }
+    { id: 'lviv', name: 'Львів', loc: 'у Львові', oblast: 'lvivska-oblast', slug: 'lviv', show: true, lat: 49.8397, lng: 24.0297 },
+    { id: 'brody', name: 'Броди', loc: 'у Бродах', oblast: 'lvivska-oblast', slug: 'brody', show: true, lat: 50.0814, lng: 25.1512 },
+    { id: 'zhovkva', name: 'Жовква', loc: 'у Жовкві', oblast: 'lvivska-oblast', slug: 'zhovkva', show: true, lat: 50.0558, lng: 23.9714 }
   ]
 });
