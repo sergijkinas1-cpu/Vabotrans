@@ -421,7 +421,7 @@ function oblastBox(ed) {
   const sorted = [...on.map(oblastBySlug).filter(Boolean), ...OBLASTS.filter(o => !on.includes(o.slug))];
   return h('div', { class: 'box' },
     h('b', null, `Сторінки областей (${on.length})`),
-    h('p', { class: 'f__h', style: 'margin:4px 0 10px' }, 'Позначена область отримує свою сторінку за шаблоном і посилання на головній. Область, де є хоча б одне місто на сайті, має сторінку й без позначки.'),
+    h('p', { class: 'f__h', style: 'margin:4px 0 10px' }, 'Позначена область отримує свою сторінку за шаблоном (наприклад, /volynska-oblast). Область, де є хоча б одне місто на сайті, має сторінку й без позначки.'),
     h('div', { class: 'chks' }, sorted.map(chip)));
 }
 function cityForm(ed) {

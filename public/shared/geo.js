@@ -59,8 +59,8 @@ export function km(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-export const cityPath = c => `/${HUB}/${c.oblast}/${c.slug}`;
-export const oblastPath = o => `/${HUB}/${o.slug || o}`;
+export const cityPath = c => `/${c.slug}`;
+export const oblastPath = o => `/${o.slug || o}`;
 export const visibleCities = doc => (doc.cities || []).filter(c => c.show);
 
 // Сусідні населені пункти для перелінковки: найближчі за координатами, інакше з того ж району / області.

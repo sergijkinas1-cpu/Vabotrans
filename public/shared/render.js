@@ -9,7 +9,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
 export const fmt = s => esc(s).replace(/ /g, '&nbsp;').replace(/\[к\]/g, '<br class="d-br">').replace(/\[т\]/g, '<br class="m-br">').replace(/\n/g, '<br>');
 export const plain = s => String(s ?? '').replace(/\[[кт]\]/g, '').replace(/[\n ]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
 const attr = s => esc(plain(s));
-const tpl = (s, c) => String(s ?? '').replace(/\{у місті\}/g, c.loc).replace(/\{місто\}/g, c.name).replace(/\{в області\}/g, c.oblLoc || '').replace(/\{область\}/g, c.oblName || '');
+const tpl = (s, c) => String(s ?? '').replace(/\{у місті\}/g, c.loc).replace(/\{місто\}/g, c.name).replace(/\{в області\}/g, c.oblLoc || '').replace(/\{області\}/g, String(c.oblLoc || '').replace(/^[ув]\s+/, '')).replace(/\{область\}/g, c.oblName || '');
 const telHref = p => 'tel:+' + String(p).replace(/\D/g, '');
 
 /* ---------- картинки ---------- */
@@ -58,15 +58,24 @@ export function resolve(doc, path) {
     const i = (doc.equipment?.cards || []).findIndex(c => c.slug && c.slug === p[0]);
     if (i >= 0) return { type: 'equipment', path, card: i };
   }
-  if (p[0] !== HUB || p.length > 3) return null;
   const vis = visibleCities(doc);
   const act = activeOblasts(doc);
-  if (p.length === 1) return vis.length || act.length ? { type: 'hub', path } : null;
-  const obl = oblastBySlug(p[1]);
-  if (!obl) return null;
-  if (p.length === 2) return act.includes(obl) ? { type: 'oblast', path, oblast: obl } : null;
-  const city = (doc.cities || []).find(c => c.oblast === obl.slug && c.slug === p[2]);
-  return city ? { type: 'city', path, oblast: obl, city, hidden: !city.show } : null;
+  if (p.length === 1 && p[0] === HUB) return vis.length || act.length ? { type: 'hub', path } : null;
+  if (p.length === 1) {
+    const city = (doc.cities || []).find(c => c.slug === p[0]);
+    if (city) { const ob = oblastBySlug(city.oblast); if (ob) return { type: 'city', path, oblast: ob, city, hidden: !city.show }; }
+    const obl = oblastBySlug(p[0]);
+    return obl && act.includes(obl) ? { type: 'oblast', path, oblast: obl } : null;
+  }
+  // старі довгі адреси /orenda-spetstekhniky/<область>/<місто> ведуть на нові короткі
+  if (p[0] === HUB && p.length <= 3) {
+    const obl = oblastBySlug(p[1]);
+    if (!obl) return null;
+    if (p.length === 2) return act.includes(obl) ? { type: 'redirect', to: oblastPath(obl) } : null;
+    const city = (doc.cities || []).find(c => c.oblast === obl.slug && c.slug === p[2]);
+    return city && city.show ? { type: 'redirect', to: cityPath(city) } : null;
+  }
+  return null;
 }
 
 /* ---------- сторінка ---------- */

@@ -7,7 +7,7 @@ export const ANCHORS = [
   ['#about-us', 'Блок «Про нас»'], ['#contacts', 'Форма заявки і контакти']
 ];
 const BR = 'Enter — новий рядок. [к] — перенос лише на комп’ютері, [т] — лише на телефоні.';
-const TPL = 'Замість {у місті} підставиться, наприклад, «у Стрию», {місто} — «Стрий», {область} — «Львівська область», {в області} — «у Львівській області».';
+const TPL = 'Замість {у місті} підставиться, наприклад, «у Стрию», {місто} — «Стрий», {область} — «Львівська область», {в області} — «у Львівській області», {області} — «Львівській області».';
 
 // type: text | area | link | image | toggle | list | select
 export const SECTIONS = [
@@ -142,9 +142,8 @@ export const CITY_FIELDS = [
   { k: 'name', type: 'text', label: 'Назва', max: 40 },
   { k: 'loc', type: 'text', label: 'Як пишеться з «у/в»', max: 50, hint: 'Наприклад «у Стрию», «в Ужгороді». Підставляється в заголовки замість {у місті}.' },
   { k: 'oblast', type: 'select', label: 'Область', options: OBLASTS.map(o => [o.slug, o.name]) },
-  { k: 'district', type: 'text', label: 'Район', max: 40, hint: 'Необов’язково. Показується в тексті біля списку сусідніх міст.' },
+  { k: 'district', type: 'text', label: 'Район', max: 40, hint: 'Необов’язково.' },
   { k: 'slug', type: 'text', label: 'Адреса сторінки', max: 80, hint: 'Латиницею, створюється з назви.' },
-  { k: 'featured', type: 'toggle', label: 'Показувати на головній', hint: 'У блоці зі списком міст на головній сторінці.' },
   { k: 'h1', type: 'area', label: 'Свій заголовок', max: 70, rows: 2, hint: 'Необов’язково. Якщо порожньо, береться із шаблону.' },
   { k: 'text', type: 'area', label: 'Свій текст про місто', max: 600, rows: 5, hint: 'Необов’язково, але дуже бажано: унікальний текст допомагає сторінці в Google. Стає другим абзацом у «Про нас».' }
 ];
@@ -215,11 +214,12 @@ const V1 = {
 };
 function upgrade(doc) {
   const v = +doc.v || 1;
-  if (v >= 3) return doc;
+  if (v >= 4) return doc;
   doc = JSON.parse(JSON.stringify(doc));
   // версія 3: посилання на сторінки політики й оферти замість «#»
   if (doc.site && /^#?$/.test(String(doc.site.policyUrl ?? '').trim())) doc.site.policyUrl = DEFAULTS.site.policyUrl;
   if (doc.site && /^#?$/.test(String(doc.site.offerUrl ?? '').trim())) doc.site.offerUrl = DEFAULTS.site.offerUrl;
+  if (doc.cityTpl && norm(doc.cityTpl.pill) === 'Працюємо {у місті} та околицях') doc.cityTpl.pill = DEFAULTS.cityTpl.pill;
   if (v >= 2) return doc;
   if (doc.site && norm(doc.site.address) === V1.address) doc.site.address = DEFAULTS.site.address;
   if (doc.hero && norm(doc.hero.pill) === V1.pill) doc.hero.pill = DEFAULTS.hero.pill;
@@ -249,12 +249,17 @@ export function clean(doc) {
     if (sl) { let k = sl, n = 2; while (used.has(k)) k = sl + '-' + n++; sl = k; used.add(sl); }
     c.slug = sl;
   });
-  const seen = new Set();
+  // міста: коротка адреса (/lviv), унікальна на весь сайт; однакові назви в різних областях отримують назву області (/mykolaiv-lvivska)
+  OBLASTS.forEach(o => { if (o.slug !== 'kyiv') used.add(o.slug); });
   out.cities = (Array.isArray(doc.cities) ? doc.cities : []).slice(0, CITY_MAX).map(cleanCity).filter(c => {
     if (!c.name) return false;
-    let key = c.oblast + '/' + c.slug, n = 2;
-    while (seen.has(key)) { c.slug = c.slug.replace(/-\d+$/, '') + '-' + n++; key = c.oblast + '/' + c.slug; }
-    seen.add(key); return true;
+    if (used.has(c.slug)) {
+      const base = c.slug + '-' + c.oblast.replace(/-oblast$/, '');
+      let k = base, n = 2;
+      while (used.has(k)) k = base + '-' + n++;
+      c.slug = k;
+    }
+    used.add(c.slug); return true;
   });
   const okObl = new Set(OBLASTS.map(o => o.slug));
   out.oblasts = [...new Set((Array.isArray(doc.oblasts) ? doc.oblasts : []).filter(x => okObl.has(x)))];
