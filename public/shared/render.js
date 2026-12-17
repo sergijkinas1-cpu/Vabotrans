@@ -231,8 +231,8 @@ ${eqPage ? '' : `      <div class="pill">
     </div>
   </div>
 
+  <div class="hero__cranes" aria-hidden="true"><i class="hero__crane hero__crane--back"></i><i class="hero__crane hero__crane--front"></i></div>
   <div class="hero__media">
-    <div class="hero__cranes" aria-hidden="true"><i class="hero__crane hero__crane--back"></i><i class="hero__crane hero__crane--front"></i></div>
     <div class="hero__photo">
       ${img(H.photo, o, { alt: eqPage ? plain(H.title) : `Оренда спецтехніки ${ctx.loc === 'у містах України' ? 'по всій Україні' : ctx.loc}`, w: 2800, h: 1048, sizes: heroSizes, lazy: false, hi: true })}
     </div>

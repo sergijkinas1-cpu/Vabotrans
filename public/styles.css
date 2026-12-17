@@ -470,7 +470,7 @@ br.m-br,.equipment__cta{display:none}
 @media (max-width:640px){.cl__l{gap:12px 25px}.cl__g h2{font-size:22px}.ff__cities{grid-area:4/1}}
 
 /* сторінки техніки: передній кран на фоні на 10px нижче, ніж на головній */
-.hero--eq .hero__crane--front{transform:translateY(calc(-.5% + 5px))}
+
 
 /* ===== Сторінка техніки: характеристики (фото на всю плашку, біла плашка зі значенням) ===== */
 .sx__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:60px}
@@ -486,17 +486,15 @@ br.m-br,.equipment__cta{display:none}
 @media (max-width:640px){.sx__grid{gap:12px;margin-top:24px}.sx .sec-head__title{font-size:34px}.sx__v{font-size:30px}}
 
 
-/* Картки техніки: фото зверху, під ним назва й опис зліва, кнопка справа (мобільна: кнопка на всю ширину) */
-.card{display:grid;grid-template-columns:1fr auto;grid-template-areas:"img img" "t b" "s b";align-items:center;column-gap:16px}
-.card .card__img{grid-area:img;width:100%;margin-bottom:24px}
-.card .card__title{grid-area:t;margin:0}
-.card .card__sub{grid-area:s;margin:4px 0 0}
-.card .card__bottom{grid-area:b;width:auto;margin:0}
-@media (max-width:640px){
-  .card{grid-template-columns:1fr;grid-template-areas:"img" "t" "s" "b"}
-  .card .card__img{margin-bottom:20px}
-  .card .card__bottom{margin-top:18px;width:100%}
-}
+/* Картки техніки: фото зверху, під ним назва й опис, кнопка на всю ширину */
+.card{display:flex;flex-direction:column;align-items:stretch;text-align:left}
+.card .card__img{order:1;width:100%}
+.card .card__title{order:2;margin:24px 0 0}
+.card .card__sub{order:3;margin:5px 0 0}
+.card .card__bottom{order:4;margin-top:22px;width:100%}
+.card .card__bottom .btn--card{width:100%;height:46px}
+@media (max-width:640px){.card .card__title{margin-top:20px}}
+
 
 
 /* ===== 404 ===== */
@@ -524,3 +522,9 @@ br.m-br,.equipment__cta{display:none}
 @media (max-width:640px){.crumbs{margin-top:12px;font-size:13px}.hero .crumbs+.hero__top{margin-top:20px}}
 /* футер: контакти в один рядок, колонки посуваються праворуч */
 @media (min-width:641px){.ff__pair .ff__txt{white-space:nowrap}}
+
+/* Крани на фоні головного екрана: однакова позиція на всіх сторінках (від верху блоку, як на головній) */
+.hero{position:relative}
+.hero__cranes{top:max(118px,calc(259.6px - 9.83vw));bottom:auto;left:calc(var(--pad) + (100% - 2 * var(--pad)) * .458);width:calc((100% - 2 * var(--pad)) * .334);transform:none}
+/* Кнопка «Залишити заявку» в шапці: стрілки на 2px далі одна від одної */
+.header__cta .chev{gap:3.5px}
