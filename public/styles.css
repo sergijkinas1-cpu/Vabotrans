@@ -598,3 +598,5 @@ br.m-br,.equipment__cta{display:none}
   .jb__txt{gap:8px;padding:20px 0 24px}
   .jb__txt h3{font-size:22px}.jb__txt p{font-size:15px}
 }
+/* «Для яких робіт?»: опис однакової ширини, притиснутий до правого краю */
+@media (min-width:1025px){.jb .sec-head__right{justify-content:flex-end}.jb .sec-head__text{width:430px;flex:none}}
