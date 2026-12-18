@@ -1,5 +1,6 @@
 // Єдиний код рендеру сторінок. Ним користуються і сервер (сайт), і адмінка (живий перегляд).
 import { HUB, oblastBySlug, cityPath } from './geo.js';
+import { ISO } from './iso.js';
 import { safeUrl, safeImg } from './schema.js';
 
 /* ---------- текст ---------- */
@@ -330,6 +331,25 @@ ${W.steps.map((s, i) => `        <li class="step" data-frame="tab" data-s="24" d
 </section>
 `;
 
+  /* ----- ДЛЯ ЯКИХ РОБІТ (на всіх сторінках) ----- */
+  const J = doc.jobs;
+  const jobs = !J || !J.show || is404 || legal ? '' : `
+<!-- ============ JOBS ============ -->
+<section class="jb container section" id="${sec('jobs')}">
+  <div class="sec-head">
+    <h2 class="h2 sec-head__title">${fmt(J.title)}</h2>
+    <div class="sec-head__right"><p class="sec-head__text">${fmt(J.text)}</p></div>
+  </div>
+  <div class="jb__g">
+${J.items.map((it, i) => `    <div class="jb__i" style="--i:${i}">
+      <div class="jb__top"><span>${esc(it.label)}</span><span class="jb__n">[0${i + 1}]</span></div>
+      <div class="jb__pic">${ISO[i] || ''}</div>
+      <div class="jb__txt"><h3>${fmt(it.title)}</h3><p>${fmt(it.text)}</p></div>
+    </div>`).join('\n')}
+  </div>
+</section>
+`;
+
   /* ----- ПРО НАС ----- */
   const A = doc.about;
   const facts = A.facts.map((f, i) => {
@@ -399,7 +419,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
 </html>`;
 
   // одна область <main> на кожній сторінці (у 404 і документів вона вже всередині)
-  const body = hero + specsBlock + equipment + how + about;
+  const body = hero + specsBlock + equipment + jobs + how + about;
   return head + (is404 || legal ? body : `<main id="main">${body}</main>\n`) + footer;
 
   function num(v) { const d = String(v ?? '').replace(/\D/g, ''); return d || '0'; }

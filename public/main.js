@@ -144,6 +144,14 @@
     io.observe(about);
   }
 
+  /* ---------- «Для яких робіт?»: лінії малюнків малюються, коли блок з'являється ---------- */
+  const jb = document.querySelector('.jb');
+  if (jb && !reduce && 'IntersectionObserver' in window && jb.getBoundingClientRect().top > innerHeight) {
+    jb.classList.add('rv');
+    const jio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { jb.classList.add('is-in'); jio.disconnect(); } }), { rootMargin: '0px 0px -20% 0px' });
+    jio.observe(jb);
+  }
+
   /* ---------- Lead form: simple validation + thank-you (no backend yet) ---------- */
   const lf = document.getElementById('lead-form');
   if (lf) lf.addEventListener('submit', ev => {
