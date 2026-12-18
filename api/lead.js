@@ -69,7 +69,7 @@ async function markSent(id, now = Date.now()) {
 
 export function buildText({ name, phone, page }) {
   return [
-    '<b>Нова заявка з VaboTrans</b>',
+    '<b>Нова заявка з Vabo Logistics</b>',
     '',
     `Ім'я: ${escHtml(name)}`,
     `Телефон: ${escHtml(phone)}`,
