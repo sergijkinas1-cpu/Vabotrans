@@ -59,11 +59,13 @@ export const fontFaces = () => FALLBACK + FONTS.flatMap(([f, w]) => ['cyrillic',
 /* ---------- маршрути ---------- */
 export const LEGAL = { 'polityka-konfidentsiinosti': 'policy', 'publichna-oferta': 'offer' };
 export const CITIES_PATH = 'mista';
+export const THANKS_PATH = 'dyakuyemo';
 // Повертає опис сторінки за шляхом або null (404).
 export function resolve(doc, path) {
   path = ('/' + String(path || '/').split(/[?#]/)[0].replace(/^\/+|\/+$/g, '')).replace(/^\/$/, '/');
   if (path === '/') return { type: 'home', path: '/' };
   const p = path.slice(1).split('/');
+  if (p.length === 1 && p[0] === THANKS_PATH) return { type: 'thanks', path };
   if (p.length === 1 && LEGAL[p[0]]) return { type: 'legal', path, legal: LEGAL[p[0]] };
   if (p.length === 1 && p[0] === CITIES_PATH) return (doc.cities || []).some(c => c.show) ? { type: 'cities', path } : null;
   if (p.length === 1) {
@@ -95,7 +97,8 @@ export function resolve(doc, path) {
 export function render(doc, route, o = {}) {
   route = route || { type: 'home', path: '/' };
   const S = doc.site, home = route.type === 'home';
-  const is404 = route.type === '404';
+  const thanks = route.type === 'thanks'; // сторінка подяки після заявки: та сама проста розкладка, що й 404
+  const is404 = route.type === '404' || thanks;
   const eqPage = route.type === 'equipment';
   const cityList = route.type === 'cities';
   const legal = route.type === 'legal' || cityList;
@@ -129,7 +132,7 @@ export function render(doc, route, o = {}) {
   /* ----- SEO ----- */
   const phone = S.phone;
   const where = route.city ? (route.city.loc || route.city.name) : route.oblast ? route.oblast.loc : 'по всій Україні';
-  const title = is404 ? `Сторінку не знайдено | ${S.name}`
+  const title = thanks ? `Дякуємо за заявку | ${S.name}` : is404 ? `Сторінку не знайдено | ${S.name}`
     : legal ? `${plain(LT)} | ${S.name}`
     : home ? `Оренда спецтехніки по всій Україні | ${S.name}`
     : eqPage ? `Оренда ${gen(plain(EC.title).toLowerCase())} ${where} | ${S.name}`
@@ -210,12 +213,18 @@ ${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.heade
 <section class="hero container hero--doc" id="${sec('home')}">
   ${headerHtml}
 </section>
-<main class="nf container section" id="notfound">
+${thanks ? `<main class="nf ty container section" id="thanks">
+  <div class="ty__mark" aria-hidden="true"><svg viewBox="0 0 120 120"><path class="ty__frame" pathLength="1" d="M24.5 .5H119.5V95.5L95.5 119.5H.5V24.5Z"/><path class="ty__plate" d="M30 12H108V84L84 108H12V30Z"/><path class="ty__tick" pathLength="1" d="M38 61l15 15 30-32"/></svg></div>
+  <h1 class="h1 nf__title">Дякуємо за заявку!</h1>
+  <p class="nf__txt">Менеджер зв’яжеться з&nbsp;вами найближчим часом, уточнить деталі та&nbsp;підбере техніку під ваше завдання</p>
+  <a class="btn btn--lime nf__btn" href="/">На головну</a>
+  <p class="ty__call">Термінове питання? <a href="${esc(telHref(phone))}">${esc(phone)}</a></p>
+</main>` : `<main class="nf container section" id="notfound">
   <div class="nf__code" aria-hidden="true">404</div>
   <h1 class="h1 nf__title">Сторінку не знайдено</h1>
   <p class="nf__txt">Можливо, адресу змінено або в ній помилка. Почніть з головної сторінки.</p>
   <a class="btn btn--lime nf__btn" href="/">На головну</a>
-</main>
+</main>`}
 ` : legal ? `
 <!-- ============ ДОКУМЕНТ ============ -->
 <section class="hero container hero--doc" id="${sec('home')}">
@@ -421,7 +430,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
   const socs = S.socials.filter(s => s.show).map(s => `<a class="ff__soc" href="${esc(safeUrl(s.url, true))}" target="_blank" rel="noopener" aria-label="${SOC[s.k]}"><svg><use href="#i-${s.k}"/></svg></a>`).join('');
   const mq = Array.from({ length: 6 }, () => `<span>${esc(S.marquee)}</span><i></i>`).join('');
   const footer = `
-<footer class="ff" id="contacts">
+<footer class="ff${thanks ? ' ff--thanks' : ''}" id="contacts">
   ${SYMBOLS}
   <div class="container">
     <div class="ff__lead">

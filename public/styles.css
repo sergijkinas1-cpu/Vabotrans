@@ -668,3 +668,24 @@ br.m-br,.equipment__cta{display:none}
   .tp__i.is-open .tp__b p{padding-bottom:22px}
   .tp__cta{flex-direction:column;align-items:flex-start;gap:6px;padding:18px 16px}.tp__cta span{font-size:14px}.tp__cta b{font-size:16px}
 }
+/* ===== Сторінка подяки ===== */
+.ff--thanks .ff__lead{display:none}
+.ty__mark{width:128px;height:128px}
+.ty__mark svg{width:100%;height:100%;overflow:visible}
+.ty__frame{fill:none;stroke:#cfcfcf;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:0}
+.ty__plate{fill:var(--lime);transform-origin:60px 60px}
+.ty__tick{fill:none;stroke:#1c1c1c;stroke-width:6;stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:1;stroke-dashoffset:0}
+.ty .nf__title{margin-top:40px}
+.ty__call{margin-top:22px;font-size:15px;color:#707070}
+.ty__call a{color:#333;white-space:nowrap;transition:color .3s}.ty__call a:hover{color:#8f8f8f}
+@media (prefers-reduced-motion:no-preference){
+  .ty__frame{animation:tyline .9s cubic-bezier(.6,0,.2,1) both}
+  .ty__plate{animation:typlate .6s cubic-bezier(.3,1.4,.5,1) .55s both}
+  .ty__tick{animation:tyline .45s cubic-bezier(.6,0,.3,1) 1s both}
+  .ty .nf__title,.ty .nf__txt,.ty .nf__btn,.ty__call{animation:tyup .6s ease both}
+  .ty .nf__title{animation-delay:.9s}.ty .nf__txt{animation-delay:1s}.ty .nf__btn{animation-delay:1.1s}.ty__call{animation-delay:1.2s}
+}
+@keyframes tyline{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes typlate{from{transform:scale(.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes tyup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:640px){.ty__mark{width:104px;height:104px;margin-top:24px}.ty .nf__title{margin-top:32px}}

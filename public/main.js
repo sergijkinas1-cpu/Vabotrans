@@ -179,7 +179,7 @@
       const r = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name.value, phone: phone.value, website: lf.elements.website ? lf.elements.website.value : '', page: location.href, t: Date.now() - lfT0 }) });
       if (!r.ok) throw new Error(r.status);
-      ok.hidden = false; lf.reset();
+      lf.reset(); location.href = '/dyakuyemo'; return; // сторінка подяки
     } catch { if (err) err.hidden = false; }
     go.disabled = false;
   });
