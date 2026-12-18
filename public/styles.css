@@ -737,3 +737,23 @@ br.m-br,.equipment__cta{display:none}
   .nav a.nav__soc:hover{background:var(--lime);color:#1c1c1c}
 }
 @media (max-width:900px) and (max-height:760px){.nav__l a{padding:11px 0;font-size:27px}.nav__b{margin-top:28px}.nav a.nav__ph{font-size:27px}.nav__k--2{margin-top:14px}}
+/* соцмережі на мобілці: плитки 46×46, іконки ~24px; меню трохи вище й просторіше */
+@media (max-width:640px){
+  .ff__socs{flex-wrap:wrap;gap:10px;justify-content:flex-start}
+  .ff__soc{width:46px;height:46px;aspect-ratio:auto;flex:none}
+  .ff__soc svg{width:24px;height:24px}
+}
+@media (max-width:900px){
+  .nav{padding-top:87px}
+  .nav__l a{padding:15px 0}
+  .nav__b{margin-top:41px}
+  .nav a.nav__soc{width:46px;height:46px;background:#ececec;color:#8c8c8c}
+  .nav a.nav__soc:hover{background:var(--lime);color:#1c1c1c}
+  .nav__soc svg{width:24px;height:24px}
+}
+@media (max-width:900px){
+  .nav__row{display:flex;gap:28px;margin-top:18px}
+  .nav__row .nav__t{white-space:nowrap}
+}
+@media (max-width:900px) and (max-height:760px){.nav__row{margin-top:14px}}
+@media (max-width:900px) and (max-height:760px){.nav{padding-top:84px;padding-bottom:16px}.nav__l a{padding:10px 0;font-size:26px}.nav__b{margin-top:24px}.nav__s{margin-top:18px}}

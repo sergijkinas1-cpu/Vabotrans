@@ -203,8 +203,7 @@ ${ld}
   const navAddr = route.city && T.address ? tpl(T.address, ctx) : route.type === 'oblast' && T.oblAddress ? tpl(T.oblAddress, ctx) : S.address;
   const navBottom = `<div class="nav__b">
         <div class="nav__k">Номер телефону</div><a class="nav__ph" href="${esc(telHref(phone))}">${esc(phone)}</a>
-        <div class="nav__k nav__k--2">${esc(doc.footer.contactsLabel)}</div><div class="nav__t">${fmt(navAddr)}</div>
-        <div class="nav__k nav__k--2">${esc(doc.footer.scheduleLabel)}</div><div class="nav__t">${fmt(schedFmt(S.schedule))}</div>
+        <div class="nav__row"><div><div class="nav__k">${esc(doc.footer.contactsLabel)}</div><div class="nav__t">${fmt(navAddr)}</div></div><div><div class="nav__k">${esc(doc.footer.scheduleLabel)}</div><div class="nav__t">${fmt(schedFmt(S.schedule))}</div></div></div>
         ${navSocs ? `<div class="nav__s">${navSocs}</div>` : ''}
       </div>`;
   const headerHtml = `<div class="hbar" id="hbar"><div class="container"><header class="header">
