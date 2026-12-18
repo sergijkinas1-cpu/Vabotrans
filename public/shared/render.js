@@ -18,6 +18,8 @@ export const fmt = s => esc(s).replace(/ /g, '&nbsp;').replace(/\[к\]/g, '<br 
 export const plain = s => String(s ?? '').replace(/\[[кт]\]/g, '').replace(/[\n ]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
 const attr = s => esc(plain(s));
 const tpl = (s, c) => String(s ?? '').replace(/\{у місті\}/g, c.loc).replace(/\{місто\}/g, c.name).replace(/\{в області\}/g, c.oblLoc || '').replace(/\{області\}/g, String(c.oblLoc || '').replace(/^[ув]\s+/, '')).replace(/\{область\}/g, c.oblName || '');
+/* графік: «Пн–Нд, 10:00–19:00» → «Пн-Нд (10:00-19:00)» */
+const schedFmt = v => String(v ?? '').replace(/\s*[–—]\s*/g, '-').replace(/,?\s*\(?(\d{1,2}:\d{2}-\d{1,2}:\d{2})\)?/, ' ($1)').trim();
 const telHref = p => 'tel:+' + String(p).replace(/\D/g, '');
 
 /* ---------- картинки ---------- */
@@ -198,9 +200,11 @@ ${ld}
   /* ----- HERO ----- */
   const navHtml = doc.header.nav.map((n, i) => `      <a href="${esc(navHref(n))}">${esc(n.label)}<i aria-hidden="true">[${String(i + 1).padStart(2, '0')}]</i></a>\n`).join('');
   const navSocs = S.socials.filter(s => s.show).map(s => `<a class="nav__soc" href="${esc(safeUrl(s.url, true))}" target="_blank" rel="noopener" aria-label="${SOC[s.k]}"><svg aria-hidden="true"><use href="#i-${s.k}"/></svg></a>`).join('');
+  const navAddr = route.city && T.address ? tpl(T.address, ctx) : route.type === 'oblast' && T.oblAddress ? tpl(T.oblAddress, ctx) : S.address;
   const navBottom = `<div class="nav__b">
-        <div class="nav__k">Телефон</div><a class="nav__ph" href="${esc(telHref(phone))}">${esc(phone)}</a>
-        <div class="nav__k nav__k--2">${esc(doc.footer.scheduleLabel)}</div><div class="nav__t">${fmt(S.schedule)}</div>
+        <div class="nav__k">Номер телефону</div><a class="nav__ph" href="${esc(telHref(phone))}">${esc(phone)}</a>
+        <div class="nav__k nav__k--2">${esc(doc.footer.contactsLabel)}</div><div class="nav__t">${fmt(navAddr)}</div>
+        <div class="nav__k nav__k--2">${esc(doc.footer.scheduleLabel)}</div><div class="nav__t">${fmt(schedFmt(S.schedule))}</div>
         ${navSocs ? `<div class="nav__s">${navSocs}</div>` : ''}
       </div>`;
   const headerHtml = `<div class="hbar" id="hbar"><div class="container"><header class="header">
@@ -457,7 +461,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
       </div>
       <div class="ff__row ff__info">
         <div><div class="ff__lbl">${esc(Ft.phoneLabel)}</div><a class="ff__phone" href="${esc(telHref(phone))}"><span>${esc(phone)}</span><span class="ff__arrw" aria-hidden="true"><svg class="ff__arr"><use href="#i-arr"/></svg></span></a></div>
-        <div class="ff__pair"><div><div class="ff__lbl">${esc(Ft.contactsLabel)}</div><p class="ff__txt">${fmt(route.city && T.address ? tpl(T.address, ctx) : route.type === "oblast" && T.oblAddress ? tpl(T.oblAddress, ctx) : S.address)}</p></div><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(S.schedule)}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
+        <div class="ff__pair"><div><div class="ff__lbl">${esc(Ft.contactsLabel)}</div><p class="ff__txt">${fmt(route.city && T.address ? tpl(T.address, ctx) : route.type === "oblast" && T.oblAddress ? tpl(T.oblAddress, ctx) : S.address)}</p></div><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(schedFmt(S.schedule))}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
       </div>
     </div>
   </div>

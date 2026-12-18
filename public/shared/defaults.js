@@ -17,7 +17,7 @@ export const DEFAULTS = deep({
     address: 'По всій Україні',
     city: 'Львів',
     region: 'Львівська область',
-    schedule: 'Пн–Нд, 10:00–19:00',
+    schedule: 'Пн-Нд (10:00-19:00)',
     socials: [
       { k: 'telegram', show: true, url: 'https://t.me/' },
       { k: 'viber', show: true, url: 'viber://chat?number=%2B380972303535' },

@@ -434,11 +434,11 @@ br.m-br,.equipment__cta{display:none}
   .step{padding:36px 18px 50px}
   /* footer */
   .ff__lead{padding-bottom:36px}
-  .ff__mid{padding:32px 0 54px}
+  .ff__mid{padding:32px 0 44px}
   .ff__pair>div:last-child .ff__lbl{margin-bottom:9px}
   .ff__soc{aspect-ratio:auto;height:calc((100vw - 2 * var(--pad) - 40px) / 5 - 2px)}
   .ff__mq{padding:19px 0 11px}
-  .ff__mq span{font-size:13.2vw}.ff__mq i{width:4.4vw;height:4.4vw}
+  .ff__mq span{font-size:14.5vw}.ff__mq i{width:4.8vw;height:4.8vw}
   .ff__bot{row-gap:8px}
 }
 /* touch screens: the card button arrows move on tap, not on a passing hover */
@@ -725,3 +725,15 @@ br.m-br,.equipment__cta{display:none}
   .nav__soc svg{width:22px;height:22px;fill:currentColor}
 }
 @media (max-width:900px) and (max-height:700px){.nav__l a{padding:10px 0;font-size:23px}.nav__b{margin-top:28px}}
+
+/* правки шапки й меню (мобілка) */
+@media (max-width:900px){
+  .hcall,.burger{width:48px;height:48px}
+  .hcall svg{width:22px;height:22px}
+  .burger{gap:8px;padding:0 12px}
+  .nav{padding-top:92px}
+  .nav__l a{padding:14.5px 0;font-size:31px}
+  .nav a.nav__soc{background:#ececec;color:#1c1c1c}
+  .nav a.nav__soc:hover{background:var(--lime);color:#1c1c1c}
+}
+@media (max-width:900px) and (max-height:760px){.nav__l a{padding:11px 0;font-size:27px}.nav__b{margin-top:28px}.nav a.nav__ph{font-size:27px}.nav__k--2{margin-top:14px}}
