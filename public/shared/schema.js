@@ -3,7 +3,7 @@ import { DEFAULTS, SCHEMA_VERSION } from './defaults.js';
 import { slugify, OBLASTS } from './geo.js';
 
 export const ANCHORS = [
-  ['#home', 'Головний екран'], ['#equipment', 'Блок «Техніка»'], ['#jobs', 'Блок «Для яких робіт?»'], ['#about', 'Блок «З нами ви можете бути спокійні»'],
+  ['#home', 'Головний екран'], ['#equipment', 'Блок «Техніка»'], ['#about', 'Блок «З нами ви можете бути спокійні»'],
   ['#about-us', 'Блок «Про нас»'], ['#contacts', 'Форма заявки і контакти']
 ];
 const BR = 'Enter — новий рядок. [к] — перенос лише на комп’ютері, [т] — лише на телефоні.';
@@ -40,6 +40,12 @@ export const SECTIONS = [
       { k: 'pagePhoto', type: 'image', label: 'Сторінка: фото на головному екрані', crop: [2800, 1048], hint: 'На телефоні показується середина фото.' },
       { k: 'specsTitle', type: 'area', label: 'Сторінка: заголовок блоку характеристик', max: 50, rows: 2, hint: BR },
       { k: 'specsText', type: 'area', label: 'Сторінка: текст біля заголовка характеристик', max: 140, rows: 3, hint: BR },
+      { k: 'jobsText', type: 'area', label: 'Сторінка: текст біля заголовка «Для яких робіт?»', max: 200, rows: 3, hint: BR },
+      { k: 'jobs', type: 'list', label: 'Сторінка: для яких робіт', min: 4, max: 4, fixed: true, itemTitle: 'title', itemName: 'пункт', hint: 'Малюнки стоять за порядком пунктів. Номер [01]–[04] ставиться сам.', fields: [
+        { k: 'label', type: 'text', label: 'Підпис зверху', max: 20 },
+        { k: 'title', type: 'text', label: 'Назва', max: 40 },
+        { k: 'text', type: 'area', label: 'Опис', max: 120, rows: 2 }
+      ] },
       { k: 'specsItems', type: 'list', label: 'Сторінка: характеристики', min: 0, max: 3, itemTitle: 'label', itemName: 'характеристику', hint: 'Блок з’являється другим на сторінці техніки, коли тут є хоча б одна характеристика. Кнопка в ньому та сама, що в блоці «Техніка».', fields: [
         { k: 'photo', type: 'image', label: 'Фото', crop: [1240, 1054] },
         { k: 'label', type: 'text', label: 'Назва', max: 30 },
@@ -47,14 +53,8 @@ export const SECTIONS = [
       ] }
     ] }
   ] },
-  { id: 'jobs', title: 'Для яких робіт?', anchor: '#jobs', toggle: true, fields: [
-    { k: 'title', type: 'area', label: 'Заголовок', max: 50, rows: 2, hint: BR },
-    { k: 'text', type: 'area', label: 'Текст біля заголовка', max: 200, rows: 3, hint: BR },
-    { k: 'items', type: 'list', label: 'Пункти', min: 4, max: 4, fixed: true, itemTitle: 'title', itemName: 'пункт', hint: 'Малюнки стоять за порядком: фасад, вивіска, освітлення, інше. Номер [01]–[04] ставиться сам.', fields: [
-      { k: 'label', type: 'text', label: 'Підпис зверху', max: 20 },
-      { k: 'title', type: 'text', label: 'Назва', max: 40 },
-      { k: 'text', type: 'area', label: 'Опис', max: 120, rows: 2 }
-    ] }
+  { id: 'jobs', title: 'Блок «Для яких робіт?» на сторінках техніки', anchor: '#jobs', toggle: true, fields: [
+    { k: 'title', type: 'area', label: 'Заголовок', max: 50, rows: 2, hint: BR + ' Текст і пункти для кожної техніки — у блоці «Техніка», у картці потрібної техніки.' }
   ] },
   { id: 'how', title: 'З нами ви можете бути спокійні', anchor: '#about', toggle: true, fields: [
     { k: 'title', type: 'area', label: 'Заголовок', max: 50, rows: 2, hint: BR },

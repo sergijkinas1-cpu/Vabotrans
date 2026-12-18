@@ -333,17 +333,19 @@ ${W.steps.map((s, i) => `        <li class="step" data-frame="tab" data-s="24" d
 
   /* ----- ДЛЯ ЯКИХ РОБІТ (на всіх сторінках) ----- */
   const J = doc.jobs;
-  const jobs = !J || !J.show || is404 || legal ? '' : `
+  const JI = EC && (EC.jobs || []).filter(it => it.title).length ? EC.jobs : null;
+  const JS = JI && (ISO[EC.slug] || Object.values(ISO)[route.card % 3]);
+  const jobs = !J || !J.show || !JI ? '' : `
 <!-- ============ JOBS ============ -->
 <section class="jb container section" id="${sec('jobs')}">
   <div class="sec-head">
     <h2 class="h2 sec-head__title">${fmt(J.title)}</h2>
-    <div class="sec-head__right"><p class="sec-head__text">${fmt(J.text)}</p></div>
+    <div class="sec-head__right"><p class="sec-head__text">${fmt(EC.jobsText)}</p></div>
   </div>
   <div class="jb__g">
-${J.items.map((it, i) => `    <div class="jb__i" style="--i:${i}">
+${JI.map((it, i) => `    <div class="jb__i" style="--i:${i}">
       <div class="jb__top"><span>${esc(it.label)}</span><span class="jb__n">[0${i + 1}]</span></div>
-      <div class="jb__pic">${ISO[i] || ''}</div>
+      <div class="jb__pic">${JS[i] || ''}</div>
       <div class="jb__txt"><h3>${fmt(it.title)}</h3><p>${fmt(it.text)}</p></div>
     </div>`).join('\n')}
   </div>
