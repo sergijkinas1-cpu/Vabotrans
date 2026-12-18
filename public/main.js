@@ -47,6 +47,8 @@
     if (e.target.closest('a')) { nav.classList.remove('is-open'); burger.setAttribute('aria-expanded', false); }
   });
   /* шапка закріплена: фон (колір сайту) з'являється, коли сторінку прокрутили */
+  // після оновлення сторінка відкривається з початку (браузер не відновлює прокрутку під закріпленою шапкою)
+  if ('scrollRestoration' in history && !location.hash) { history.scrollRestoration = 'manual'; scrollTo(0, 0); }
   const hbar = document.getElementById('hbar');
   if (hbar) { const st = () => hbar.classList.toggle('is-stuck', scrollY > 4); st(); addEventListener('scroll', st, { passive: true }); }
 
