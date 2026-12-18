@@ -579,12 +579,21 @@ br.m-br,.equipment__cta{display:none}
 .jb__txt h3{font:500 26px/1.1 'Roboto','Roboto fb',var(--font);letter-spacing:-.02em;color:#1c1c1c}
 .jb__txt p{font-size:16px;line-height:1.35;color:#5c5c5c}
 /* анімація тільки коли JS її «зарядив» (блок ще нижче екрана); без JS малюнки просто видно */
-.jb.rv:not(.is-in) .iso__s{stroke-dashoffset:1}
-.jb.rv:not(.is-in) .iso__d,.jb.rv:not(.is-in) .iso path[fill]{opacity:0}
+.jb.rv .jb__i:not(.is-in) .iso__s{stroke-dashoffset:1}
+.jb.rv .jb__i:not(.is-in) .iso__d,.jb.rv .jb__i:not(.is-in) .iso path[fill]{opacity:0}
 /* переходи лише на появу, щоб при «заряджанні» нічого не зникало помітно */
-.jb.is-in .iso__s{transition:stroke .3s ease,stroke-dashoffset 1.4s cubic-bezier(.45,0,.2,1) calc(var(--i) * .15s)}
-.jb.is-in .iso__d{transition:opacity .6s ease calc(var(--i) * .15s + .5s)}
-.jb.is-in .iso path[fill]{transition:opacity .6s ease calc(var(--i) * .15s + 1.1s)}
+.jb .jb__i.is-in .iso__s{transition:stroke .3s ease,stroke-dashoffset 1.4s cubic-bezier(.45,0,.2,1) var(--d,0s)}
+.jb .jb__i.is-in .iso__d{transition:opacity .6s ease calc(var(--d,0s) + .5s)}
+.jb .jb__i.is-in .iso path[fill]{transition:opacity .6s ease calc(var(--d,0s) + 1.1s)}
+/* наведення (десктоп): малюнок малюється заново — лінії, потім пунктир, потім салатова заливка */
+@keyframes isodraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes isofade{from{opacity:0}to{opacity:1}}
+@media (hover:hover){
+  .jb__i:hover .iso__s{animation:isodraw 1.1s cubic-bezier(.45,0,.2,1) both}
+  .jb__i:hover .iso__s:nth-child(even){animation-delay:.08s}
+  .jb__i:hover .iso__d{animation:isofade .5s ease .35s both}
+  .jb__i:hover .iso path[fill]{animation:isofade .5s ease .8s both}
+}
 @media (prefers-reduced-motion:reduce){.iso__s,.iso__d,.iso path[fill]{transition:none}}
 @media (max-width:1100px){.jb__txt h3{font-size:22px}.jb__top,.jb__txt{padding-inline:18px}}
 @media (max-width:900px){
@@ -603,3 +612,5 @@ br.m-br,.equipment__cta{display:none}
 }
 /* «Для яких робіт?»: опис однакової ширини, притиснутий до правого краю */
 @media (min-width:1025px){.jb .sec-head__right{justify-content:flex-end;padding-left:0}.jb .sec-head__text{width:auto;flex:none;max-width:100%}}
+/* «Для яких робіт?» на телефоні: більше повітря між пунктами */
+@media (max-width:640px){.jb__g{gap:36px;border-top:0}.jb__i,.jb__i:nth-child(n+2){border-top:1px solid #cfcfcf;border-bottom:0}.jb__txt{padding-bottom:0}}

@@ -148,8 +148,13 @@
   const jb = document.querySelector('.jb');
   if (jb && !reduce && 'IntersectionObserver' in window && jb.getBoundingClientRect().top > innerHeight) {
     jb.classList.add('rv');
-    const jio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { jb.classList.add('is-in'); jio.disconnect(); } }), { rootMargin: '0px 0px -20% 0px' });
-    jio.observe(jb);
+    // кожна колонка малюється, коли сама з'являється (на телефоні — по черзі під час прокрутки)
+    let batch = 0;
+    const jio = new IntersectionObserver(es => {
+      es.filter(e => e.isIntersecting).forEach(e => { e.target.style.setProperty('--d', (batch++ * 0.15) + 's'); e.target.classList.add('is-in'); jio.unobserve(e.target); });
+      batch = 0;
+    }, { rootMargin: '0px 0px -15% 0px' });
+    jb.querySelectorAll('.jb__i').forEach(el => jio.observe(el));
   }
 
   /* ---------- Lead form: validation → /api/lead (сервер шле заявку в Telegram) ---------- */
