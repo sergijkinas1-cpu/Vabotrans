@@ -622,3 +622,6 @@ br.m-br,.equipment__cta{display:none}
   .jb__pic{height:180px}
   .jb__txt{padding:20px 18px 24px}
 }
+/* сторінки техніки й інші внутрішні: увесь головний екран (крихти + контент) на 20px нижче */
+.hero>.crumbs{margin-top:60px}
+@media (max-width:640px){.hero>.crumbs{margin-top:32px}}
