@@ -441,7 +441,6 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
         <label class="ff__hp" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label>
         <button class="btn btn--lime ff__go" type="submit">${esc(F.btn)}</button>
         <p class="ff__pp">${fmt(F.consent)}<a href="${esc(safeUrl(S.policyUrl, true))}">${esc(F.consentLink)}</a></p>
-        <p class="ff__ok" hidden>${fmt(F.ok)}</p>
         <p class="ff__err" hidden>Не вдалося надіслати заявку. Спробуйте ще раз або зателефонуйте: <a href="${esc(telHref(phone))}">${esc(phone)}</a></p>
       </form>
     </div>

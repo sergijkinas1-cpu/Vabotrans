@@ -174,7 +174,7 @@
     const okName = name.value.trim().length > 1, okPhone = phone.value.replace(/\D/g, '').length === 12;
     name.classList.toggle('is-err', !okName); phone.classList.toggle('is-err', !okPhone);
     if (!okName || !okPhone || go.disabled) return;
-    ok.hidden = true; if (err) err.hidden = true; go.disabled = true;
+    if (ok) ok.hidden = true; if (err) err.hidden = true; go.disabled = true;
     try {
       const r = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name.value, phone: phone.value, website: lf.elements.website ? lf.elements.website.value : '', page: location.href, t: Date.now() - lfT0 }) });
