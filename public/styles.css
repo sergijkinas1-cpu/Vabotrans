@@ -616,8 +616,8 @@ br.m-br,.equipment__cta{display:none}
 @media (max-width:640px){.jb__g{gap:36px;border-top:0}.jb__i,.jb__i:nth-child(n+2){border-top:1px solid #cfcfcf;border-bottom:0}.jb__txt{padding-bottom:0}}
 /* «Для яких робіт?» на телефоні: кожен пункт — окрема картка з повним контуром */
 @media (max-width:640px){
-  .jb__g{gap:16px;border:0}
-  .jb__i,.jb__i:nth-child(n+2){border:1px solid #cfcfcf}
+  .jb__g{gap:26px;border:0}
+  .jb__i,.jb__i:first-child,.jb__i:nth-child(n+2){border:1px solid #cfcfcf}
   .jb__top{padding:14px 18px}
   .jb__pic{height:180px}
   .jb__txt{padding:20px 18px 24px}
