@@ -196,23 +196,30 @@ ${ld}
 `;
 
   /* ----- HERO ----- */
-  const navHtml = doc.header.nav.map(n => `      <a href="${esc(navHref(n))}">${esc(n.label)}</a>\n`).join('');
-  const headerHtml = `<header class="header">
+  const navHtml = doc.header.nav.map((n, i) => `      <a href="${esc(navHref(n))}">${esc(n.label)}<i aria-hidden="true">[${String(i + 1).padStart(2, '0')}]</i></a>\n`).join('');
+  const navSocs = S.socials.filter(s => s.show).map(s => `<a class="nav__soc" href="${esc(safeUrl(s.url, true))}" target="_blank" rel="noopener" aria-label="${SOC[s.k]}"><svg aria-hidden="true"><use href="#i-${s.k}"/></svg></a>`).join('');
+  const navBottom = `<div class="nav__b">
+        <div class="nav__k">Телефон</div><a class="nav__ph" href="${esc(telHref(phone))}">${esc(phone)}</a>
+        <div class="nav__k nav__k--2">${esc(doc.footer.scheduleLabel)}</div><div class="nav__t">${fmt(S.schedule)}</div>
+        ${navSocs ? `<div class="nav__s">${navSocs}</div>` : ''}
+      </div>`;
+  const headerHtml = `<div class="hbar" id="hbar"><div class="container"><header class="header">
     <a class="logo" href="${home || cityHome ? '#home' : homePath}" aria-label="${esc(S.name)} — на головну"><img src="/assets/img/logo.svg?v=2" alt="${esc(S.brand)}" width="1248" height="684"></a>
     <nav class="nav" id="nav">
-${navHtml}          <a class="btn btn--lime nav__cta" href="${esc(link(doc.header.ctaHref))}">${esc(doc.header.cta)}</a>
+      <div class="nav__l">
+${navHtml}      </div>
+      ${navBottom}
     </nav>
     <a class="btn btn--outline header__cta" href="${esc(link(doc.header.ctaHref))}" data-frame="btn" data-cut="12">
       <span>${esc(doc.header.cta)}</span>${CHEV}
     </a>
     <a class="hcall" href="${esc(telHref(phone))}" aria-label="Зателефонувати ${esc(phone)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></a>
     <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
-  </header>`;
+  </header></div></div>`;
   const hero = is404 ? `
 <!-- ============ 404 ============ -->
-<section class="hero container hero--doc" id="${sec('home')}">
-  ${headerHtml}
-</section>
+${headerHtml}
+<section class="hero container hero--doc" id="${sec('home')}"></section>
 ${thanks ? `<main class="nf ty container section" id="thanks">
   <div class="ty__mark" aria-hidden="true"><svg viewBox="0 0 120 120"><path class="ty__frame" pathLength="1" d="M24.5 .5H119.5V95.5L95.5 119.5H.5V24.5Z"/><path class="ty__plate" d="M30 12H108V84L84 108H12V30Z"/><path class="ty__tick" pathLength="1" d="M38 61l15 15 30-32"/></svg></div>
   <h1 class="h1 nf__title">Дякуємо за заявку!</h1>
@@ -227,9 +234,8 @@ ${thanks ? `<main class="nf ty container section" id="thanks">
 </main>`}
 ` : legal ? `
 <!-- ============ ДОКУМЕНТ ============ -->
-<section class="hero container hero--doc" id="${sec('home')}">
-  ${headerHtml}
-</section>
+${headerHtml}
+<section class="hero container hero--doc" id="${sec('home')}"></section>
 <main class="legal container section" id="legal">
   ${crumbsHtml}
   <h1 class="h2 legal__title">${esc(LT)}</h1>
@@ -238,8 +244,8 @@ ${thanks ? `<main class="nf ty container section" id="thanks">
 </main>
 ` : `
 <!-- ============ HERO ============ -->
+${headerHtml}
 <section class="hero container${eqPage ? ' hero--eq' : ''}" id="${sec('home')}">
-  ${headerHtml}
 ${crumbsHtml ? `  ${crumbsHtml}
 ` : ''}
   <div class="hero__top">

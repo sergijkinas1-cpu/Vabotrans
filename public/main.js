@@ -46,6 +46,9 @@
   nav.addEventListener('click', e => {
     if (e.target.closest('a')) { nav.classList.remove('is-open'); burger.setAttribute('aria-expanded', false); }
   });
+  /* шапка закріплена: фон (колір сайту) з'являється, коли сторінку прокрутили */
+  const hbar = document.getElementById('hbar');
+  if (hbar) { const st = () => hbar.classList.toggle('is-stuck', scrollY > 4); st(); addEventListener('scroll', st, { passive: true }); }
 
   /* ---------- Crane hook ----------
      The pin (rope + hook, hung exactly as drawn) is position:sticky: once it reaches
