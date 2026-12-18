@@ -157,6 +157,13 @@
     jb.querySelectorAll('.jb__i').forEach(el => jio.observe(el));
   }
 
+  /* ---------- «Що врахувати?»: акордеон, відкритий завжди один пункт ---------- */
+  document.querySelectorAll('.tp__l').forEach(list => list.addEventListener('click', e => {
+    const h = e.target.closest('.tp__h'); if (!h) return;
+    const it = h.parentElement, open = !it.classList.contains('is-open');
+    list.querySelectorAll('.tp__i').forEach(x => { const on = open && x === it; x.classList.toggle('is-open', on); x.querySelector('.tp__h').setAttribute('aria-expanded', on); });
+  }));
+
   /* ---------- Lead form: validation → /api/lead (сервер шле заявку в Telegram) ---------- */
   const lf = document.getElementById('lead-form');
   const lfT0 = Date.now();

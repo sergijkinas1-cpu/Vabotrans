@@ -1,6 +1,13 @@
 // Єдиний код рендеру сторінок. Ним користуються і сервер (сайт), і адмінка (живий перегляд).
 import { HUB, oblastBySlug, cityPath } from './geo.js';
 import { ISO } from './iso.js';
+/* іконки блоку «Що врахувати?» за порядком питань */
+const TIP_IC = {
+  'orenda-avtokraniv': ['<path d="M12 10a4 4 0 1 1 8 0"/><path d="M9 10h14l4 18H5z"/><path d="M13 20h6"/>', '<path d="M4 28V11l12-7 12 7v17"/><path d="M10 28v-9h12v9"/><path d="M10 23.5h12" stroke-dasharray="2 3"/>', '<path d="M4 22l12-6 12 6-12 6z"/><path d="M16 16V4M11.5 7.5L16 4l4.5 3.5"/>'],
+  'orenda-ekskavatoriv': ['<path d="M3 10h8v14h10V10h8"/><path d="M16 13v8M13 18l3 3 3-3"/>', '<path d="M4 28V11l12-7 12 7v17"/><path d="M10 28v-9h12v9"/><path d="M10 23.5h12" stroke-dasharray="2 3"/>', '<path d="M3 26c3-8 7-12 11-12s9 5 15 12z"/><path d="M19 8l4-4 4 4M23 4v9"/>'],
+  'orenda-avtovyshok': ['<path d="M10 28V4M6 8l4-4 4 4M6 24l4 4 4-4"/><path d="M18 28h10M18 4h10M22 10v12" stroke-dasharray="2 3"/>', '<path d="M4 22h24M8 18l-4 4 4 4M24 18l4 4-4 4"/><path d="M4 6v10M28 6v10" stroke-dasharray="2 3"/>', '<circle cx="11" cy="8" r="3"/><circle cx="21" cy="8" r="3"/><path d="M6 18c0-3 2-5 5-5s5 2 5 5M16 18c0-3 2-5 5-5s5 2 5 5"/><path d="M4 18h24v10H4z"/>']
+};
+
 import { safeUrl, safeImg } from './schema.js';
 
 /* ---------- текст ---------- */
@@ -352,6 +359,32 @@ ${JI.map((it, i) => `    <div class="jb__i" style="--i:${i}">
 </section>
 `;
 
+  /* ----- ЩО ВРАХУВАТИ (акордеон, на сторінках техніки) ----- */
+  const TP = doc.tips;
+  const TI = EC && (EC.tips || []).filter(it => it.title).length ? EC.tips.filter(it => it.title) : null;
+  const TIC = TI && (TIP_IC[EC.slug] || Object.values(TIP_IC)[route.card % 3]);
+  const tips = !TP || !TP.show || !TI ? '' : `
+<!-- ============ TIPS ============ -->
+<section class="tp container section" id="${sec('tips')}">
+  <div class="sec-head">
+    <h2 class="h2 sec-head__title">${fmt(TP.title)}</h2>
+    <div class="sec-head__right"><p class="sec-head__text">${fmt(EC.tipsText)}</p></div>
+  </div>
+  <div class="tp__w">
+    <div class="tp__ph">${EC.tipsPhoto ? img(EC.tipsPhoto, o, { alt: `${plain(EC.title)} на об’єкті`, w: 1600, h: 1200, sizes: '(max-width:900px) calc(100vw - 40px), 50vw', maxW: 1920 }) : ''}</div>
+    <div class="tp__r">
+      <div class="tp__l">
+${TI.map((it, i) => `        <div class="tp__i${i ? '' : ' is-open'}">
+          <button class="tp__h" type="button" aria-expanded="${i ? 'false' : 'true'}" aria-controls="tp-${i}"><span class="tp__ic"><svg viewBox="0 0 32 32" aria-hidden="true">${TIC[i] || TIC[0]}</svg></span><h3>${fmt(it.title)}</h3><span class="tp__pm" aria-hidden="true"></span></button>
+          <div class="tp__b" id="tp-${i}"><div><p>${fmt(it.text)}</p></div></div>
+        </div>`).join('\n')}
+      </div>
+      ${EC.tipsCta || TP.btn ? `<a class="tp__cta" href="#contacts"><span>${fmt(EC.tipsCta)}</span><b>${fmt(TP.btn)}&nbsp;<i aria-hidden="true">»»</i></b></a>` : ''}
+    </div>
+  </div>
+</section>
+`;
+
   /* ----- ПРО НАС ----- */
   const A = doc.about;
   const facts = A.facts.map((f, i) => {
@@ -424,7 +457,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
 </html>`;
 
   // одна область <main> на кожній сторінці (у 404 і документів вона вже всередині)
-  const body = hero + specsBlock + equipment + jobs + how + about;
+  const body = hero + specsBlock + equipment + jobs + tips + how + about;
   return head + (is404 || legal ? body : `<main id="main">${body}</main>\n`) + footer;
 
   function num(v) { const d = String(v ?? '').replace(/\D/g, ''); return d || '0'; }

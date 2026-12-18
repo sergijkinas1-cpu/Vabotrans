@@ -40,6 +40,13 @@ export const SECTIONS = [
       { k: 'pagePhoto', type: 'image', label: 'Сторінка: фото на головному екрані', crop: [2800, 1048], hint: 'На телефоні показується середина фото.' },
       { k: 'specsTitle', type: 'area', label: 'Сторінка: заголовок блоку характеристик', max: 50, rows: 2, hint: BR },
       { k: 'specsText', type: 'area', label: 'Сторінка: текст біля заголовка характеристик', max: 140, rows: 3, hint: BR },
+      { k: 'tipsText', type: 'area', label: 'Сторінка: текст біля заголовка «Що врахувати?»', max: 100, rows: 2, hint: BR + ' На телефоні переноси не діють.' },
+      { k: 'tipsPhoto', type: 'image', label: 'Сторінка: фото в блоці «Що врахувати?»', crop: [1600, 1200] },
+      { k: 'tips', type: 'list', label: 'Сторінка: що врахувати', min: 3, max: 3, fixed: true, itemTitle: 'title', itemName: 'питання', hint: 'Іконки стоять за порядком питань. Відкритим спочатку показується перше питання.', fields: [
+        { k: 'title', type: 'text', label: 'Питання', max: 45 },
+        { k: 'text', type: 'area', label: 'Відповідь', max: 180, rows: 3 }
+      ] },
+      { k: 'tipsCta', type: 'text', label: 'Сторінка: текст на темній кнопці під питаннями', max: 50 },
       { k: 'jobsText', type: 'area', label: 'Сторінка: текст біля заголовка «Для яких робіт?»', max: 140, rows: 3, hint: 'До 140 знаків, 3 рядки. Переносіть рядки клавішею Enter: найдовший рядок стає по правому краю блоку. Гарно, коли другий рядок найдовший, а третій трохи коротший за перший. На телефоні переноси не діють.' },
       { k: 'jobs', type: 'list', label: 'Сторінка: для яких робіт', min: 4, max: 4, fixed: true, itemTitle: 'title', itemName: 'пункт', hint: 'Малюнки стоять за порядком пунктів. Номер [01]–[04] ставиться сам.', fields: [
         { k: 'label', type: 'text', label: 'Підпис зверху', max: 20 },
@@ -55,6 +62,10 @@ export const SECTIONS = [
   ] },
   { id: 'jobs', title: 'Блок «Для яких робіт?» на сторінках техніки', anchor: '#jobs', toggle: true, fields: [
     { k: 'title', type: 'area', label: 'Заголовок', max: 50, rows: 2, hint: BR + ' Текст і пункти для кожної техніки — у блоці «Техніка», у картці потрібної техніки.' }
+  ] },
+  { id: 'tips', title: 'Блок «Що врахувати?» на сторінках техніки', anchor: '#tips', toggle: true, fields: [
+    { k: 'title', type: 'area', label: 'Заголовок', max: 50, rows: 2, hint: BR + ' Питання, фото й текст для кожної техніки — у блоці «Техніка», у картці потрібної техніки.' },
+    { k: 'btn', type: 'text', label: 'Салатовий текст на темній кнопці', max: 40, hint: 'Кнопка веде до форми заявки внизу сторінки. Знак »» додається сам.' }
   ] },
   { id: 'how', title: 'З нами ви можете бути спокійні', anchor: '#about', toggle: true, fields: [
     { k: 'title', type: 'area', label: 'Заголовок', max: 50, rows: 2, hint: BR },
