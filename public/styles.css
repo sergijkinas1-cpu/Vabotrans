@@ -739,7 +739,7 @@ br.m-br,.equipment__cta{display:none}
 @media (max-width:900px) and (max-height:760px){.nav__l a{padding:11px 0;font-size:27px}.nav__b{margin-top:28px}.nav a.nav__ph{font-size:27px}.nav__k--2{margin-top:14px}}
 /* соцмережі на мобілці: плитки 46×46, іконки ~24px; меню трохи вище й просторіше */
 @media (max-width:640px){
-  .ff__socs{flex-wrap:wrap;gap:10px;justify-content:flex-start}
+  .ff__socs{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;width:auto}
   .ff__soc{width:46px;height:46px;aspect-ratio:auto;flex:none}
   .ff__soc svg{width:24px;height:24px}
 }
