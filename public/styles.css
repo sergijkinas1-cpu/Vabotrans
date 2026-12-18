@@ -622,6 +622,5 @@ br.m-br,.equipment__cta{display:none}
   .jb__pic{height:180px}
   .jb__txt{padding:20px 18px 24px}
 }
-/* сторінки техніки й інші внутрішні: увесь головний екран (крихти + контент) на 20px нижче */
-.hero>.crumbs{margin-top:60px}
+/* внутрішні сторінки на телефоні: увесь головний екран (крихти + контент) на 20px нижче; десктоп без змін */
 @media (max-width:640px){.hero>.crumbs{margin-top:32px}}
