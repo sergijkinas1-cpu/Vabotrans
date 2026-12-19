@@ -857,3 +857,5 @@ br.m-br,.equipment__cta{display:none}
 
 /* окреме фото для телефону: <picture> не змінює розкладку */
 picture{display:contents}
+/* десктоп: логотип, навігація й кнопка по одній осі */
+@media (min-width:901px){.header{align-items:center}}
