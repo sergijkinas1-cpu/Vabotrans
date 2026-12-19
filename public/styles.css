@@ -554,7 +554,7 @@ br.m-br,.equipment__cta{display:none}
   .burger[aria-expanded="true"] span:last-child{transform:translateY(-4.5px) rotate(-45deg)}
 }
 @media (max-width:640px){
-  .cards{gap:30px}
+  .cards{gap:35px}
   .card .card__sub{margin-top:3px}
   .card--orenda-avtovyshok .card__img img,.card--orenda-avtovyshok:hover .card__img img{filter:contrast(1.15) brightness(.9)}
   /* заголовки на мобілці на 2px більші */
@@ -812,3 +812,21 @@ br.m-br,.equipment__cta{display:none}
 }
 @media (max-width:900px){.nav{padding-top:97px}}
 @media (max-width:900px) and (max-height:760px){.nav{padding-top:94px}}
+/* раунд 44 (мобілка): без чорного квадрата при натисканні, легеньке затемнення; відступи; соцмережі +10% */
+@media (max-width:900px){
+  *{-webkit-tap-highlight-color:transparent}
+  a:active,button:active,.btn:active{filter:brightness(.93)}
+  .card:active{filter:brightness(.97)}
+  .nav{padding-top:95px}
+  .nav__row{margin-top:20px}
+  .nav__k--s{margin-top:20px}
+}
+@media (max-width:900px) and (max-height:760px){.nav{padding-top:92px}.nav__row{margin-top:16px}.nav__k--s{margin-top:16px}}
+@media (max-width:640px){
+  .cards{gap:35px}
+  .ff__nav{margin-top:23px}
+  .ff__pair{gap:21px}
+  .ff__socs{gap:11px}
+  .ff__soc{width:50px;height:50px}
+  .ff__soc svg{width:23.5px;height:23.5px}
+}

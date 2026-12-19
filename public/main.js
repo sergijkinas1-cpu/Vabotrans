@@ -278,3 +278,4 @@
     if (document.readyState === 'complete') idle(run); else window.addEventListener('load', () => idle(run), { once: true });
   })();
 })();
+document.addEventListener('touchstart', () => {}, { passive: true });
