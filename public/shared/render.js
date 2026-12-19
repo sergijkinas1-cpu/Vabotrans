@@ -200,10 +200,9 @@ ${ld}
   /* ----- HERO ----- */
   const navHtml = doc.header.nav.map((n, i) => `      <a href="${esc(navHref(n))}">${esc(n.label)}<i aria-hidden="true">[${String(i + 1).padStart(2, '0')}]</i></a>\n`).join('');
   const navSocs = S.socials.filter(s => s.show).map(s => `<a class="nav__soc" href="${esc(safeUrl(s.url, true))}" target="_blank" rel="noopener" aria-label="${SOC[s.k]}"><svg aria-hidden="true"><use href="#i-${s.k}"/></svg></a>`).join('');
-  const navAddr = route.city && T.address ? tpl(T.address, ctx) : route.type === 'oblast' && T.oblAddress ? tpl(T.oblAddress, ctx) : S.address;
   const navBottom = `<div class="nav__b">
         <div class="nav__k">Номер телефону</div><a class="nav__ph" href="${esc(telHref(phone))}">${esc(phone)}</a>
-        <div class="nav__row"><div><div class="nav__k">${esc(doc.footer.contactsLabel)}</div><div class="nav__t">${fmt(navAddr)}</div></div><div><div class="nav__k">${esc(doc.footer.scheduleLabel)}</div><div class="nav__t">${fmt(schedFmt(S.schedule))}</div></div></div>
+        <div class="nav__row"><div><div class="nav__k">${esc(doc.footer.scheduleLabel)}</div><div class="nav__t">${fmt(schedFmt(S.schedule))}</div></div></div>
         ${navSocs ? `<div class="nav__s">${navSocs}</div>` : ''}
       </div>`;
   const headerHtml = `<div class="hbar" id="hbar"><div class="container"><header class="header">
@@ -460,7 +459,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
       </div>
       <div class="ff__row ff__info">
         <div><div class="ff__lbl">${esc(Ft.phoneLabel)}</div><a class="ff__phone" href="${esc(telHref(phone))}"><span>${esc(phone)}</span><span class="ff__arrw" aria-hidden="true"><svg class="ff__arr"><use href="#i-arr"/></svg></span></a></div>
-        <div class="ff__pair"><div><div class="ff__lbl">${esc(Ft.contactsLabel)}</div><p class="ff__txt">${fmt(route.city && T.address ? tpl(T.address, ctx) : route.type === "oblast" && T.oblAddress ? tpl(T.oblAddress, ctx) : S.address)}</p></div><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(schedFmt(S.schedule))}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
+        <div class="ff__pair"><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(schedFmt(S.schedule))}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
       </div>
     </div>
   </div>

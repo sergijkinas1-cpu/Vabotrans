@@ -757,3 +757,18 @@ br.m-br,.equipment__cta{display:none}
 }
 @media (max-width:900px) and (max-height:760px){.nav__row{margin-top:14px}}
 @media (max-width:900px) and (max-height:760px){.nav{padding-top:84px;padding-bottom:16px}.nav__l a{padding:10px 0;font-size:26px}.nav__b{margin-top:24px}.nav__s{margin-top:18px}}
+/* раунд 40: футер і меню — дрібні відступи */
+@media (max-width:640px){
+  .ff__soc{width:45px;height:45px}
+  .ff__soc svg{width:21.5px;height:21.5px}
+  .ff__mq{padding:14px 0 14px}
+  .ff__mid{padding-bottom:39px}
+  .ff__bot{row-gap:7px;column-gap:15px}
+}
+@media (max-width:900px){
+  .nav__l a{padding:17px 0}
+  .nav a.nav__ph{margin-top:7px}
+  .nav a.nav__soc{background:#f2f2f2;color:#6f6f6f}
+  .nav a.nav__soc:hover{background:var(--lime);color:#1c1c1c}
+}
+@media (max-width:900px) and (max-height:760px){.nav__l a{padding:12px 0}}
