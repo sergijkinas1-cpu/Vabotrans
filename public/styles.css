@@ -772,3 +772,15 @@ br.m-br,.equipment__cta{display:none}
   .nav a.nav__soc:hover{background:var(--lime);color:#1c1c1c}
 }
 @media (max-width:900px) and (max-height:760px){.nav__l a{padding:12px 0}}
+/* раунд 41: меню -2px від тексту до пунктиру, +2px до наступного пункту; іконки темніші; футер -2px */
+@media (max-width:900px){
+  .nav__l a{padding:19px 0 15px}
+  .nav a.nav__soc{color:#595959}
+}
+@media (max-width:900px) and (max-height:760px){.nav__l a{padding:14px 0 10px}}
+@media (max-width:640px){
+  .ff__info{row-gap:27px}
+  .ff__pair{gap:22px}
+  .ff__mid{padding-bottom:37px}
+  .ff__bot{padding-top:22px;row-gap:5px}
+}

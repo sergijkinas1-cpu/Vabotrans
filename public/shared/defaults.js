@@ -180,7 +180,7 @@ export const DEFAULTS = deep({
       { label: 'Автовишки', href: '#equipment' },
       { label: 'Контакти', href: '#contacts' }
     ],
-    phoneLabel: 'Зателефонуйте нам',
+    phoneLabel: 'Номер телефону',
     contactsLabel: 'Контакти',
     scheduleLabel: 'Графік роботи',
     socialsLabel: 'Соціальні мережі'
