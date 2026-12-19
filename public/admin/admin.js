@@ -287,7 +287,11 @@ function linkField(f, obj, sec, set, label, hint) {
 /* ---------- фото ---------- */
 function imageField(f, obj, sec, set, label, hint) {
   const [W, H] = f.crop;
-  const th = h('div', { class: 'im__th', style: `aspect-ratio:${W}/${H}` }, h('img', { src: obj[f.k] || '', alt: '' }));
+  const opt = /M$/.test(f.k); // фото для телефону: необов’язкове
+  const pic = h('img', { src: obj[f.k] || '', alt: '' }), empty = h('span', { class: 'im__empty' }, 'Те саме фото, що й для комп’ютера');
+  const th = h('div', { class: 'im__th', style: `aspect-ratio:${W}/${H}` }, pic, empty);
+  const show = url => { pic.src = url || ''; pic.hidden = !url; empty.hidden = !!url; if (clr) clr.style.display = url ? '' : 'none'; };
+  const clr = opt ? h('button', { class: 'b b--ghost b--sm', type: 'button', onclick: () => { set(''); show(''); info.textContent = ''; warn.textContent = ''; } }, 'Прибрати') : null;
   const info = h('div', { class: 'im__ok' }), warn = h('div', { class: 'f__w' });
   const file = h('input', { type: 'file', accept: 'image/*,.heic,.heif', style: 'display:none', onchange: e => { if (e.target.files[0]) take(e.target.files[0]); e.target.value = ''; } });
   async function take(fl) {
@@ -296,7 +300,7 @@ function imageField(f, obj, sec, set, label, hint) {
       const r = await processImage(fl, W, H);
       busy.textContent = 'Завантажую…';
       const up = await api('upload', { method: 'POST', raw: r.blob, query: '?name=' + encodeURIComponent(fl.name) });
-      th.querySelector('img').src = up.url; set(up.url);
+      show(up.url); set(up.url);
       info.textContent = `Стиснуто з ${kb(fl.size)} до ${kb(r.blob.size)}`;
       if (r.small) warn.textContent = `Фото замале для цього блоку (${r.sw}×${r.sh}), на великому екрані може бути розмитим. Бажано від ${W}×${H}.`;
       else if (r.blob.size > 700 * 1024) warn.textContent = 'Фото все ще важке, сторінка вантажитиметься довше. Спробуйте інше фото.';
@@ -306,9 +310,10 @@ function imageField(f, obj, sec, set, label, hint) {
   th.addEventListener('dragover', e => { e.preventDefault(); th.classList.add('is-drop'); });
   th.addEventListener('dragleave', () => th.classList.remove('is-drop'));
   th.addEventListener('drop', e => { e.preventDefault(); th.classList.remove('is-drop'); const fl = e.dataTransfer.files[0]; if (fl) take(fl); });
+  show(obj[f.k]);
   return h('div', { class: 'f', onfocusin: focusSec(sec) }, label(), h('div', { class: 'im' }, th, h('div', null,
     h('div', { class: 'im__b' }, h('button', { class: 'b b--ghost b--sm', type: 'button', onclick: () => { focusSec(sec)(); file.click(); } }, 'Замінити фото'),
-      h('button', { class: 'b b--ghost b--sm', type: 'button', onclick: () => pickMedia(url => { th.querySelector('img').src = url; set(url); info.textContent = ''; warn.textContent = ''; }) }, 'З медіатеки')),
+      h('button', { class: 'b b--ghost b--sm', type: 'button', onclick: () => pickMedia(url => { show(url); set(url); info.textContent = ''; warn.textContent = ''; }) }, 'З медіатеки'), clr),
     h('div', { class: 'f__h' }, `Фото обріжеться так, як на мініатюрі: ${W}×${H} px. Можна перетягнути файл на мініатюру. Підходить будь-який формат: JPG, PNG, HEIC.`),
     hint, info, warn, file)));
 }

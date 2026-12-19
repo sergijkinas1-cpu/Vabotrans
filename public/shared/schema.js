@@ -19,7 +19,8 @@ export const SECTIONS = [
     { k: 'clientsLabel', type: 'text', label: 'Підпис під кількістю', max: 24 },
     { k: 'btn', type: 'text', label: 'Кнопка', max: 24 },
     { k: 'btnHref', type: 'link', label: 'Куди веде кнопка' },
-    { k: 'photo', type: 'image', label: 'Фото', crop: [2800, 1048], hint: 'На телефоні показується середина фото.' }
+    { k: 'photo', type: 'image', label: 'Фото для комп’ютера', crop: [2800, 1048], hint: 'Якщо немає окремого фото для телефону, там показується середина цього фото.' },
+    { k: 'photoM', type: 'image', label: 'Фото для телефону', crop: [1200, 1200], hint: 'Необов’язково. Якщо порожньо, на телефоні показується основне фото.' }
   ] },
   { id: 'equipment', title: 'Техніка', anchor: '#equipment', toggle: true, fields: [
     { k: 'title', type: 'area', label: 'Заголовок на комп’ютері', max: 40, rows: 2, hint: BR },
@@ -29,7 +30,8 @@ export const SECTIONS = [
     { k: 'btnHref', type: 'link', label: 'Куди веде кнопка' },
     { k: 'cards', type: 'list', label: 'Картки техніки', min: 1, max: 6, itemTitle: 'title', itemName: 'картку',
       minHint: 'Має лишитися хоча б одна картка. Щоб прибрати весь блок, вимкніть «Показувати блок».', fields: [
-      { k: 'photo', type: 'image', label: 'Фото', crop: [1240, 750], hint: 'На сайті фото чорно-біле, кольорове при наведенні.' },
+      { k: 'photo', type: 'image', label: 'Фото для комп’ютера', crop: [1240, 750], hint: 'На сайті фото чорно-біле, кольорове при наведенні.' },
+      { k: 'photoM', type: 'image', label: 'Фото для телефону', crop: [800, 484], hint: 'Необов’язково. Якщо порожньо, на телефоні показується основне фото.' },
       { k: 'title', type: 'text', label: 'Назва', max: 22 },
       { k: 'sub', type: 'text', label: 'Опис', max: 44 },
       { k: 'btn', type: 'text', label: 'Кнопка', max: 16 },
@@ -37,11 +39,13 @@ export const SECTIONS = [
       { k: 'slug', type: 'text', label: 'Адреса сторінки техніки', max: 60, hint: 'Латиницею, наприклад orenda-avtokraniv. Порожньо — сторінки немає. Пункти меню з такою самою назвою теж ведуть на неї.' },
       { k: 'pageTitle', type: 'area', label: 'Сторінка: заголовок', max: 60, rows: 2, hint: BR },
       { k: 'pageSub', type: 'area', label: 'Сторінка: текст під заголовком', max: 140, rows: 3, hint: BR },
-      { k: 'pagePhoto', type: 'image', label: 'Сторінка: фото на головному екрані', crop: [2800, 1048], hint: 'На телефоні показується середина фото.' },
+      { k: 'pagePhoto', type: 'image', label: 'Сторінка: фото на головному екрані (комп’ютер)', crop: [2800, 1048], hint: 'Якщо немає окремого фото для телефону, там показується середина цього фото.' },
+      { k: 'pagePhotoM', type: 'image', label: 'Сторінка: фото на головному екрані (телефон)', crop: [1200, 1200], hint: 'Необов’язково. Якщо порожньо, на телефоні показується основне фото.' },
       { k: 'specsTitle', type: 'area', label: 'Сторінка: заголовок блоку характеристик', max: 50, rows: 2, hint: BR },
       { k: 'specsText', type: 'area', label: 'Сторінка: текст біля заголовка характеристик', max: 140, rows: 3, hint: BR },
       { k: 'tipsText', type: 'area', label: 'Сторінка: текст біля заголовка «Що врахувати?»', max: 100, rows: 2, hint: BR + ' На телефоні переноси не діють.' },
-      { k: 'tipsPhoto', type: 'image', label: 'Сторінка: фото в блоці «Що врахувати?»', crop: [1600, 1200] },
+      { k: 'tipsPhoto', type: 'image', label: 'Сторінка: фото в блоці «Що врахувати?» (комп’ютер)', crop: [1600, 1200] },
+      { k: 'tipsPhotoM', type: 'image', label: 'Сторінка: фото в блоці «Що врахувати?» (телефон)', crop: [800, 600], hint: 'Необов’язково. Якщо порожньо, на телефоні показується основне фото.' },
       { k: 'tips', type: 'list', label: 'Сторінка: що врахувати', min: 3, max: 3, fixed: true, itemTitle: 'title', itemName: 'питання', hint: 'Іконки стоять за порядком питань. Відкритим спочатку показується перше питання.', fields: [
         { k: 'title', type: 'text', label: 'Питання', max: 45 },
         { k: 'text', type: 'area', label: 'Відповідь', max: 180, rows: 3 }
@@ -54,7 +58,8 @@ export const SECTIONS = [
         { k: 'text', type: 'area', label: 'Опис', max: 120, rows: 2 }
       ] },
       { k: 'specsItems', type: 'list', label: 'Сторінка: характеристики', min: 0, max: 3, itemTitle: 'label', itemName: 'характеристику', hint: 'Блок з’являється другим на сторінці техніки, коли тут є хоча б одна характеристика. Кнопка в ньому та сама, що в блоці «Техніка».', fields: [
-        { k: 'photo', type: 'image', label: 'Фото', crop: [1240, 1054] },
+        { k: 'photo', type: 'image', label: 'Фото для комп’ютера', crop: [1240, 1054] },
+        { k: 'photoM', type: 'image', label: 'Фото для телефону', crop: [800, 680], hint: 'Необов’язково. Якщо порожньо, на телефоні показується основне фото.' },
         { k: 'label', type: 'text', label: 'Назва', max: 30 },
         { k: 'value', type: 'text', label: 'Значення', max: 24 }
       ] }
@@ -77,7 +82,8 @@ export const SECTIONS = [
     ] }
   ] },
   { id: 'about', title: 'Про нас', anchor: '#about-us', toggle: true, fields: [
-    { k: 'photo', type: 'image', label: 'Фото', crop: [1600, 1200] },
+    { k: 'photo', type: 'image', label: 'Фото для комп’ютера', crop: [1600, 1200] },
+    { k: 'photoM', type: 'image', label: 'Фото для телефону', crop: [1200, 1200], hint: 'Необов’язково. Якщо порожньо, на телефоні показується основне фото.' },
     { k: 'title', type: 'area', label: 'Заголовок', max: 70, rows: 2, hint: BR },
     { k: 'paragraphs', type: 'list', label: 'Абзаци тексту', min: 1, max: 3, itemTitle: 'text', itemName: 'абзац', fields: [
       { k: 'text', type: 'area', label: 'Текст', max: 320, rows: 4 }

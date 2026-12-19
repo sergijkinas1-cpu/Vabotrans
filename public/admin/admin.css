@@ -105,6 +105,8 @@ select.in{height:42px;padding:0 10px}
 .im{display:grid;grid-template-columns:180px 1fr;gap:14px;align-items:start}
 .im__th{position:relative;width:180px;background:#eee;border-radius:8px;overflow:hidden;outline:1px dashed #cfcfcf}
 .im__th img{display:block;width:100%;height:100%;object-fit:cover}
+.im__th [hidden]{display:none}
+.im__empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font-size:13px;line-height:1.35;color:#888}
 .im__th.is-drop{outline:2px dashed #9bbf2a}
 .im__b{display:flex;flex-wrap:wrap;gap:8px}
 .im__busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.8);font-size:13px}

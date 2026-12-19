@@ -268,7 +268,8 @@
     if (!box) return;
     const c = navigator.connection;
     if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
-    const run = () => box.dataset.pf.split('|').forEach((set, i) => setTimeout(() => {
+    const list = (matchMedia('(max-width:640px)').matches && box.dataset.pfM) || box.dataset.pf;
+    const run = () => list.split('|').forEach((set, i) => setTimeout(() => {
       const im = new Image();
       im.decoding = 'async';
       im.sizes = box.dataset.pfSizes;

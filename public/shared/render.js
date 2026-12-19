@@ -28,10 +28,15 @@ function srcset(src, o, maxW) {
   if (!o.imgOpt || !src) return '';
   return WIDTHS.filter(w => w <= (maxW || 2800)).map(w => `/_vercel/image?url=${encodeURIComponent(src)}&amp;w=${w}&amp;q=75 ${w}w`).join(', ');
 }
-function img(src, o, { alt = '', cls = '', w, h, sizes, lazy = true, hi = false, maxW, extra = '' } = {}) {
-  src = safeImg(src);
+// m — окреме фото для телефону (до 640px); без нього на телефоні те саме фото
+function img(src, o, { alt = '', cls = '', w, h, sizes, lazy = true, hi = false, maxW, extra = '', m = '', mw, mh } = {}) {
+  src = safeImg(src); m = safeImg(m);
   const ss = srcset(src, o, maxW);
-  return `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}"${ss ? ` srcset="${ss}" sizes="${sizes}"` : ''} alt="${attr(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${lazy ? ' loading="lazy" decoding="async"' : hi ? '' : ' decoding="async"'}${hi ? ' fetchpriority="high"' : ''}${extra}>`;
+  const tag = imgTag();
+  if (!m || m === src) return tag;
+  const ms = srcset(m, o, 2048);
+  return `<picture><source media="(max-width:640px)" srcset="${ms || esc(m)}"${ms ? ' sizes="100vw"' : ''}${mw ? ` width="${mw}" height="${mh}"` : ''}>${tag}</picture>`;
+  function imgTag() { return `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}"${ss ? ` srcset="${ss}" sizes="${sizes}"` : ''} alt="${attr(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${lazy ? ' loading="lazy" decoding="async"' : hi ? '' : ' decoding="async"'}${hi ? ' fetchpriority="high"' : ''}${extra}>`; }
 }
 
 /* ---------- статичні шматки дизайну ---------- */
@@ -107,7 +112,7 @@ export function render(doc, route, o = {}) {
   const L = doc.legal, LT = cityList ? doc.cityTpl.listTitle : legal ? L[route.legal + 'Title'] : '';
   const EC = eqPage ? doc.equipment.cards[route.card] : null;
   // сторінка техніки: головний екран як на головній, свої заголовок, текст і фото
-  const H = EC ? { ...doc.hero, title: inCity(EC.pageTitle || doc.hero.title), sub: inCity(EC.pageSub || doc.hero.sub), photo: EC.pagePhoto || doc.hero.photo, btn: doc.header.cta, btnHref: doc.header.ctaHref } : doc.hero;
+  const H = EC ? { ...doc.hero, title: inCity(EC.pageTitle || doc.hero.title), sub: inCity(EC.pageSub || doc.hero.sub), photo: EC.pagePhoto || doc.hero.photo, photoM: EC.pagePhoto ? EC.pagePhotoM : doc.hero.photoM, btn: doc.header.cta, btnHref: doc.header.ctaHref } : doc.hero;
   // у місті кожна згадка «по всій Україні» стає «у Львові»
   function inCity(t) { return route.city ? String(t || '').replace(/по(?:&nbsp;|\s)+всій(?:&nbsp;|\s)+Україні/g, route.city.loc || route.city.name) : t; }
   const cityHome = route.type === 'city';
@@ -159,12 +164,16 @@ export function render(doc, route, o = {}) {
 
   const heroSizes = '(max-width:640px) 680px, (max-width:1440px) calc(100vw - 40px), 1400px';
   const heroSet = srcset(safeImg(H.photo), o);
+  const heroM = safeImg(H.photoM) !== safeImg(H.photo) ? safeImg(H.photoM) : '';
+  const heroMSet = heroM ? srcset(heroM, o, 2048) : '';
   // головні фото інших сторінок: браузер тихо завантажує їх наперед, щоб при переході фото було одразу
   const heroPf = (() => {
     if (!o.imgOpt) return '';
     const cur = safeImg(H.photo);
-    const list = [...new Set([doc.hero.photo, ...doc.equipment.cards.map(c => c.pagePhoto)].map(safeImg).filter(x => x && x !== cur))];
-    return list.length ? ` data-pf="${esc(list.map(x => srcset(x, o).replace(/&amp;/g, '&')).join('|'))}" data-pf-sizes="${heroSizes}"` : '';
+    const pairs = [[doc.hero.photo, doc.hero.photoM], ...doc.equipment.cards.map(c => [c.pagePhoto, c.pagePhotoM])].map(([d, m]) => [safeImg(d), safeImg(m) || safeImg(d)]).filter(([d]) => d && d !== cur);
+    const uniq = a => [...new Set(a)];
+    const set = x => srcset(x, o).replace(/&amp;/g, '&');
+    return pairs.length ? ` data-pf="${esc(uniq(pairs.map(p => p[0])).map(set).join('|'))}" data-pf-m="${esc(uniq(pairs.map(p => p[1])).map(set).join('|'))}" data-pf-sizes="${heroSizes}"` : '';
   })();
   const head = `<!DOCTYPE html>
 <html lang="uk"${o.preview ? ' data-preview' : ''}>
@@ -190,7 +199,8 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<meta name="robo
 <link rel="preload" href="/assets/fonts/roboto-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-${is404 || legal ? '' : `<link rel="preload" as="image" href="${esc(safeImg(H.photo))}"${heroSet ? ` imagesrcset="${heroSet}" imagesizes="${heroSizes}"` : ''} fetchpriority="high">`}
+${is404 || legal ? '' : heroM ? `<link rel="preload" as="image" media="(min-width:641px)" href="${esc(safeImg(H.photo))}"${heroSet ? ` imagesrcset="${heroSet}" imagesizes="${heroSizes}"` : ''} fetchpriority="high">
+<link rel="preload" as="image" media="(max-width:640px)" href="${esc(heroM)}"${heroMSet ? ` imagesrcset="${heroMSet}" imagesizes="100vw"` : ''} fetchpriority="high">` : `<link rel="preload" as="image" href="${esc(safeImg(H.photo))}"${heroSet ? ` imagesrcset="${heroSet}" imagesizes="${heroSizes}"` : ''} fetchpriority="high">`}
 ${o.css != null ? `<style>${fontFaces()}${o.css}</style>` : `<style>${fontFaces()}</style><link rel="stylesheet" href="${esc(o.cssHref || '/styles.css')}">`}
 ${ld}
 </head>
@@ -273,7 +283,7 @@ ${eqPage ? '' : `      <div class="pill">
   <div class="hero__cranes" aria-hidden="true"><i class="hero__crane hero__crane--back"></i><i class="hero__crane hero__crane--front"></i></div>
   <div class="hero__media">
     <div class="hero__photo"${heroPf}>
-      ${img(H.photo, o, { alt: eqPage ? plain(H.title) : `Оренда спецтехніки ${ctx.loc === 'у містах України' ? 'по всій Україні' : ctx.loc}`, w: 2800, h: 1048, sizes: heroSizes, lazy: false, hi: true })}
+      ${img(H.photo, o, { m: H.photoM, mw: 1200, mh: 1200, alt: eqPage ? plain(H.title) : `Оренда спецтехніки ${ctx.loc === 'у містах України' ? 'по всій Україні' : ctx.loc}`, w: 2800, h: 1048, sizes: heroSizes, lazy: false, hi: true })}
     </div>
   </div>
 </section>
@@ -286,7 +296,7 @@ ${eqPage ? '' : `      <div class="pill">
   const cards = E.cards.map(c => `
     <article class="card${c.slug ? ' card--' + esc(c.slug) : ''}" data-frame="tab">
       <a class="card__link" href="${esc(cardHref(c))}" tabindex="-1" aria-hidden="true"></a>
-      <div class="card__img">${img(c.photo, o, { lazy: false, alt: `${plain(c.title)} — оренда ${where}`, w: 1240, h: 750, sizes: '(max-width:640px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}</div>
+      <div class="card__img">${img(c.photo, o, { m: c.photoM, mw: 800, mh: 484, lazy: false, alt: `${plain(c.title)} — оренда ${where}`, w: 1240, h: 750, sizes: '(max-width:640px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}</div>
       <h3 class="card__title">${fmt(c.title)}</h3>
       <p class="card__sub">${fmt(c.sub)}</p>
       <div class="card__bottom">
@@ -323,7 +333,7 @@ ${eqPage ? '' : `      <div class="pill">
   </div>
   <div class="sx__grid">
 ${EC.specsItems.map(it => `    <article class="sx__item">
-      ${img(it.photo, o, { lazy: false, alt: `${plain(it.label)} ${plain(it.value)}`, w: 1240, h: 1054, sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}
+      ${img(it.photo, o, { m: it.photoM, mw: 800, mh: 680, lazy: false, alt: `${plain(it.label)} ${plain(it.value)}`, w: 1240, h: 1054, sizes: '(max-width:900px) calc(100vw - 40px), (max-width:1440px) 31vw, 450px', maxW: 1240 })}
       <div class="sx__plate"><div class="sx__k">${esc(it.label)}</div><div class="sx__v">${esc(it.value)}</div></div>
     </article>`).join('\n')}
   </div>
@@ -390,7 +400,7 @@ ${JI.map((it, i) => `    <div class="jb__i" style="--i:${i}">
     <div class="sec-head__right"><p class="sec-head__text">${fmt(EC.tipsText)}</p></div>
   </div>
   <div class="tp__w">
-    <div class="tp__ph">${EC.tipsPhoto ? img(EC.tipsPhoto, o, { alt: `${plain(EC.title)} на об’єкті`, w: 1600, h: 1200, sizes: '(max-width:900px) calc(100vw - 40px), 50vw', maxW: 1920 }) : ''}</div>
+    <div class="tp__ph">${EC.tipsPhoto ? img(EC.tipsPhoto, o, { m: EC.tipsPhotoM, mw: 800, mh: 600, alt: `${plain(EC.title)} на об’єкті`, w: 1600, h: 1200, sizes: '(max-width:900px) calc(100vw - 40px), 50vw', maxW: 1920 }) : ''}</div>
     <div class="tp__r">
       <div class="tp__l">
 ${TI.map((it, i) => `        <div class="tp__i${i ? '' : ' is-open'}">
@@ -419,7 +429,7 @@ ${TI.map((it, i) => `        <div class="tp__i${i ? '' : ' is-open'}">
 <!-- ============ ABOUT + FACTS ============ -->
 <section class="about-b container section" id="${sec('about-us')}">
   <div class="about-b__photo">
-    ${img(A.photo, o, { lazy: false, alt: `Спецтехніка ${S.name} на об’єкті`, w: 1600, h: 1200, sizes: '(max-width:900px) 100vw, 720px', maxW: 1920 })}
+    ${img(A.photo, o, { m: A.photoM, mw: 1200, mh: 1200, lazy: false, alt: `Спецтехніка ${S.name} на об’єкті`, w: 1600, h: 1200, sizes: '(max-width:900px) 100vw, 720px', maxW: 1920 })}
   </div>
   <div class="about-b__body">
     <h2 class="about-b__title">${fmt(A.title)}</h2>
