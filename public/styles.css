@@ -847,3 +847,8 @@ br.m-br,.equipment__cta{display:none}
   .nav__soc svg{width:26.5px;height:26.5px}
 }
 @media (max-width:900px) and (max-height:760px){.nav .nav__s{margin-top:9px}}
+@media (max-width:900px){
+  .nav .nav__s{gap:10px}
+  .nav a.nav__soc{width:48.5px;height:48.5px}
+  .nav__soc svg{width:25px;height:25px}
+}
