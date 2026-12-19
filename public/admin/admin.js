@@ -149,10 +149,16 @@ function $$seg() { document.querySelectorAll('.seg button').forEach((b, i) => b.
 function side() {
   const nav = $('#side');
   const btn = (id, label, extra) => h('button', { class: S.view === id ? 'is-on' : '', onclick: () => go(id) }, h('span', null, label), extra);
+  // блоки пронумеровані в тому порядку, як ідуть на сторінці; натискання прокручує перегляд до блоку
+  const nb = (id, n, name, extra, key = id) => h('button', { class: S.view === id && (S.navKey || id) === key ? 'is-on' : '', onclick: () => go(id, key) }, h('span', { class: 'side__n' }, h('b', null, n), h('small', null, name)), extra);
   const mark = id => !same(S.doc[id], S.pub[id]) ? h('i', { class: 'dot', title: 'Є неопубліковані зміни' }) : (S.doc[id]?.show === false ? h('span', { class: 'off' }, 'вимк.') : null);
   nav.replaceChildren(
     h('h4', null, 'Головна сторінка'),
-    ...['hero', 'equipment', 'how', 'about', 'form', 'header', 'footer'].map(id => btn(id, SECTION_LABEL[id], mark(id))),
+    ...HOME_BLOCKS.map(([id, name], i) => nb(id, 'Блок ' + (i + 1), name, mark(id))),
+    h('h4', null, 'Сторінки техніки'),
+    nb('equipment', 'Блоки 1–2', 'Головний екран і характеристики', null, 'eq-page'),
+    nb('jobs', 'Блок 3', 'Для яких робіт?', mark('jobs')),
+    nb('tips', 'Блок 4', 'Що врахувати?', mark('tips')),
     h('h4', null, 'Загальне'),
     btn('site', SECTION_LABEL.site, mark('site')),
     btn('legal', SECTION_LABEL.legal, mark('legal')),
@@ -162,7 +168,17 @@ function side() {
     h('h4', null, 'Сервіс'),
     btn('media', 'Медіатека'), btn('history', 'Історія публікацій'), btn('admins', 'Адміністратори'));
 }
-function go(id) { S.view = id; S.cityEdit = null; side(); editor(); pvPages(); paint(true); $('#ed').scrollTop = 0; }
+const HOME_BLOCKS = [['header', 'Меню вгорі'], ['hero', 'Головний екран'], ['equipment', 'Техніка'], ['how', 'З нами ви можете бути спокійні'], ['about', 'Про нас'], ['form', 'Форма заявки'], ['footer', 'Низ сайту']];
+// куди прокручувати перегляд для кожного блоку
+const PV_ANCHOR = { header: '#home', hero: '#home', equipment: '#equipment', how: '#about', about: '#about-us', form: '#contacts', footer: '.ff__mid', jobs: '#jobs', tips: '#tips', site: '.ff__mid' };
+function go(id, key) {
+  S.view = id; S.navKey = key || id; S.cityEdit = null;
+  if (key === 'eq-page' || id === 'jobs' || id === 'tips') S.pvRoute = S.doc.equipment.cards.findIndex(c => c.slug) >= 0 ? 'eq:' + S.doc.equipment.cards.findIndex(c => c.slug) : 'home';
+  else if (HOME_BLOCKS.some(b => b[0] === id)) S.pvRoute = 'home';
+  side(); editor(); pvPages();
+  scrollAnchor = key === 'eq-page' ? '#home' : PV_ANCHOR[id] || null;
+  paint(true); $('#ed').scrollTop = 0;
+}
 
 function status() {
   const st = $('#st'); if (!st) return;
@@ -524,7 +540,7 @@ async function adminsView(ed) {
 function pvPages() {
   const sel = $('#pvpage'); if (!sel) return;
   const opts = [['home', 'Головна сторінка']];
-  if (S.view === 'equipment') S.doc.equipment.cards.forEach((c, i) => { if (c.slug) opts.push(['eq:' + i, 'Сторінка: ' + (c.title || 'техніка')]); });
+  if (S.view === 'equipment' || S.view === 'jobs' || S.view === 'tips') S.doc.equipment.cards.forEach((c, i) => { if (c.slug) opts.push(['eq:' + i, 'Сторінка: ' + (c.title || 'техніка')]); });
   const vis = S.doc.cities;
   if (S.view === 'legal') opts.push(['legal:policy', 'Політика конфіденційності'], ['legal:offer', 'Публічна оферта']);
   if (S.view === 'cityTpl' || S.view === 'cities') {
@@ -532,7 +548,7 @@ function pvPages() {
     if (vis.length) vis.slice(0, 200).forEach(c => opts.push(['city:' + c.id, 'Місто: ' + (c.name || 'нове')]));
     else opts.push(['city:_sample', 'Приклад сторінки міста (Стрий)']);
   }
-  if (!opts.some(o => o[0] === S.pvRoute)) S.pvRoute = S.view === 'cityTpl' || S.view === 'legal' ? opts[1]?.[0] || 'home' : 'home';
+  if (!opts.some(o => o[0] === S.pvRoute)) S.pvRoute = S.view === 'cityTpl' || S.view === 'legal' || S.view === 'jobs' || S.view === 'tips' ? opts[1]?.[0] || 'home' : 'home';
   sel.replaceChildren(...opts.map(([v, l]) => h('option', { value: v, selected: v === S.pvRoute }, l)));
 }
 function routeFor(doc) {
@@ -558,7 +574,7 @@ function doPaint() {
   const doc = S.pvVersion ? S.pvVersion.doc : S.doc;
   ban.replaceChildren(...(S.pvVersion ? [h('div', { class: 'pv__ban' }, `Версія від ${when(S.pvVersion.at)}`, h('button', { class: 'b b--ghost b--sm', onclick: () => { S.pvVersion = null; paint(true); } }, 'Закрити'))] : []));
   const html = render(doc, routeFor(doc), { css: cssText, preview: true, imgOpt: !/^(localhost|127\.)/.test(location.hostname), siteUrl: location.origin });
-  if (html === lastHtml) return;
+  if (html === lastHtml) { if (scrollAnchor) { const a = scrollAnchor; scrollAnchor = null; scrollPreview(a); } return; }
   lastHtml = html;
   // кадри не переставляються в DOM: переміщення iframe перезавантажує його і запускало б нескінченне перемикання
   const front = stage.querySelector('iframe:not(.is-back)'), back = stage.querySelector('iframe.is-back');
@@ -568,7 +584,7 @@ function doPaint() {
     const d = back.contentDocument;
     d.addEventListener('click', e => { const a = e.target.closest('a'); if (a && !(a.getAttribute('href') || '').startsWith('#')) e.preventDefault(); }, true);
     const go = () => {
-      if (scrollAnchor) { const el = d.querySelector(scrollAnchor); if (el) back.contentWindow.scrollTo(0, el.getBoundingClientRect().top + back.contentWindow.scrollY - 10); scrollAnchor = null; }
+      if (scrollAnchor) { const el = d.querySelector(scrollAnchor); if (el) back.contentWindow.scrollTo(0, el.getBoundingClientRect().top + back.contentWindow.scrollY - pvTop(d)); scrollAnchor = null; }
       else back.contentWindow.scrollTo(0, y);
       if (!back.classList.contains('is-back')) return;
       back.classList.remove('is-back'); front.classList.add('is-back'); // наступний рендер піде в прихований кадр
@@ -580,10 +596,12 @@ function doPaint() {
   back.srcdoc = html;
   fit();
 }
+// місце під шапкою сайту, щоб вона не закривала початок блоку
+function pvTop(d) { const hd = d && (d.querySelector('.hbar') || d.querySelector('.header')); return hd && getComputedStyle(hd).position !== 'static' ? hd.offsetHeight + 10 : 10; }
 function scrollPreview(anchor) {
   const fr = [...document.querySelectorAll('#stage iframe')].find(f => !f.classList.contains('is-back'));
   const d = fr?.contentDocument, el = d?.querySelector(anchor);
-  if (el) fr.contentWindow.scrollTo({ top: el.getBoundingClientRect().top + fr.contentWindow.scrollY - 10, behavior: 'smooth' });
+  if (el) fr.contentWindow.scrollTo({ top: el.getBoundingClientRect().top + fr.contentWindow.scrollY - pvTop(d), behavior: 'smooth' });
   else scrollAnchor = anchor;
 }
 function fit() {
