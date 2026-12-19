@@ -149,16 +149,16 @@ function $$seg() { document.querySelectorAll('.seg button').forEach((b, i) => b.
 function side() {
   const nav = $('#side');
   const btn = (id, label, extra) => h('button', { class: S.view === id ? 'is-on' : '', onclick: () => go(id) }, h('span', null, label), extra);
-  // блоки пронумеровані в тому порядку, як ідуть на сторінці; натискання прокручує перегляд до блоку
-  const nb = (id, n, name, extra, key = id) => h('button', { class: S.view === id && (S.navKey || id) === key ? 'is-on' : '', onclick: () => go(id, key) }, h('span', { class: 'side__n' }, h('b', null, n), h('small', null, name)), extra);
+  // блоки підписані так, як їх бачить відвідувач, у порядку на сторінці; натискання прокручує перегляд до блоку
+  const nb = (id, name, extra, key = id) => h('button', { class: S.view === id && (S.navKey || id) === key ? 'is-on' : '', onclick: () => go(id, key) }, h('span', null, name), extra);
   const mark = id => !same(S.doc[id], S.pub[id]) ? h('i', { class: 'dot', title: 'Є неопубліковані зміни' }) : (S.doc[id]?.show === false ? h('span', { class: 'off' }, 'вимк.') : null);
   nav.replaceChildren(
     h('h4', null, 'Головна сторінка'),
-    ...HOME_BLOCKS.map(([id, name], i) => nb(id, 'Блок ' + (i + 1), name, mark(id))),
+    ...HOME_BLOCKS.map(([id, name]) => nb(id, name, mark(id))),
     h('h4', null, 'Сторінки техніки'),
-    nb('equipment', 'Блоки 1–2', 'Головний екран і характеристики', null, 'eq-page'),
-    nb('jobs', 'Блок 3', 'Для яких робіт?', mark('jobs')),
-    nb('tips', 'Блок 4', 'Що врахувати?', mark('tips')),
+    nb('equipment', 'Перший екран і характеристики', null, 'eq-page'),
+    nb('jobs', 'Для яких робіт', mark('jobs')),
+    nb('tips', 'Що врахувати', mark('tips')),
     h('h4', null, 'Загальне'),
     btn('site', SECTION_LABEL.site, mark('site')),
     btn('legal', SECTION_LABEL.legal, mark('legal')),
@@ -168,7 +168,7 @@ function side() {
     h('h4', null, 'Сервіс'),
     btn('media', 'Медіатека'), btn('history', 'Історія публікацій'), btn('admins', 'Адміністратори'));
 }
-const HOME_BLOCKS = [['header', 'Меню вгорі'], ['hero', 'Головний екран'], ['equipment', 'Техніка'], ['how', 'З нами ви можете бути спокійні'], ['about', 'Про нас'], ['form', 'Форма заявки'], ['footer', 'Низ сайту']];
+const HOME_BLOCKS = [['header', 'Меню'], ['hero', 'Перший екран'], ['equipment', 'Техніка'], ['how', 'Переваги'], ['about', 'Про нас'], ['form', 'Форма заявки'], ['footer', 'Низ сайту']];
 // куди прокручувати перегляд для кожного блоку
 const PV_ANCHOR = { header: '#home', hero: '#home', equipment: '#equipment', how: '#about', about: '#about-us', form: '#contacts', footer: '.ff__mid', jobs: '#jobs', tips: '#tips', site: '.ff__mid' };
 function go(id, key) {
