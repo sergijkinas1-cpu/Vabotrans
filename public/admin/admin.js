@@ -560,16 +560,18 @@ function doPaint() {
   const html = render(doc, routeFor(doc), { css: cssText, preview: true, imgOpt: !/^(localhost|127\.)/.test(location.hostname), siteUrl: location.origin });
   if (html === lastHtml) return;
   lastHtml = html;
-  const [front, back] = stage.querySelectorAll('iframe');
+  // кадри не переставляються в DOM: переміщення iframe перезавантажує його і запускало б нескінченне перемикання
+  const front = stage.querySelector('iframe:not(.is-back)'), back = stage.querySelector('iframe.is-back');
   const y = front.contentWindow?.scrollY || 0;
   back.onload = () => {
+    back.onload = null;
     const d = back.contentDocument;
     d.addEventListener('click', e => { const a = e.target.closest('a'); if (a && !(a.getAttribute('href') || '').startsWith('#')) e.preventDefault(); }, true);
     const go = () => {
       if (scrollAnchor) { const el = d.querySelector(scrollAnchor); if (el) back.contentWindow.scrollTo(0, el.getBoundingClientRect().top + back.contentWindow.scrollY - 10); scrollAnchor = null; }
       else back.contentWindow.scrollTo(0, y);
-      back.classList.remove('is-back'); front.classList.add('is-back');
-      stage.append(front); // наступний рендер піде в цей кадр
+      if (!back.classList.contains('is-back')) return;
+      back.classList.remove('is-back'); front.classList.add('is-back'); // наступний рендер піде в прихований кадр
     };
     // чекаємо картинки над місцем прокрутки, щоб висота сторінки була точна
     Promise.race([Promise.all([...d.images].filter(i => !i.complete && i.loading !== 'lazy').map(i => new Promise(r => { i.onload = i.onerror = r; }))), new Promise(r => setTimeout(r, 400))])
