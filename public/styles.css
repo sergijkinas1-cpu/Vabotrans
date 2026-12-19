@@ -836,3 +836,4 @@ br.m-br,.equipment__cta{display:none}
   .burger[aria-expanded="true"] span:first-child{transform:translateY(4px) rotate(45deg)}
   .burger[aria-expanded="true"] span:last-child{transform:translateY(-4px) rotate(-45deg)}
 }
+@media (max-width:640px){.cards{gap:33px}}
