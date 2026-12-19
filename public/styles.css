@@ -784,3 +784,16 @@ br.m-br,.equipment__cta{display:none}
   .ff__mid{padding-bottom:37px}
   .ff__bot{padding-top:22px;row-gap:5px}
 }
+/* раунд 42: меню на 15px нижче, підпис «Соціальні мережі», іконки темніші; футер — рівні відступи в блоці */
+@media (max-width:900px){
+  .nav{padding-top:102px}
+  .nav__k--s{margin-top:18px}
+  .nav .nav__s{margin-top:9px}
+  .nav a.nav__soc{color:#505050}
+}
+@media (max-width:900px) and (max-height:760px){.nav{padding-top:99px}.nav__l a{padding:12px 0 8px}.nav__b{margin-top:20px}.nav__k--s{margin-top:14px}.nav .nav__s{margin-top:8px}}
+@media (max-width:640px){
+  .ff__info{row-gap:24px}
+  .ff__pair{gap:24px}
+  .ff__mid{padding-bottom:34px}
+}

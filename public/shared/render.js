@@ -203,7 +203,7 @@ ${ld}
   const navBottom = `<div class="nav__b">
         <div class="nav__k">Номер телефону</div><a class="nav__ph" href="${esc(telHref(phone))}">${esc(phone)}</a>
         <div class="nav__row"><div><div class="nav__k">${esc(doc.footer.scheduleLabel)}</div><div class="nav__t">${fmt(schedFmt(S.schedule))}</div></div></div>
-        ${navSocs ? `<div class="nav__s">${navSocs}</div>` : ''}
+        ${navSocs ? `<div class="nav__k nav__k--s">${esc(doc.footer.socialsLabel)}</div><div class="nav__s">${navSocs}</div>` : ''}
       </div>`;
   const headerHtml = `<div class="hbar" id="hbar"><div class="container"><header class="header">
     <a class="logo" href="${home || cityHome ? '#home' : homePath}" aria-label="${esc(S.name)} — на головну"><img src="/assets/img/logo.svg?v=2" alt="${esc(S.brand)}" width="1248" height="684"></a>
