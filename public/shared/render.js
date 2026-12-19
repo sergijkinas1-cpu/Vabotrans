@@ -461,7 +461,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
       </div>
       <div class="ff__row ff__info">
         <div><div class="ff__lbl">${esc(Ft.phoneLabel === 'Зателефонуйте нам' ? 'Номер телефону' : Ft.phoneLabel)}</div><a class="ff__phone" href="${esc(telHref(phone))}"><span>${esc(phone)}</span><span class="ff__arrw" aria-hidden="true"><svg class="ff__arr"><use href="#i-arr"/></svg></span></a></div>
-        <div class="ff__pair"><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(schedFmt(S.schedule))}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
+        <div class="ff__pair"><div><div class="ff__lbl">${esc(Ft.contactsLabel)}</div><p class="ff__txt">${fmt(route.city && T.address ? tpl(T.address, ctx) : route.type === "oblast" && T.oblAddress ? tpl(T.oblAddress, ctx) : S.address)}</p></div><div class="ff__mid-c"><div class="ff__lbl">${esc(Ft.scheduleLabel)}</div><p class="ff__txt">${fmt(schedFmt(S.schedule))}</p></div><div><div class="ff__lbl">${esc(Ft.socialsLabel)}</div><div class="ff__socs">${socs}</div></div></div>
       </div>
     </div>
   </div>
