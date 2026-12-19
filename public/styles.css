@@ -797,3 +797,16 @@ br.m-br,.equipment__cta{display:none}
   .ff__pair{gap:24px}
   .ff__mid{padding-bottom:34px}
 }
+/* раунд 43: меню на 3px вище, +2px від пунктиру до пункту, +5px до номера; футер */
+@media (max-width:900px){
+  .nav{padding-top:99px}
+  .nav__l a{padding:21px 0 15px}
+  .nav__b{margin-top:46px}
+}
+@media (max-width:900px) and (max-height:760px){.nav{padding-top:96px}.nav__l a{padding:14px 0 8px}.nav__b{margin-top:25px}}
+@media (max-width:640px){
+  .ff__nav{row-gap:12px}
+  .ff__info{row-gap:23px}
+  .ff__pair{gap:23px}
+  .ff__bot{padding-top:20px}
+}

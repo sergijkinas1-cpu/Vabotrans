@@ -199,7 +199,9 @@ ${ld}
 
   /* ----- HERO ----- */
   const navHtml = doc.header.nav.map((n, i) => `      <a href="${esc(navHref(n))}">${esc(n.label)}<i aria-hidden="true">[${String(i + 1).padStart(2, '0')}]</i></a>\n`).join('');
-  const navSocs = S.socials.filter(s => s.show).map(s => `<a class="nav__soc" href="${esc(safeUrl(s.url, true))}" target="_blank" rel="noopener" aria-label="${SOC[s.k]}"><svg aria-hidden="true"><use href="#i-${s.k}"/></svg></a>`).join('');
+  const SOC_ORD = ['telegram', 'instagram', 'viber', 'whatsapp', 'facebook'];
+  const socList = S.socials.filter(s => s.show).slice().sort((a, b) => (SOC_ORD.indexOf(a.k) + 1 || 99) - (SOC_ORD.indexOf(b.k) + 1 || 99));
+  const navSocs = socList.filter(s => s.show).map(s => `<a class="nav__soc" href="${esc(safeUrl(s.url, true))}" target="_blank" rel="noopener" aria-label="${SOC[s.k]}"><svg aria-hidden="true"><use href="#i-${s.k}"/></svg></a>`).join('');
   const navBottom = `<div class="nav__b">
         <div class="nav__k">Номер телефону</div><a class="nav__ph" href="${esc(telHref(phone))}">${esc(phone)}</a>
         <div class="nav__row"><div><div class="nav__k">${esc(doc.footer.scheduleLabel)}</div><div class="nav__t">${fmt(schedFmt(S.schedule))}</div></div></div>
@@ -435,7 +437,7 @@ ${paragraphs.map(p => `      <p>${fmt(p)}</p>`).join('\n')}
 
   /* ----- ФОРМА + НИЗ ----- */
   const F = doc.form, Ft = doc.footer;
-  const socs = S.socials.filter(s => s.show).map(s => `<a class="ff__soc" href="${esc(safeUrl(s.url, true))}" target="_blank" rel="noopener" aria-label="${SOC[s.k]}"><svg><use href="#i-${s.k}"/></svg></a>`).join('');
+  const socs = socList.filter(s => s.show).map(s => `<a class="ff__soc" href="${esc(safeUrl(s.url, true))}" target="_blank" rel="noopener" aria-label="${SOC[s.k]}"><svg><use href="#i-${s.k}"/></svg></a>`).join('');
   const mq = Array.from({ length: 6 }, () => `<span>${esc(S.marquee)}</span><i></i>`).join('');
   const footer = `
 <footer class="ff${thanks ? ' ff--thanks' : ''}" id="contacts">
