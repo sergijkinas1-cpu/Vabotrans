@@ -840,3 +840,10 @@ br.m-br,.equipment__cta{display:none}
 /* статистика: всі іконки однакової висоти, щоб цифри стояли в один рядок */
 .ico--people,.ico--live{height:52px}
 .ico--people i{top:4px}
+/* бургер: соцмережі +10% */
+@media (max-width:900px){
+  .nav .nav__s{gap:11px;margin-top:10px}
+  .nav a.nav__soc{width:51px;height:51px}
+  .nav__soc svg{width:26.5px;height:26.5px}
+}
+@media (max-width:900px) and (max-height:760px){.nav .nav__s{margin-top:9px}}
