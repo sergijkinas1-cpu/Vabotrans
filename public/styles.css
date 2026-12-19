@@ -810,3 +810,5 @@ br.m-br,.equipment__cta{display:none}
   .ff__pair{gap:23px}
   .ff__bot{padding-top:20px}
 }
+@media (max-width:900px){.nav{padding-top:97px}}
+@media (max-width:900px) and (max-height:760px){.nav{padding-top:94px}}
