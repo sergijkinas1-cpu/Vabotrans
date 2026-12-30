@@ -860,15 +860,12 @@ picture{display:contents}
 /* десктоп: логотип, навігація й кнопка по одній осі */
 @media (min-width:901px){.header{align-items:center}}
 
-/* футер: імейл під адресою; номер, адреса, графік і соцмережі починаються на одній лінії */
+/* футер: імейл під адресою */
 .ff__mail{display:block;width:max-content;max-width:100%;transition:color .3s ease}
 .ff__mail:hover{color:var(--lime)}
-@media (min-width:641px){
-  .ff__info .ff__lbl{margin-bottom:10px}
-  .ff__info .ff__txt{line-height:21px;margin-top:-6px}
-  .ff__info .ff__mail{margin-top:0}
-  .ff__phone{margin-top:-.08em}
-}
+/* видимий відступ до імейлу на 2px менший, ніж від заголовка до адреси */
+.ff__mail{margin-top:6.5px}
+@media (max-width:640px){.ff__mail{margin-top:2px}}
 /* вузькі екрани: чотири колонки не вміщаються поруч */
 @media (min-width:901px) and (max-width:1240px){.ff__info{grid-template-columns:1fr;row-gap:40px}}
 @media (min-width:641px) and (max-width:760px){.ff__pair{flex-wrap:wrap;justify-content:flex-start;gap:28px 48px}}
