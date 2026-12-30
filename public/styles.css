@@ -865,7 +865,7 @@ picture{display:contents}
 .ff__mail:hover{color:var(--lime)}
 /* видимий відступ до імейлу на 4px менший, ніж від заголовка до адреси */
 .ff__mail{margin-top:4.5px}
-@media (max-width:640px){.ff__mail{margin-top:2px}}
+@media (max-width:640px){.ff__mail{margin-top:3px}}
 /* вузькі екрани: чотири колонки не вміщаються поруч */
 @media (min-width:901px) and (max-width:1240px){.ff__info{grid-template-columns:1fr;row-gap:40px}}
 @media (min-width:641px) and (max-width:760px){.ff__pair{flex-wrap:wrap;justify-content:flex-start;gap:28px 48px}}
