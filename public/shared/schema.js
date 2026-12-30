@@ -128,6 +128,7 @@ export const SECTIONS = [
   { id: 'site', title: 'Контакти і соцмережі', anchor: '#contacts', fields: [
     { k: 'phone', type: 'text', label: 'Телефон', max: 24, hint: 'Показується внизу сайту і в пошуковій видачі. Viber і WhatsApp не змінюються самі: перевірте їх нижче.' },
     { k: 'address', type: 'area', label: 'Адреса', max: 60, rows: 2 },
+    { k: 'email', type: 'text', label: 'Імейл', max: 40, hint: 'Показується внизу сайту під адресою. Порожнє поле — імейл не показується.' },
     { k: 'schedule', type: 'text', label: 'Графік роботи', max: 30, hint: 'Формат «Пн–Нд, 10:00–19:00» потрапляє і в Google.' },
     { k: 'socials', type: 'list', label: 'Соцмережі', min: 5, max: 5, fixed: true, itemTitle: 'k', itemName: 'соцмережу', fields: [
       { k: 'show', type: 'toggle', label: 'Показувати' },

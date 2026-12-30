@@ -15,6 +15,7 @@ export const DEFAULTS = deep({
     brand: 'Vabo Logistics',
     phone: '+380 (97) 230 35 35',
     address: 'По всій Україні',
+    email: 'logisticsvabo@gmail.com',
     city: 'Львів',
     region: 'Львівська область',
     schedule: 'Пн-Нд (10:00-19:00)',
